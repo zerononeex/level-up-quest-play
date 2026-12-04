@@ -73,8 +73,9 @@ button{font:inherit;color:inherit}
 .btn.round{border-radius:50%}
 .btn.sm{min-height:38px;padding:.3em .75em;font-size:15px;border-radius:11px}
 
-/* bottom toolbar */
-.toolbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 12px 8px calc(var(--mx) + 12px);background:#fff;border-top:2px solid var(--rule);position:relative;z-index:6}
+/* bottom toolbar: flush with the bottom edge in both orientations (the screen drops its own bottom inset) */
+.screen:has(>.toolbar){padding-bottom:0}
+.toolbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 12px max(8px,env(safe-area-inset-bottom)) calc(var(--mx) + 12px);background:#fff;border-top:2px solid var(--rule);position:relative;z-index:6}
 .toolbar .btn{font-size:17px;min-width:7.5em}
 .toolbar .btn:first-child{justify-self:start}.toolbar .btn:last-child{justify-self:end}
 @media (max-width:460px){ .toolbar .btn{min-width:0;font-size:15px;padding:.4em .7em} .top{padding-left:calc(var(--mx) + 4px);padding-right:6px;gap:4px} .top .l,.top .r{gap:5px} .btn.icon{width:40px;height:40px} }
@@ -104,6 +105,9 @@ button{font:inherit;color:inherit}
 
 /* ---------- math menu (3 columns) ---------- */
 .mmbody{padding-left:calc(var(--mx) + 8px);overflow-y:auto}
+.resume{flex:none;display:flex;align-items:center;gap:.3em 1em;flex-wrap:wrap;justify-content:flex-start;text-align:left;margin:0 0 12px;padding:.5em 1.1em;min-height:56px;border-radius:16px;font-size:clamp(15px,2.4vmin,20px);background:var(--green);box-shadow:0 4px 0 #1d7442}
+.resume b{font-size:1.2em;font-weight:900}
+.resume .rq{margin-left:auto;opacity:.92;font-weight:700}
 .mm{flex:1 0 auto;display:grid;grid-template-columns:minmax(118px,.85fr) 2.2fr 1.3fr;gap:clamp(10px,2vw,22px)}
 .mm .col{display:flex;flex-direction:column;min-height:0}
 .mm h2{margin:0 0 8px;font-size:clamp(15px,2.3vmin,20px);font-weight:800;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
@@ -150,6 +154,8 @@ button{font:inherit;color:inherit}
 .abox:focus:not(:focus-visible),.cslot:focus:not(:focus-visible){outline:none}
 .abox:focus-visible,.cslot:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
 @keyframes blink{50%{opacity:0}}
+.donerow{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.clearbtn{font-size:clamp(20px,3.4vmin,30px);min-height:1.9em;padding:0 .8em;border-radius:16px}
 .donebtn{font-size:clamp(20px,3.4vmin,30px);min-width:5.2em;min-height:1.9em;border-radius:16px}
 .reveal{font-size:clamp(16px,2.6vmin,22px);font-weight:750;color:var(--ink);background:#fff;border:2px solid var(--rule);border-radius:12px;padding:6px 12px;max-width:16em;text-align:right}
 .reveal b{color:var(--blue)}
@@ -176,6 +182,8 @@ button{font:inherit;color:inherit}
 .kpgrip{grid-column:2;width:84px;height:34px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;border-radius:10px}
 .kpgrip::before{content:'';width:46px;height:7px;border-radius:4px;background:var(--rule);box-shadow:0 0 0 1px #9fb8de inset}
 .kpgrip:active{cursor:grabbing}
+.kpsize{position:absolute;right:-12px;bottom:-12px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:nwse-resize;touch-action:none;color:var(--blue);background:#fff;border:2px solid var(--card-edge);border-radius:50%;box-shadow:0 3px 8px rgba(24,44,96,.2)}
+.kpsize svg{width:16px;height:16px}
 .kpx{grid-column:3;justify-self:end;width:34px;height:34px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:10px}
 
 /* hint + speaker */
@@ -412,6 +420,14 @@ function cleanStats(raw) {
   }
   return out;
 }
+// an unfinished set: grade index, chosen types, next question number, first-try correct so far
+function cleanResume(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const g = raw.g, n = raw.n, c = raw.correct, t = raw.types;
+  if (!Number.isInteger(g) || g < 0 || g >= GRADES.length || !Number.isInteger(n) || n < 1 || n > 19 || !Number.isInteger(c) || c < 0 || c > n) return null;
+  if (!Array.isArray(t) || !t.length || t.length > 30 || !t.every(x => typeof x === 'string' && /^[a-z]{1,20}$/.test(x))) return null;
+  return { g, n, correct: c, types: t.slice() };
+}
 function cleanSettings(raw) {
   const s = { ...DEFAULT_SETTINGS };
   if (raw && typeof raw === 'object') {
@@ -424,7 +440,7 @@ function cleanSettings(raw) {
 const DB = (() => {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats) };
+  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResume(raw && raw.resume) };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1274,7 +1290,7 @@ SCREENS.mathMenu = () => {
     [...gradeCol.children].forEach((b, i) => { b.classList.toggle('on', i === UI.gi); b.classList.toggle('white', i !== UI.gi); b.setAttribute('aria-checked', i === UI.gi); });
     [...typeCol.children].forEach(b => { const on = UI.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
     const names = TYPES.filter(([k]) => UI.types.has(k)).map(([, n]) => n);
-    startSub.replaceChildren(h('span', null, gradeName(GRADES[UI.gi])), h('span', null, names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' + ' + (names.length - 2) + ' more'));
+    startSub.replaceChildren(h('span', null, gradeName(GRADES[UI.gi])), h('span', null, typesSummary(names)));
   };
   GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!UI.typesTouched) UI.types = new Set(DEFAULT_TYPES[i]); paint(); } }, gradeName(g))));
   TYPES.forEach(([k, label]) => typeCol.append(h('button', { class: 'btn white', 'data-t': k, onclick: e => {
@@ -1286,13 +1302,24 @@ SCREENS.mathMenu = () => {
   paint();
   return h('div', { class: 'screen' },
     topBar('subjects', 'Mathematics'),
-    h('main', { class: 'body mmbody' }, h('div', { class: 'mm' },
+    h('main', { class: 'body mmbody' }, resumeBar(), h('div', { class: 'mm' },
       h('div', { class: 'col' }, h('h2', null, 'Grade'), gradeCol),
       h('div', { class: 'col' }, h('h2', null, 'Type of Math'), typeCol),
-      h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: startSession }, 'Start', startSub)))),
-    toolbar('mathMenu'));
+      h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: startSession }, 'Start', startSub)))));
 };
+function typesSummary(names) { return names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' + ' + (names.length - 2) + ' more'; }
+function resumeBar() {
+  const R = DB.resume;
+  const types = R ? R.types.filter(k => TYPE_NAME[k]) : [];
+  if (!R || !types.length) return null;
+  return h('button', { class: 'btn resume', onclick: () => {
+    UI.gi = R.g; UI.types = new Set(types); UI.typesTouched = true;
+    UI.session = { g: R.g, grade: GRADES[R.g], types, n: R.n, correct: R.correct, seen: new Set() };
+    go('question');
+  } }, h('b', null, 'Continue'), h('span', null, gradeName(GRADES[R.g]) + ' \u00b7 ' + typesSummary(types.map(k => TYPE_NAME[k]))), h('span', { class: 'rq' }, 'Question ' + (R.n + 1) + ' of 20'));
+}
 function startSession() {
+  DB.resume = null; save();
   UI.session = { g: UI.gi, grade: GRADES[UI.gi], types: [...UI.types], n: 0, correct: 0, seen: new Set() };
   go('question');
 }
@@ -1333,7 +1360,7 @@ SCREENS.question = () => {
   scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn('mathMenu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
     h('div', { class: 'pillrow' }, pill), qmain, ink);
 
-  let q, attempts, state, boxes, values, active, done, note, signVals, selSign, selSlot, slots, signBtns;
+  let q, attempts, state, boxes, values, active, done, clearAns, note, signVals, selSign, selSlot, slots, signBtns;
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -1346,6 +1373,25 @@ SCREENS.question = () => {
     keypad.style.left = x + 'px'; keypad.style.top = y + 'px'; keypad.style.bottom = 'auto';
     UI.padPos = [x, y];
   }
+  // the corner handle resizes the whole pad; the size is remembered for the visit
+  const sizer = h('div', { class: 'kpsize', title: 'Drag to make the number pad bigger or smaller', 'aria-hidden': 'true',
+    html: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16 6L6 16M16 11l-5 5"/></svg>' });
+  keypad.append(sizer);
+  function sizePad(k) {
+    const m = qmain.getBoundingClientRect();
+    k = Math.max(36, Math.min(k, 120, (m.width - 44) / 4, (m.height - 88) / 4.3));
+    keypad.style.setProperty('--k', k + 'px'); UI.padK = k;
+  }
+  sizer.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const k0 = keypad.querySelector('.keypad > .btn').offsetWidth, x0 = e.clientX, y0 = e.clientY;
+    const kr = keypad.getBoundingClientRect(), m = qmain.getBoundingClientRect();
+    placePad(kr.left - m.left, kr.top - m.top); // pin the top-left corner while resizing
+    try { sizer.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    const mv = ev => { sizePad(k0 + Math.max((ev.clientX - x0) / 4, (ev.clientY - y0) / 4.3)); placePad(UI.padPos[0], UI.padPos[1]); };
+    const up = () => { sizer.removeEventListener('pointermove', mv); sizer.removeEventListener('pointerup', up); sizer.removeEventListener('pointercancel', up); };
+    sizer.addEventListener('pointermove', mv); sizer.addEventListener('pointerup', up); sizer.addEventListener('pointercancel', up);
+  });
   grip.addEventListener('pointerdown', e => {
     e.preventDefault();
     const k = keypad.getBoundingClientRect(), m = qmain.getBoundingClientRect(), dx = e.clientX - k.left, dy = e.clientY - k.top;
@@ -1418,6 +1464,7 @@ SCREENS.question = () => {
     } else f = fitIn('0');
     qmain.style.setProperty('--qf', f + 'px');
     // the number pad never covers the answer boxes or Done: if they would collide, it sits above them
+    if (UI.padK) sizePad(UI.padK);
     if (UI.padPos) { placePad(UI.padPos[0], UI.padPos[1]); return; }
     const kp = keypad.getBoundingClientRect(), ac = anscol.getBoundingClientRect();
     keypad.style.bottom = kp.width && kp.left + kp.width > ac.left - 8 ? (qmain.getBoundingClientRect().bottom - ac.top + 10) + 'px' : '';
@@ -1434,7 +1481,8 @@ SCREENS.question = () => {
     note = h('div', { class: 'reveal', role: 'status', hidden: true });
     done = h('button', { class: 'btn donebtn', onclick: () => submit() }, 'Done ', svgSpan(IC.check));
     if (q.ans.kind === 'cmp') buildSigns(); else buildBoxes();
-    anscol.replaceChildren(note, ...(q.ans.kind === 'cmp' ? [h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset'))] : [ansRow()]), done);
+    clearAns = h('button', { class: 'btn white clearbtn', hidden: true, onclick: clearAll }, 'Clear');
+    anscol.replaceChildren(note, ...(q.ans.kind === 'cmp' ? [h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset'))] : [ansRow()]), h('div', { class: 'donerow' }, clearAns, done));
     keypad.hidden = q.ans.kind === 'cmp';
     nextKey.disabled = !(boxes && boxes.length > 1);
     fit();
@@ -1485,6 +1533,11 @@ SCREENS.question = () => {
   }
   function moveBox(d) { if (boxes && boxes.length > 1) setActive((active + d + boxes.length) % boxes.length); }
   /* any change after a wrong answer: outline back to blue, Done back on */
+  function clearAll() {
+    if (!boxes || state === 'done' || state === 'reveal') return;
+    values = values.map(() => ''); active = 0; edited(); paintBoxes();
+    clearAns.hidden = true;
+  }
   function edited() {
     if (state !== 'wrong') return;
     state = 'answer';
@@ -1585,7 +1638,10 @@ SCREENS.question = () => {
     const empty = firstEmpty();
     if (empty >= 0) { const el = (boxes || slots)[empty]; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); if (boxes) setActive(empty); return; }
     const ok = isCorrect();
-    if (attempts === 0) { record('math', S.grade, ok); if (ok) S.correct++; } // first attempt is what counts
+    if (attempts === 0) { // first attempt is what counts; the place is kept so Back can pick the set up again at the next question
+      record('math', S.grade, ok); if (ok) S.correct++;
+      DB.resume = S.n + 1 < 20 ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct } : null; save();
+    }
     attempts++;
     const els = boxes || slots;
     if (ok) {
@@ -1600,6 +1656,7 @@ SCREENS.question = () => {
       state = 'wrong';
       els.forEach(b => b.classList.add('bad'));
       done.disabled = true;
+      if (boxes) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
       return;
     }
     // out of tries: show the right answer kindly, then move on when they are ready
@@ -1609,7 +1666,7 @@ SCREENS.question = () => {
     const wrote = q.ans.kind === 'cmp' ? '' : (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
     if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
     note.replaceChildren('Good try! ', wrote ? 'You wrote ' + wrote + '. ' : '', 'The answer was ', h('b', null, q.reveal), '.');
-    note.hidden = false;
+    note.hidden = false; clearAns.hidden = true;
     done.disabled = false;
     done.replaceChildren('Next →');
     fit();
