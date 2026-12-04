@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Level Up Quest</title>
@@ -26,6 +26,8 @@
 }
 @media (max-width:600px),(max-height:500px){ :root{ --top:54px; --ln:28px; --mx:24px; } }
 *{box-sizing:border-box}
+/* no double-tap or pinch zoom anywhere; drag and draw surfaces set touch-action:none on themselves */
+*{touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);font-family:var(--font);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{font-size:18px;line-height:1.35}
@@ -565,51 +567,55 @@ function asset(src, placeholder, alt, cls) {
   return box;
 }
 
-/* ---------------- audio: music loop, one click, the stamp ---------------- */
+/* ---------------- audio: the three real files, nothing synthesised ----------------
+   audio/click.mp3            every button press          (Sound effects toggle + mute)
+   audio/stamp.mp3            the stamp slam on results   (Sound effects toggle + mute)
+   audio/background-music.mp3 loops from the title Start  (Music toggle + mute)
+   Nothing plays before the first tap. iOS only lets a media element play from script once it has been
+   played inside a tap, so the first tap "primes" every element silently; after that the stamp can play
+   from its timer and the clicks from pointerdown with no delay. */
+const SFX_POOL = 4; // a few click players so quick taps never cut each other off
 const Sound = {
-  ctx: null, music: null, clickFile: null, stampFile: null, unlocked: false,
-  unlock() {
-    if (this.unlocked) return;
-    this.unlocked = true;
-    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
-    this.music = this.loadFile('audio/background-music.mp3', true);
-    this.music.volume = 0.22;
-    this.clickFile = this.loadFile('audio/click.mp3');
-    this.stampFile = this.loadFile('audio/stamp.mp3');
-    this.sync();
-  },
-  loadFile(src, loop) {
-    const a = new Audio();
-    a.preload = 'auto'; a.loop = !!loop; a.ok = false;
-    a.addEventListener('canplaythrough', () => { a.ok = true; if (loop) this.sync(); }, { once: true });
-    a.addEventListener('error', () => { a.ok = false; }, { once: true });
-    a.src = src;
+  music: null, clicks: [], ci: 0, stampEl: null, unlocked: false, primed: false, musicStarted: false,
+  make(src, loop) {
+    const a = new Audio(src);
+    a.preload = 'auto'; a.loop = !!loop; a.bad = false;
+    a.addEventListener('error', () => { a.bad = true; });
     return a;
   },
+  unlock() { // first tap: create the players (no sound yet)
+    if (this.unlocked) return;
+    this.unlocked = true;
+    this.music = this.make('audio/background-music.mp3', true);
+    this.music.volume = 0.22;
+    this.clicks = Array.from({ length: SFX_POOL }, () => { const a = this.make('audio/click.mp3'); a.volume = 0.5; return a; });
+    this.stampEl = this.make('audio/stamp.mp3'); this.stampEl.volume = 0.9;
+  },
+  prime() { // inside a tap: play each sound effect muted for an instant so script may play it later
+    if (this.primed || !this.unlocked) return;
+    this.primed = true;
+    for (const a of [...this.clicks, this.stampEl]) {
+      if (!a.paused) continue; // already sounding (the click of this very tap): it is primed by playing
+      a.muted = true;
+      const p = a.play();
+      const back = () => { a.pause(); a.currentTime = 0; a.muted = false; };
+      if (p) p.then(back, () => { a.muted = false; this.primed = false; }); else back();
+    }
+  },
   get sfxOn() { return DB.settings.sfx && !DB.settings.muted; },
-  sync() { // music obeys the Music toggle and the mute button, instantly
-    if (!this.music) return;
-    if (DB.settings.music && !DB.settings.muted && this.music.ok) { const p = this.music.play(); if (p) p.catch(() => {}); }
+  get musicOn() { return DB.settings.music && !DB.settings.muted; },
+  startMusic() { this.unlock(); this.musicStarted = true; this.sync(); }, // the title-screen Start tap
+  sync() { // the toggles and the mute button take effect instantly
+    if (!this.unlocked) return;
+    if (this.musicStarted && this.musicOn && !this.music.bad) { if (this.music.paused) { const p = this.music.play(); if (p) p.catch(() => {}); } }
     else this.music.pause();
+    if (!this.sfxOn) for (const a of [...this.clicks, this.stampEl]) if (!a.muted) a.pause(); // cut a sound already playing
   },
-  playFile(a, vol) {
-    const c = a.cloneNode(); c.volume = vol; const p = c.play(); if (p) p.catch(() => {});
-  },
-  click() {
-    if (!this.sfxOn) return;
-    if (this.clickFile && this.clickFile.ok) return this.playFile(this.clickFile, 0.5);
-    const ctx = this.ctx; if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    // tiny synthesised soft "tock": a short filtered sine blip
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    o.type = 'sine'; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
-    f.type = 'lowpass'; f.frequency.value = 2400;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.08);
-  },
-  stamp() { if (this.sfxOn && this.stampFile && this.stampFile.ok) this.playFile(this.stampFile, 0.9); },
+  fire(a) { if (a.bad) return; a.muted = false; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); },
+  click() { if (this.sfxOn && this.clicks.length) { this.fire(this.clicks[this.ci]); this.ci = (this.ci + 1) % this.clicks.length; } },
+  stamp() { if (this.sfxOn && this.stampEl) this.fire(this.stampEl); },
 };
-/* The audio unlocks on the very first tap (never autoplays before it). Every raised button squishes on pointer-down and clicks once. */
+/* Every raised button squishes on pointer-down and clicks once. */
 document.addEventListener('pointerdown', e => {
   Sound.unlock();
   const b = e.target.closest('.btn, .day');
@@ -619,7 +625,22 @@ document.addEventListener('pointerdown', e => {
   const up = () => { b.classList.remove('pressed'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }, true);
-document.addEventListener('touchstart', () => {}, { passive: true });
+// iOS counts touchend and click as the tap that may start media; prime there too (pointerdown may be too early)
+for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => { Sound.unlock(); Sound.prime(); }, { capture: true, passive: true });
+
+/* ---------------- no zooming: this is a Home Screen app ----------------
+   The viewport meta and touch-action stop double-tap and pinch zoom; iOS Safari also needs its own
+   gesture events cancelled, and a quick second tap on plain paper must not count as a double-tap. */
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = e.timeStamp;
+  // never on something you tap or type in: a fast "1, 1" on the number pad must give two 1s
+  if (now - lastTouchEnd < 350 && !e.target.closest('button, .btn, .abox, .cslot, .sign, .day, input, textarea, canvas, [role="button"]')) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
 
 /* ============================================================
    Question generators. Every generator builds its question on the fly from
@@ -1265,7 +1286,7 @@ SCREENS.main = () => {
     h('header', { class: 'top' }, name),
     h('main', { class: 'body' },
       h('h1', { class: 'logo' }, 'Level ', h('span', null, 'Up'), ' Quest'),
-      h('button', { class: 'btn giant', onclick: () => go('subjects') }, 'Start')));
+      h('button', { class: 'btn giant', onclick: () => { Sound.startMusic(); go('subjects'); } }, 'Start')));
 };
 
 /* ---------- subject select (spec layout 5: Math banner + coming soon group) ---------- */
