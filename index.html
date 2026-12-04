@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Level Up Quest</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Level Up Quest">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{
+  --ink:#1b2747; --ink-soft:#4a5878; --blue:#2c6bdc; --blue-edge:#1c4fae; --blue-pale:#e6effd;
+  --rule:#bcd4f3; --margin:#e7706f; --topline:#1d3b8a; --red:#d63a35; --red-edge:#a52824;
+  --green:#2a9a58; --green-pale:#dcf3e5; --yellow:#f1c232; --yellow-pale:#fdf1c8; --red-pale:#fbdedd;
+  --grey:#a8b0bc; --grey-edge:#868e9a; --paper:#fff; --card-edge:#c9d6ea;
+  --top:64px; --ln:32px; --mx:44px;
+  --qf0:clamp(30px, 6.2vmin, 60px);
+  --r:14px;
+  --font:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width:600px),(max-height:500px){ :root{ --top:54px; --ln:28px; --mx:24px; } }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);font-family:var(--font);
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{font-size:18px;line-height:1.35}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- notebook paper ---------- */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg,transparent calc(var(--mx) - 1px),var(--margin) calc(var(--mx) - 1px),var(--margin) calc(var(--mx) + 1px),transparent calc(var(--mx) + 1px)),
+    repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--ln) - 1px),var(--rule) calc(var(--ln) - 1px),var(--rule) var(--ln));
+  background-position:0 0,0 var(--top);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  transition:opacity 240ms var(--ease),transform 240ms var(--ease);}
+.screen.enter{opacity:0;transform:translateY(10px)}
+.screen.leave{opacity:0;transform:translateY(-6px);pointer-events:none}
+.top{flex:none;height:var(--top);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  padding:0 10px 0 calc(var(--mx) + 10px);background:#fff;border-bottom:3px solid var(--topline);position:relative;z-index:6}
+.top .l,.top .r{display:flex;align-items:center;gap:8px;min-width:0}
+.top .r{justify-content:flex-end}
+.top h1{margin:0;font-size:clamp(18px,3.2vmin,26px);font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.body{flex:1;min-height:0;position:relative;padding:14px 16px 14px calc(var(--mx) + 16px);display:flex;flex-direction:column}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- raised buttons ---------- */
+.btn{appearance:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  min-height:44px;padding:.5em 1em;border-radius:var(--r);font-weight:750;letter-spacing:.005em;
+  color:#fff;background:var(--blue);
+  box-shadow:0 4px 0 var(--blue-edge),0 7px 14px rgba(24,44,96,.24);
+  transform:translateY(0) scale(1);
+  transition:transform 120ms ease-out,box-shadow 120ms ease-out,background-color 120ms ease-out,color 120ms ease-out,opacity 120ms ease-out;}
+.btn:focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+.btn.pressed{transform:translateY(2px) scale(.97);box-shadow:inset 0 3px 7px rgba(0,0,0,.32),0 0 0 rgba(0,0,0,0)}
+.btn.white{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--card-edge) inset,0 4px 0 var(--card-edge),0 7px 14px rgba(24,44,96,.16)}
+.btn.white.pressed{box-shadow:0 0 0 2px var(--card-edge) inset,inset 0 3px 8px rgba(24,44,96,.28)}
+.btn.on{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-edge),0 7px 14px rgba(24,44,96,.24)}
+.btn.on.pressed{box-shadow:inset 0 3px 7px rgba(0,0,0,.32)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-edge),0 7px 14px rgba(120,20,20,.22)}
+.btn.red.pressed{box-shadow:inset 0 3px 7px rgba(0,0,0,.32)}
+.btn:disabled{background:var(--grey);color:#f4f6f9;box-shadow:0 4px 0 var(--grey-edge),0 7px 14px rgba(24,44,96,.12);cursor:default}
+.btn:disabled.pressed{transform:none}
+.btn.icon{width:44px;height:44px;min-height:0;padding:0;border-radius:12px}
+.btn.icon svg,.btn.icon img{width:28px;height:28px;display:block}
+.btn.round{border-radius:50%}
+.btn.sm{min-height:38px;padding:.3em .75em;font-size:15px;border-radius:11px}
+
+/* bottom toolbar */
+.toolbar{flex:none;display:flex;gap:12px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom)) calc(var(--mx) + 14px);background:rgba(255,255,255,.86);border-top:2px solid var(--rule);position:relative;z-index:6}
+.toolbar .spacer{flex:1}
+.toolbar .btn{font-size:16px}
+.toolbar svg{width:22px;height:22px}
+@media (max-width:460px){ .toolbar .tl{display:none} .toolbar .btn{width:52px;padding:0} .top{padding-left:calc(var(--mx) + 4px);padding-right:6px;gap:4px} .top .l,.top .r{gap:5px} .btn.icon{width:40px;height:40px} }
+
+/* ---------- main menu ---------- */
+.home .top{grid-template-columns:1fr;padding:0 calc(var(--mx) + 10px)}
+.namefield{justify-self:center;width:min(560px,90%);border:0;background:transparent;text-align:center;font:inherit;font-weight:800;
+  font-size:clamp(24px,4.6vmin,40px);color:var(--blue);padding:4px 8px;border-radius:10px;border-bottom:2px dashed transparent;letter-spacing:-.01em}
+.namefield::placeholder{color:#9db4dc;font-weight:700}
+.namefield:hover,.namefield:focus{outline:none;border-bottom-color:var(--rule);background:rgba(230,239,253,.6)}
+.home .body{align-items:center;justify-content:center;gap:clamp(16px,5vmin,48px)}
+.logo{margin:0;text-align:center;font-weight:900;font-size:clamp(44px,11vmin,112px);line-height:1;letter-spacing:-.035em;color:var(--ink)}
+.logo span{color:var(--blue)}
+.logo small{display:block;font-size:.2em;letter-spacing:.02em;color:var(--ink-soft);font-weight:700;margin-top:.6em}
+.btn.giant{font-size:clamp(34px,8vmin,72px);padding:.35em 1.6em;border-radius:28px;font-weight:900;letter-spacing:-.01em;
+  box-shadow:0 8px 0 var(--blue-edge),0 16px 30px rgba(24,44,96,.28)}
+.btn.giant.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
+
+/* ---------- subjects (layout 5) ---------- */
+.subjects{display:flex;flex-direction:column;gap:18px;max-width:980px;width:100%;margin:auto}
+.subj-math{width:100%;min-height:clamp(140px,30vh,260px);border-radius:24px;flex-direction:row;gap:24px;justify-content:flex-start;padding:20px 32px;text-align:left}
+.subj-math .glyphs{font-size:clamp(40px,9vmin,84px);font-weight:900;line-height:.9;letter-spacing:.04em;opacity:.95;display:grid;grid-template-columns:1fr 1fr;gap:.06em .18em}
+.subj-math b{display:block;font-size:clamp(30px,6.4vmin,58px);letter-spacing:-.02em;line-height:1.05}
+.subj-math i{font-style:normal;font-weight:650;font-size:clamp(15px,2.4vmin,20px);opacity:.9}
+.soon{border:2px dashed #b7c6de;border-radius:20px;padding:14px;background:rgba(255,255,255,.75)}
+@media (max-width:460px){ .subj-math{padding:16px 18px;gap:14px} .subj-math b{font-size:30px} .subj-math .glyphs{font-size:38px} .srow{flex-wrap:wrap} .dtab td{font-size:14px;padding:6px 8px} }
+.subj-math>span:last-child{min-width:0}
+.soon h2{margin:0 0 10px 4px;font-size:16px;color:var(--ink-soft);font-weight:750;letter-spacing:.02em}
+.soon .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.soon .btn{flex-direction:column;opacity:.55;min-height:92px;font-size:clamp(17px,2.6vmin,22px)}
+.soon .btn em{font-style:normal;font-weight:650;font-size:13px;color:var(--ink-soft)}
+
+/* ---------- math menu (3 columns) ---------- */
+.mm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(76px,.55fr) 2.2fr 1.4fr;gap:clamp(10px,2.2vw,24px)}
+.mm .col{display:flex;flex-direction:column;min-height:0}
+.mm h2{margin:0 0 8px;font-size:clamp(15px,2.3vmin,20px);font-weight:800;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
+.mm .grades{flex:1;min-height:0;display:grid;grid-template-rows:repeat(9,1fr);gap:7px}
+.mm .grades .btn{min-height:30px;padding:0 .3em;font-size:clamp(15px,2.6vmin,22px)}
+.mm .types{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:7px}
+.mm .types .btn{min-height:30px;font-size:clamp(14px,2.2vmin,19px);padding:0 .4em;justify-content:flex-start;gap:.5em}
+.mm .types .btn .tk{width:1.15em;height:1.15em;border-radius:.3em;border:2px solid currentColor;display:inline-grid;place-items:center;flex:none;font-size:.9em;line-height:1}
+.mm .startcol{justify-content:flex-end}
+.mm .start{flex:1;max-height:100%;min-height:70%;width:100%;font-size:clamp(34px,6vmin,64px);border-radius:28px;flex-direction:column;font-weight:900;
+  box-shadow:0 8px 0 var(--blue-edge),0 16px 30px rgba(24,44,96,.28)}
+.mm .start.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
+.mm .start small{font-size:.32em;font-weight:700;opacity:.92;letter-spacing:0;text-align:center;padding:0 .6em;line-height:1.25}
+@media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm{grid-template-columns:minmax(64px,.5fr) 1.6fr 1.2fr} }
+@media (max-width:520px){ .mm .types .btn{font-size:13px} .mm .start{font-size:30px} }
+
+/* ---------- question screen ---------- */
+.qs .top{grid-template-columns:auto 1fr auto}
+.qs .top h1{font-size:clamp(15px,2.6vmin,21px);color:var(--ink-soft);font-weight:750}
+.pillrow{flex:none;display:flex;justify-content:center;padding:8px 0 0;position:relative;z-index:4}
+.pill{background:var(--blue);color:#fff;font-weight:800;border-radius:999px;padding:5px 18px;font-size:clamp(15px,2.4vmin,20px);box-shadow:0 2px 0 var(--blue-edge);font-variant-numeric:tabular-nums}
+.qmain{flex:1;min-height:0;position:relative;display:grid;grid-template-rows:1fr auto;padding:6px 12px 10px calc(var(--mx) + 12px)}
+.qarea{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;z-index:1}
+.qin{display:inline-flex;flex-direction:column;align-items:center;gap:.35em;font-weight:800;line-height:1.15;max-width:100%;font-variant-numeric:tabular-nums;color:var(--ink)}
+.anscol{display:flex;flex-direction:column;align-items:flex-end;gap:12px;justify-self:end;position:relative;z-index:3;font-size:var(--qf0)}
+@media (orientation:landscape){
+  .qmain{grid-template-rows:1fr;grid-template-columns:1fr}
+  .qarea{grid-area:1/1}
+  .anscol{grid-area:1/1;align-self:end}
+}
+.ansrow{display:flex;align-items:center;gap:.18em;font-weight:800}
+.ansrow .lab{white-space:nowrap}
+.abox{min-width:2.3em;height:1.45em;padding:0 .22em;border-radius:.2em;background:#fff;border:.07em solid var(--blue);
+  display:inline-flex;align-items:center;justify-content:center;font-size:inherit;cursor:text;
+  box-shadow:0 .05em 0 var(--rule);transition:border-color 120ms ease-out,background-color 200ms ease-out,box-shadow 120ms ease-out}
+.abox .t{font-size:var(--qf,var(--qf0));font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.abox.wide{min-width:4.2em}
+.abox.active{box-shadow:0 0 0 .07em rgba(44,107,220,.25)}
+.abox.active .t::after{content:"";display:inline-block;width:.07em;height:.95em;background:var(--blue);margin-left:.04em;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+.abox.bad{border-color:var(--red)}
+.abox.bad.active{box-shadow:0 0 0 .07em rgba(214,58,53,.22)}
+.abox.good{background:var(--green-pale);border-color:var(--green)}
+.abox.shown{background:#eef5ff}
+.abox:focus:not(:focus-visible),.cslot:focus:not(:focus-visible){outline:none}
+.abox:focus-visible,.cslot:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+@keyframes blink{50%{opacity:0}}
+.donebtn{font-size:clamp(20px,3.4vmin,30px);min-width:5.2em;min-height:1.9em;border-radius:16px}
+.reveal{font-size:clamp(16px,2.6vmin,22px);font-weight:750;color:var(--ink);background:#fff;border:2px solid var(--rule);border-radius:12px;padding:6px 12px;max-width:16em;text-align:right}
+.reveal b{color:var(--blue)}
+@keyframes nudge{20%{transform:translateX(-.08em)}40%{transform:translateX(.08em)}60%{transform:translateX(-.05em)}80%{transform:translateX(.04em)}}
+.nudge{animation:nudge 260ms ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(42,154,88,.5)}100%{box-shadow:0 0 0 .5em rgba(42,154,88,0)}}
+.abox.good,.cslot.good{animation:flash 450ms ease-out}
+
+/* pencil canvas */
+.ink{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none}
+.ink.live{pointer-events:auto;cursor:crosshair}
+
+/* keypad */
+.keypad{position:absolute;left:calc(var(--mx) + 10px);bottom:10px;z-index:5;display:grid;grid-template-columns:repeat(4,var(--k));grid-auto-rows:var(--k);gap:8px;
+  --k:clamp(44px,8.4vmin,64px);padding:10px;border-radius:18px;background:rgba(255,255,255,.94);border:2px solid var(--card-edge);box-shadow:0 10px 28px rgba(24,44,96,.2);
+  transition:opacity 200ms ease-out,transform 200ms ease-out}
+.keypad.off{opacity:0;transform:translateY(16px);pointer-events:none}
+.keypad .btn{min-height:0;padding:0;font-size:calc(var(--k)*.42);border-radius:12px}
+.keypad .k2{grid-column:span 2}
+.keypad .kr{grid-row:span 2}
+.keypad svg{width:45%;height:45%}
+
+/* hint + speaker */
+.ibtn{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:800;font-size:26px}
+.btn.icon .asset{width:30px;height:30px}
+.svgi{display:inline-flex;align-items:center}
+
+/* question visuals (all sized in em so the fit loop can scale them) */
+.vstack{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-variant-numeric:tabular-nums;line-height:1.12}
+.vstack .op{text-align:left;color:var(--ink)}
+.vstack .n{text-align:right;white-space:nowrap}
+.vstack .last{border-bottom:.08em solid var(--ink);padding-bottom:.08em}
+.ghost{visibility:hidden}
+.hz{white-space:nowrap}
+.ldiv{display:inline-grid;grid-template-columns:auto auto;font-variant-numeric:tabular-nums;line-height:1.1;align-items:end}
+.ldiv .q{grid-column:2;height:1.2em}
+.ldiv .dv{padding-right:.12em;white-space:nowrap}
+.ldiv .dd{position:relative;padding:.06em .18em 0 .42em;border-top:.08em solid var(--ink);white-space:nowrap}
+.ldiv .dd::before{content:"";position:absolute;left:-.04em;top:-.08em;bottom:-.06em;width:.34em;border-right:.08em solid var(--ink);border-radius:0 0 100% 0/0 0 100% 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em;font-variant-numeric:tabular-nums}
+.frac>span:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .06em}
+.frac>span:last-child{padding:.06em .12em 0}
+.rad{white-space:nowrap}
+.rad .rn{border-top:.07em solid var(--ink);padding:0 .08em;margin-left:-.02em}
+.lines{font-size:.62em;font-weight:700;line-height:1.35;text-align:left;max-width:min(24em,var(--qw,100%));white-space:normal}
+.lines.c{text-align:center}
+.sub{font-size:.5em;font-weight:700;color:var(--ink-soft);text-align:center;white-space:nowrap}
+.blank{display:inline-block;width:1.6em;height:1.1em;border:.06em dashed var(--blue);border-radius:.15em;vertical-align:middle;background:rgba(230,239,253,.7)}
+.seq{white-space:nowrap}
+.seq span+span::before{content:",\2009 ";}
+.ul{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.12em;color:var(--blue)}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:.12em;max-width:6.6em}
+.pics.groups{max-width:12em;gap:.3em}
+.grp{display:flex;flex-wrap:wrap;gap:.06em;padding:.1em;border:.04em solid var(--rule);border-radius:.18em;background:rgba(255,255,255,.8);max-width:3.4em;justify-content:center}
+.asset{display:inline-block;width:1em;height:1em;flex:none}
+.asset img,.asset svg{width:100%;height:100%;display:block;object-fit:contain}
+.pics .asset{width:1.15em;height:1.15em}
+.grp .asset{width:.72em;height:.72em}
+.money{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;align-items:center;max-width:11em}
+.money .coin{width:1.5em;height:1.5em}
+.money .bill{width:2.9em;height:1.5em}
+.clock{width:6.2em;height:6.2em;display:block}
+.fpics{display:flex;gap:.3em;justify-content:center;align-items:center;flex-wrap:wrap}
+.fpics svg{width:2.2em;height:2.2em}
+.blocks svg{height:4em;width:auto;max-width:10em}
+.cmp{display:flex;flex-direction:column;gap:.35em;align-items:center}
+.cmp .row{display:flex;align-items:center;gap:.3em;white-space:nowrap}
+.cslot{width:1.35em;height:1.35em;border:.07em solid var(--blue);border-radius:.2em;background:#fff;display:inline-grid;place-items:center;cursor:pointer;
+  transition:border-color 120ms ease-out,background-color 120ms ease-out,transform 120ms ease-out;font-size:1em}
+.cslot.sel{background:var(--blue-pale);box-shadow:0 0 0 .07em rgba(44,107,220,.3)}
+.cslot.bad{border-color:var(--red)}
+.cslot.good{background:var(--green-pale);border-color:var(--green)}
+.cslot.over{transform:scale(1.08);background:var(--blue-pale)}
+.signs{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.signs .row{display:flex;gap:10px}
+.sign{width:1.5em;height:1.5em;min-height:0;padding:0;font-size:inherit;border-radius:14px;font-weight:900;touch-action:none}
+.sign.sel{background:#ffb300;box-shadow:0 4px 0 #c98600,0 7px 14px rgba(24,44,96,.24)}
+.dragghost{position:fixed;z-index:50;pointer-events:none;margin:0;opacity:.95;transform:scale(1.08);box-shadow:0 14px 26px rgba(24,44,96,.35)!important}
+.vars{display:flex;flex-direction:column;align-items:center;gap:.3em}
+.vars .given{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .8em;font-size:.72em;color:var(--ink-soft)}
+
+/* ---------- modal / hint ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(20,32,64,.28);display:flex;align-items:center;justify-content:center;padding:20px;
+  transition:opacity 200ms ease-out}
+.scrim.enter{opacity:0}
+.card{background:#fff;border-radius:20px;padding:20px 22px;max-width:min(560px,100%);max-height:100%;overflow:auto;box-shadow:0 18px 48px rgba(20,32,64,.3);border:2px solid var(--card-edge);
+  transition:transform 220ms var(--ease),opacity 220ms var(--ease)}
+.scrim.enter .card{transform:translateY(12px) scale(.98);opacity:0}
+.card h2{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
+.card p{margin:0 0 12px}
+.card .acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.hintcard{display:flex;gap:14px;align-items:flex-start}
+.hintcard .ib{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:italic 800 26px Georgia,serif}
+.hintcard .txt{font-size:22px;font-weight:700;line-height:1.35;padding-top:6px}
+.hintpic{font-size:44px;margin-top:10px}
+textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--card-edge);border-radius:12px;padding:10px;resize:vertical;color:var(--ink);word-break:break-all}
+.err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
+.ok{color:var(--green);font-weight:700}
+
+/* ---------- results ---------- */
+.res .body{align-items:center;justify-content:center;gap:clamp(14px,3.5vh,34px);text-align:center}
+.res h2{margin:0;font-size:clamp(28px,5.6vmin,54px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.res h2 span{display:block;font-size:.58em;font-weight:750;color:var(--ink-soft);letter-spacing:0;margin-top:.3em}
+.stampwrap{height:clamp(150px,30vmin,280px);display:grid;place-items:center;position:relative;z-index:1}
+.stamp{font-size:clamp(150px,30vmin,280px);width:1.5em;height:.88em;display:grid;place-items:center;color:var(--red);opacity:0;
+  border:.045em solid currentColor;border-radius:.12em;box-shadow:inset 0 0 0 .025em #fff,inset 0 0 0 .045em currentColor;
+  transform:rotate(-11deg);filter:url(#inkgrain);font-weight:900;letter-spacing:-.03em;line-height:1}
+.stamp b{font-size:.5em}
+.stamp.show{opacity:.92}
+.stamp.slam{animation:slam 300ms cubic-bezier(.3,0,.7,1) both}
+@keyframes slam{0%{opacity:0;transform:rotate(-11deg) scale(1.6)}
+  60%{opacity:.92;transform:rotate(-11deg) scale(.965);animation-timing-function:ease-out}
+  80%{transform:rotate(-11deg) scale(1.015)}100%{opacity:.92;transform:rotate(-11deg) scale(1)}}
+.thud{animation:thud 220ms ease-out}
+@keyframes thud{30%{transform:translateY(2px)}100%{transform:none}}
+.res .acts{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;position:relative;z-index:5}
+.res .acts .btn{font-size:clamp(22px,3.6vmin,32px);padding:.4em 1.2em;border-radius:20px}
+.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+/* ---------- dashboard ---------- */
+.dash{display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%;margin:0 auto}
+.stat{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}
+.stat th{font-size:15px;color:var(--ink-soft);font-weight:750;padding:8px;border-bottom:2px solid var(--ink)}
+.stat td{font-size:clamp(26px,5vmin,40px);font-weight:850;padding:10px 8px}
+.stat th+th,.stat td+td{border-left:2px solid var(--ink)}
+.stat .hero{font-size:clamp(46px,10vmin,96px);color:var(--blue);letter-spacing:-.03em}
+.stat .hero.na{color:var(--grey)}
+.frow{display:flex;gap:8px}
+.frow .btn{flex:1;min-width:0;padding:.3em .2em;font-size:clamp(13px,2.2vmin,18px)}
+.frow.topics .btn.soonish{opacity:.5}
+.flabel{font-size:14px;font-weight:750;color:var(--ink-soft);margin:0 0 6px 2px}
+.rangenote{font-size:15px;color:var(--ink-soft);font-weight:650;text-align:center;min-height:1.2em}
+
+/* ---------- calendar ---------- */
+.cal{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);font-size:13px;font-weight:800;color:var(--ink-soft);text-align:center;padding:4px 0;border-bottom:2px solid var(--rule);background:rgba(255,255,255,.9)}
+.calscroll{flex:1;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.mon{font-size:20px;font-weight:850;color:var(--red);margin:14px 0 4px;padding-left:4px;letter-spacing:-.01em}
+.mon.cur{color:var(--blue)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.day{appearance:none;border:0;background:transparent;min-height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font:inherit;font-weight:750;font-size:17px;color:var(--ink);cursor:pointer;touch-action:manipulation;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.day.pressed{transform:scale(.94)}
+.day .dot{width:7px;height:7px;border-radius:50%;background:transparent}
+.day.played .dot{background:#111}
+.day.g{background:var(--green-pale)} .day.y{background:var(--yellow-pale)} .day.rr{background:var(--red-pale)}
+.day.today{box-shadow:inset 0 0 0 2px var(--blue)}
+.day.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.day.inr{background:var(--blue-pale)}
+.day.edge{background:var(--blue);color:#fff}
+.day.edge .dot{background:#fff}
+.day.future{color:#b5bfcf}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--ink-soft);font-weight:700;padding:6px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.detail{flex:none;max-height:42%;overflow:auto;border-top:2px solid var(--rule);padding-top:10px}
+.dtab{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:10px;background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.dtab td{padding:8px 10px;font-weight:700;font-size:16px;border-bottom:2px solid var(--ink)}
+.dtab tr:last-child td{border-bottom:0}
+.dtab td+td{border-left:2px solid var(--ink)}
+.dtab .pc{width:24%;min-width:96px;text-align:center;font-size:clamp(28px,5vmin,40px);font-weight:900;color:var(--blue);border-bottom:0}
+.dtab .pc.g{background:var(--green-pale)} .dtab .pc.y{background:var(--yellow-pale)} .dtab .pc.rr{background:var(--red-pale)}
+.empty{color:var(--ink-soft);font-weight:650;text-align:center;padding:10px}
+
+/* ---------- settings ---------- */
+.set{display:flex;flex-direction:column;gap:18px;max-width:720px;width:100%;margin:0 auto}
+.sec{background:rgba(255,255,255,.92);border:2px solid var(--card-edge);border-radius:18px;padding:6px 16px}
+.sec h2{font-size:15px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:10px 0 2px}
+.sec.danger{border-color:var(--red)} .sec.danger h2{color:var(--red)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e3eaf5;min-height:60px}
+.sec h2+.srow{border-top:0}
+.srow .lbl{font-weight:750;font-size:18px}
+.srow .lbl small{display:block;font-weight:600;font-size:14px;color:var(--ink-soft)}
+.seg{display:flex;gap:8px}
+.seg .btn{min-width:52px}
+.seg svg{width:40px;height:24px}
+.sw{width:66px;height:40px;min-height:0;padding:0;border-radius:999px;position:relative;justify-content:flex-start}
+.sw::after{content:"";position:absolute;top:5px;left:5px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform 160ms ease-out}
+.sw.on::after{transform:translateX(26px)}
+.sw:not(.on){background:#cfd6e1;box-shadow:0 4px 0 #aab3c2,0 7px 14px rgba(24,44,96,.14)}
+.sw:not(.on).pressed{box-shadow:inset 0 3px 7px rgba(0,0,0,.25)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  .screen.enter,.screen.leave{transform:none}
+  .abox.active .t::after{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="inkgrain" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.15" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in" result="t"/>
+    <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="3" result="w"/>
+    <feDisplacementMap in="t" in2="w" scale="3"/>
+  </filter>
+</svg>
+<script>
+'use strict';
+/* ============================================================
+   Level Up Quest — core: DOM helper, storage, assets, audio
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Build elements without innerHTML. `html` is only ever given static SVG markup written in this file. */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+
+/* ---------------- storage: localStorage only, counts only ---------------- */
+const KEY = 'levelUpQuest.v1';
+const TOPICS = ['math', 'english', 'science', 'coding'];
+const TOPIC_NAMES = { math: 'Mathematics', english: 'English', science: 'Science', coding: 'Coding' };
+const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
+const gradeName = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g;
+const DEFAULT_SETTINGS = { music: true, sfx: true, muted: false, retries: 1, pencil: 'thick' };
+const RETRY_OPTS = [0, 1, 2, -1]; // -1 = unlimited
+
+function cleanName(v) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 24) : ''; }
+function cleanStats(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const day of Object.keys(raw)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const d = raw[day]; if (!d || typeof d !== 'object') continue;
+    for (const t of TOPICS) {
+      const tt = d[t]; if (!tt || typeof tt !== 'object') continue;
+      for (const g of GRADES) {
+        const v = tt[g];
+        if (!Array.isArray(v) || v.length !== 2) continue;
+        const r = Math.floor(+v[0]), w = Math.floor(+v[1]);
+        if (!(r >= 0 && w >= 0 && r < 1e7 && w < 1e7) || r + w === 0) continue;
+        ((out[day] ||= {})[t] ||= {})[g] = [r, w];
+      }
+    }
+  }
+  return out;
+}
+function cleanSettings(raw) {
+  const s = { ...DEFAULT_SETTINGS };
+  if (raw && typeof raw === 'object') {
+    for (const k of ['music', 'sfx', 'muted']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
+    if (RETRY_OPTS.includes(raw.retries)) s.retries = raw.retries;
+    if (raw.pencil === 'thin' || raw.pencil === 'thick') s.pencil = raw.pencil;
+  }
+  return s;
+}
+const DB = (() => {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats) };
+})();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
+function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function record(topic, grade, right) {
+  const t = ((DB.stats[dayKey()] ||= {})[topic] ||= {});
+  const v = t[grade] ||= [0, 0];
+  v[right ? 0 : 1]++;
+  save();
+}
+/* Save code = the counts + name, base64 of JSON. Import validates every field. */
+function exportCode() {
+  const json = JSON.stringify({ v: 1, n: DB.name, s: DB.stats });
+  let bin = '';
+  for (const b of new TextEncoder().encode(json)) bin += String.fromCharCode(b);
+  return 'LUQ1-' + btoa(bin);
+}
+function importCode(code) {
+  const m = String(code).trim().match(/^LUQ1-([A-Za-z0-9+/=\s]+)$/);
+  if (!m) throw new Error('That does not look like a Level Up Quest code.');
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/\s/g, '')), c => c.charCodeAt(0)))); }
+  catch (e) { throw new Error('That code is damaged. Try copying it again.'); }
+  if (!data || data.v !== 1) throw new Error('That code is from a different version.');
+  DB.stats = cleanStats(data.s);
+  DB.name = cleanName(data.n) || DB.name;
+  save();
+}
+
+/* ---------------- icons (static SVG markup) ---------------- */
+const IC = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  pencil: '<svg viewBox="0 0 32 32"><path d="M5 27l2-7L21 6a3 3 0 0 1 4 0l1 1a3 3 0 0 1 0 4L12 25z" fill="#ffc533" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 8l5 5" stroke="currentColor" stroke-width="2.4"/><path d="M21 6a3 3 0 0 1 4 0l1 1a3 3 0 0 1 0 4l-2 2-5-5z" fill="#f28c9b" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 27l2-7 5 5z" fill="#f4d7b0" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 27l1-3 2 2z" fill="currentColor"/></svg>',
+  keyboard: '<svg viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="currentColor"><rect x="7" y="12" width="3" height="3" rx=".8"/><rect x="12" y="12" width="3" height="3" rx=".8"/><rect x="17" y="12" width="3" height="3" rx=".8"/><rect x="22" y="12" width="3" height="3" rx=".8"/><rect x="9" y="18" width="14" height="3" rx="1"/></g></svg>',
+  eraser: '<svg viewBox="0 0 32 32"><path d="M4 21l11-12a3 3 0 0 1 4 0l6 6a3 3 0 0 1 0 4l-8 9H10z" fill="#f28c9b" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 28l-6-7 5-5 9 9" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 28h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  speaker: '<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1d3b8a" stroke="#1d3b8a" stroke-width="2.4"/><path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" stroke="#1d3b8a" stroke-width="2.6"/></svg>',
+  muted: '<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1d3b8a" stroke="#1d3b8a" stroke-width="2.4"/><path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" stroke="#1d3b8a" stroke-width="2.6"/><circle cx="16" cy="16" r="13.5" stroke="#d63a35" stroke-width="3"/><path d="M6.5 6.5l19 19" stroke="#d63a35" stroke-width="3"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10.5" y="7" width="3" height="10" rx=".6" fill="currentColor"/><rect x="15.5" y="4" width="3" height="13" rx=".6" fill="currentColor"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M10.3 3h3.4l.5 2.4 1.9.9 2.1-1.3 2.4 2.4-1.3 2.1.9 1.9 2.4.5v3.4l-2.4.5-.9 1.9 1.3 2.1-2.4 2.4-2.1-1.3-1.9.9-.5 2.4h-3.4l-.5-2.4-1.9-.9-2.1 1.3-2.4-2.4 1.3-2.1-.9-1.9L3 13.7v-3.4l2.4-.5.9-1.9L5 5.8l2.4-2.4 2.1 1.3 1.9-.9z"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  bksp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6M21 5v14"/></svg>',
+  enter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7H6M10 8l-4 4 4 4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+  inf: '<svg viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 15c-4-5.5-8.5-10-14-9.6C9.6 5.9 5.3 10.4 5.6 15.6c.3 5.4 5 9.3 10.6 8.6 5.6-.6 9.4-5.4 13.8-9.6 4.6-4.8 9-9.4 14.6-9.1 5.8.4 9.8 5.2 9.6 10.4-.3 5.6-4.8 9.4-10.3 8.9-5.4-.4-9.5-4.9-13.9-9.8" /><path d="M8.5 4.5l1.5 2.4M50.5 26l1.6 2" stroke-width="3"/></svg>',
+};
+const svgSpan = markup => h('span', { class: 'svgi', html: markup, 'aria-hidden': 'true' });
+
+/* ---------------- drawn placeholders for every image in assets.xlsx ---------------- */
+const O = 'stroke="#1b2747" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const V = b => '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>';
+const COUNT_SETS = {
+  apple: ['apples', V(`<circle cx="50" cy="58" r="32" fill="#e5413b" ${O}/><path d="M50 27Q52 15 58 9" fill="none" ${O}/><path d="M53 24Q68 10 80 19Q67 33 53 24Z" fill="#46b35a" ${O}/><path d="M33 48Q36 40 43 38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`)],
+  car: ['cars', V(`<path d="M8 66L14 48Q18 38 30 38L64 38Q73 38 79 47L88 55Q93 57 93 64L93 72L8 72Z" fill="#2f7fe0" ${O}/><path d="M28 46H44V56H23ZM52 46H65L73 56H52Z" fill="#cfe6ff" ${O}/><circle cx="29" cy="73" r="10" fill="#3a3f4a" ${O}/><circle cx="73" cy="73" r="10" fill="#3a3f4a" ${O}/>`)],
+  tree: ['trees', V(`<rect x="43" y="66" width="14" height="25" fill="#8a5a33" ${O}/><path d="M50 7L82 50H67L88 72H12L33 50H18Z" fill="#35a853" ${O}/>`)],
+  ball: ['balls', V(`<circle cx="50" cy="50" r="38" fill="#ffcc33"/><path d="M14 40Q50 58 86 40V62Q50 80 14 62Z" fill="#e5413b"/><path d="M50 12V88" stroke="#2f7fe0" stroke-width="10"/><circle cx="50" cy="50" r="38" fill="none" ${O}/>`)],
+  basketball: ['basketballs', V(`<circle cx="50" cy="50" r="38" fill="#f08a24" ${O}/><path d="M12 50H88M50 12V88M23 23Q42 50 23 77M77 23Q58 50 77 77" fill="none" ${O}/>`)],
+  'soccer-ball': ['soccer balls', V(`<circle cx="50" cy="50" r="38" fill="#fff" ${O}/><path d="M50 36L63 45L58 60H42L37 45Z" fill="#1b2747" ${O}/><path d="M50 36V13M63 45L85 38M58 60L71 80M42 60L29 80M37 45L15 38" fill="none" ${O}/>`)],
+  dinosaur: ['dinosaurs', V(`<path d="M30 46L35 33L42 44L47 31L54 44Z" fill="#3e9a4c" ${O}/><path d="M10 64Q12 46 36 45H58Q60 24 74 22Q91 22 91 33Q91 41 79 41L72 43L71 74H62L60 61H37L35 74H26L25 63Q17 68 4 60Q8 66 10 64Z" fill="#5cc06a" ${O}/><circle cx="79" cy="31" r="3.5" fill="#1b2747"/>`)],
+  'santa-face': ['Santa faces', V(`<circle cx="50" cy="57" r="24" fill="#f6c9a5" ${O}/><path d="M25 60Q27 93 50 94Q73 93 75 60Q62 72 50 72Q38 72 25 60Z" fill="#fff" ${O}/><path d="M22 45Q28 13 58 13Q77 15 84 34L22 45Z" fill="#e5413b" ${O}/><rect x="18" y="41" width="64" height="11" rx="5" fill="#fff" ${O}/><circle cx="85" cy="34" r="7" fill="#fff" ${O}/><circle cx="41" cy="59" r="3.2" fill="#1b2747"/><circle cx="59" cy="59" r="3.2" fill="#1b2747"/><circle cx="50" cy="66" r="4.5" fill="#ec8b8b"/>`)],
+  elf: ['elves', V(`<path d="M28 62L14 52L27 72M72 62L86 52L73 72" fill="#f6c9a5" ${O}/><circle cx="50" cy="62" r="23" fill="#f6c9a5" ${O}/><path d="M25 52L52 6L75 52Z" fill="#35a853" ${O}/><circle cx="52" cy="8" r="5" fill="#ffcc33" ${O}/><rect x="23" y="46" width="54" height="11" rx="5" fill="#e5413b" ${O}/><circle cx="42" cy="65" r="3.2" fill="#1b2747"/><circle cx="58" cy="65" r="3.2" fill="#1b2747"/><path d="M42 74Q50 80 58 74" fill="none" ${O}/>`)],
+  toy: ['toys', V(`<rect x="14" y="30" width="72" height="60" rx="5" fill="#8e5bd8" ${O}/><path d="M14 46L38 30M14 66L58 30M14 86L80 30M34 90L86 46M56 90L86 66" stroke="#c9b0f2" stroke-width="6"/><rect x="14" y="30" width="72" height="60" rx="5" fill="none" ${O}/><path d="M50 30Q34 10 26 22Q30 32 50 30Q66 10 74 22Q70 32 50 30Z" fill="#ffcc33" ${O}/>`)],
+  present: ['presents', V(`<rect x="16" y="40" width="68" height="50" rx="4" fill="#e5413b" ${O}/><rect x="11" y="30" width="78" height="15" rx="4" fill="#ff6b62" ${O}/><path d="M50 30V90" stroke="#ffcc33" stroke-width="11"/><path d="M50 30Q30 8 22 20Q26 32 50 30Q70 8 78 20Q74 32 50 30Z" fill="#ffcc33" ${O}/>`)],
+  candle: ['candles', V(`<rect x="38" y="36" width="24" height="56" rx="4" fill="#7ab8ff" ${O}/><path d="M40 52L60 46M40 68L60 62M40 84L60 78" stroke="#fff" stroke-width="5"/><path d="M50 36V27" ${O}/><path d="M50 5Q63 19 50 27Q37 19 50 5Z" fill="#ffb300" ${O}/>`)],
+  cake: ['cakes', V(`<rect x="14" y="50" width="72" height="40" rx="6" fill="#f7a8c6" ${O}/><path d="M16 61Q25 69 33 61Q41 69 50 61Q59 69 67 61Q75 69 84 61" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="47" y="30" width="6" height="20" fill="#7ab8ff" ${O}/><path d="M50 12Q58 21 50 28Q42 21 50 12Z" fill="#ffb300" ${O}/>`)],
+  berry: ['berries', V(`<circle cx="35" cy="58" r="18" fill="#d6283e" ${O}/><circle cx="65" cy="58" r="18" fill="#d6283e" ${O}/><circle cx="50" cy="77" r="17" fill="#d6283e" ${O}/><path d="M50 41Q40 22 54 12M50 41Q62 26 74 30" fill="none" stroke="#2f8f45" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="53" r="3.5" fill="#fff" opacity=".7"/><circle cx="60" cy="53" r="3.5" fill="#fff" opacity=".7"/>`)],
+  lemon: ['lemons', V(`<ellipse cx="50" cy="54" rx="37" ry="26" transform="rotate(-20 50 54)" fill="#ffd93b" ${O}/><path d="M81 33L89 27M13 75L8 80" ${O}/><path d="M33 47Q38 39 47 37" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`)],
+  fruit: ['pieces of fruit', V(`<path d="M10 40Q18 80 60 82Q40 70 26 40Z" fill="#ffe14d" ${O}/><circle cx="64" cy="44" r="9" fill="#8e4fd0" ${O}/><circle cx="78" cy="56" r="9" fill="#8e4fd0" ${O}/><circle cx="62" cy="62" r="9" fill="#8e4fd0" ${O}/><circle cx="74" cy="74" r="9" fill="#8e4fd0" ${O}/><circle cx="42" cy="62" r="21" fill="#ff9a1f" ${O}/><path d="M42 41Q44 32 51 30" fill="none" stroke="#2f8f45" stroke-width="5" stroke-linecap="round"/>`)],
+  watermelon: ['watermelons', V(`<ellipse cx="50" cy="54" rx="41" ry="30" fill="#3fa34d"/><path d="M22 33Q31 54 22 75M40 25Q47 54 40 83M60 25Q53 54 60 83M78 33Q69 54 78 75" fill="none" stroke="#1f6e2c" stroke-width="6"/><ellipse cx="50" cy="54" rx="41" ry="30" fill="none" ${O}/>`)],
+  'watermelon-slice': ['watermelon slices', V(`<path d="M8 34Q50 104 92 34Z" fill="#3fa34d"/><path d="M17 36Q50 90 83 36Z" fill="#ff5a6e"/><path d="M8 34Q50 104 92 34Z" fill="none" ${O}/><circle cx="36" cy="48" r="3.4" fill="#1b2747"/><circle cx="50" cy="60" r="3.4" fill="#1b2747"/><circle cx="64" cy="48" r="3.4" fill="#1b2747"/>`)],
+};
+const COUNT_KEYS = Object.keys(COUNT_SETS);
+/* Canadian coins and bills, keyed by cents. File names match assets.xlsx exactly. */
+const COINS = {
+  5: ['money-coin-05.png', 'nickel', '5¢', '#cdd3da', null],
+  10: ['money-coin-10.png', 'dime', '10¢', '#d8dde3', null],
+  25: ['money-coin-25.png', 'quarter', '25¢', '#c6ccd4', null],
+  100: ['money-coin-100.png', 'loonie', '$1', '#e2b84a', null],
+  200: ['money-coin-200.png', 'toonie', '$2', '#c6ccd4', '#e2b84a'],
+};
+const BILLS = {
+  500: ['money-bill-5.png', '$5 bill', '#4a7fd6'], 1000: ['money-bill-10.png', '$10 bill', '#8d5ac6'],
+  2000: ['money-bill-20.png', '$20 bill', '#3f9a5a'], 5000: ['money-bill-50.png', '$50 bill', '#d4493f'],
+  10000: ['money-bill-100.png', '$100 bill', '#b6844a'],
+};
+function coinSVG(c) {
+  const [, , label, fill, inner] = COINS[c];
+  return V(`<circle cx="50" cy="50" r="44" fill="${fill}" ${O}/>` + (inner ? `<circle cx="50" cy="50" r="28" fill="${inner}" stroke="#1b2747" stroke-width="3"/>` : `<circle cx="50" cy="50" r="35" fill="none" stroke="#1b2747" stroke-width="2" opacity=".35"/>`) +
+    `<text x="50" y="${label.length > 2 ? 59 : 62}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="${label.length > 2 ? 27 : 33}" fill="#1b2747">${label}</text>`);
+}
+function billSVG(c) {
+  const [, , fill] = BILLS[c];
+  return `<svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="192" height="96" rx="10" fill="${fill}" ${O}/><rect x="16" y="16" width="168" height="72" rx="6" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><circle cx="150" cy="52" r="24" fill="#fff" opacity=".35"/><text x="68" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="44" fill="#fff" stroke="#1b2747" stroke-width="2">$${c / 100}</text></svg>`;
+}
+
+/* An image that shows a drawn placeholder now and swaps to the real file the moment it loads. */
+const probeCache = new Map();
+function probe(src) {
+  if (!probeCache.has(src)) probeCache.set(src, new Promise(res => {
+    const i = new Image();
+    i.onload = () => res(i.naturalWidth > 0);
+    i.onerror = () => res(false);
+    i.src = src;
+  }));
+  return probeCache.get(src);
+}
+function asset(src, placeholder, alt, cls) {
+  const box = h('span', { class: 'asset ' + (cls || ''), role: 'img', 'aria-label': alt, html: placeholder });
+  probe(src).then(ok => { if (ok) box.replaceChildren(h('img', { src, alt: '', draggable: 'false' })); });
+  return box;
+}
+
+/* ---------------- audio: music loop, one click, the stamp ---------------- */
+const Sound = {
+  ctx: null, music: null, clickFile: null, stampFile: null, unlocked: false,
+  unlock() {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    this.music = this.loadFile('audio/background-music.mp3', true);
+    this.music.volume = 0.22;
+    this.clickFile = this.loadFile('audio/click.mp3');
+    this.stampFile = this.loadFile('audio/stamp.mp3');
+    this.sync();
+  },
+  loadFile(src, loop) {
+    const a = new Audio();
+    a.preload = 'auto'; a.loop = !!loop; a.ok = false;
+    a.addEventListener('canplaythrough', () => { a.ok = true; if (loop) this.sync(); }, { once: true });
+    a.addEventListener('error', () => { a.ok = false; }, { once: true });
+    a.src = src;
+    return a;
+  },
+  get sfxOn() { return DB.settings.sfx && !DB.settings.muted; },
+  sync() { // music obeys the Music toggle and the mute button, instantly
+    if (!this.music) return;
+    if (DB.settings.music && !DB.settings.muted && this.music.ok) { const p = this.music.play(); if (p) p.catch(() => {}); }
+    else this.music.pause();
+  },
+  playFile(a, vol) {
+    const c = a.cloneNode(); c.volume = vol; const p = c.play(); if (p) p.catch(() => {});
+  },
+  click() {
+    if (!this.sfxOn) return;
+    if (this.clickFile && this.clickFile.ok) return this.playFile(this.clickFile, 0.5);
+    const ctx = this.ctx; if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    // tiny synthesised soft "tock": a short filtered sine blip
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sine'; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
+    f.type = 'lowpass'; f.frequency.value = 2400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+  },
+  stamp() { if (this.sfxOn && this.stampFile && this.stampFile.ok) this.playFile(this.stampFile, 0.9); },
+};
+/* The audio unlocks on the very first tap (never autoplays before it). Every raised button squishes on pointer-down and clicks once. */
+document.addEventListener('pointerdown', e => {
+  Sound.unlock();
+  const b = e.target.closest('.btn, .day');
+  if (!b || b.disabled) return;
+  b.classList.add('pressed');
+  if (b.classList.contains('btn') && !(b.classList.contains('spk') && !DB.settings.muted)) Sound.click(); // the tap that mutes stays silent
+  const up = () => { b.classList.remove('pressed'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}, true);
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+/* ============================================================
+   Question generators. Every generator builds its question on the fly from
+   random numbers scaled to the grade (g: 0 = K … 8), and writes its own hint
+   from those same numbers. Nothing is stored.
+   ============================================================ */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const MINUS = '−', TIMES = '×', DIV = '÷';
+const fmtN = n => Number.isInteger(n) ? (Math.abs(n) >= 10000 ? n.toLocaleString('en-US') : String(n)) : String(+n.toFixed(6));
+const money = c => '$' + (c / 100).toFixed(2);
+const plural = (n, one, many) => n === 1 ? one : many;
+
+const TYPES = [
+  ['counting', 'Counting & Numbers'], ['addition', 'Addition'], ['subtraction', 'Subtraction'],
+  ['multiplication', 'Multiplication'], ['division', 'Division'], ['comparing', 'Comparing'],
+  ['patterns', 'Patterns'], ['placevalue', 'Place Value'], ['money', 'Money'], ['time', 'Time'],
+  ['fractions', 'Fractions'], ['decimals', 'Decimals'], ['variables', 'Variables'],
+  ['sqrt', 'Square Roots'], ['word', 'Word Problems'],
+];
+const TYPE_NAME = Object.fromEntries(TYPES);
+/* What is selected when the child touches nothing, by grade. */
+const DEFAULT_TYPES = [
+  ['addition'], ['addition', 'subtraction'], ['addition', 'subtraction'],
+  ['addition', 'subtraction', 'multiplication'], ['addition', 'subtraction', 'multiplication', 'division'],
+  ['addition', 'subtraction', 'multiplication', 'division', 'decimals'],
+  ['multiplication', 'division', 'decimals', 'fractions'],
+  ['multiplication', 'division', 'decimals', 'fractions', 'variables'],
+  ['division', 'decimals', 'fractions', 'variables', 'sqrt'],
+];
+
+/* ---------- answer specs ---------- */
+const numAns = (v, o) => ({ kind: 'num', v, ...o });
+const sameNum = (txt, v) => {
+  if (!/^\d*\.?\d*$/.test(txt) || txt === '' || txt === '.') return false;
+  return Math.abs(parseFloat(txt) - v) < 1e-9 * Math.max(1, Math.abs(v));
+};
+
+/* ---------- view builders (all em-based so the fit loop can scale them) ---------- */
+function vstack(strs, op, opEveryRow) {
+  const dp = Math.max(...strs.map(s => (s.split('.')[1] || '').length));
+  const g = h('div', { class: 'vstack', role: 'img', 'aria-label': strs.join(' ' + op + ' ') });
+  strs.forEach((s, i) => {
+    const last = i === strs.length - 1;
+    const pad = dp - (s.split('.')[1] || '').length;
+    const opTxt = (last || (opEveryRow && i > 0)) ? op : '';
+    g.append(h('span', { class: 'op' + (last ? ' last' : '') }, opTxt),
+      h('span', { class: 'n' + (last ? ' last' : '') }, s, pad ? h('span', { class: 'ghost' }, (s.includes('.') ? '' : '.') + '0'.repeat(pad)) : null));
+  });
+  return g;
+}
+const hz = txt => h('div', { class: 'hz' }, txt);
+const lines = (txt, center) => h('div', { class: 'lines' + (center ? ' c' : '') }, txt);
+const sub = txt => h('div', { class: 'sub' }, txt);
+const fracEl = (a, b) => h('span', { class: 'frac', role: 'img', 'aria-label': a + ' over ' + b }, h('span', null, String(a)), h('span', null, String(b)));
+const radEl = n => h('span', { class: 'rad' }, '√', h('span', { class: 'rn' }, fmtN(n)));
+function ldiv(divisor, dividend) {
+  return h('div', { class: 'ldiv', role: 'img', 'aria-label': dividend + ' divided by ' + divisor },
+    h('span', { class: 'q' }), h('span', { class: 'dv' }, String(divisor)), h('span', { class: 'dd' }, String(dividend)));
+}
+function pie(n, d, color) {
+  let p = '';
+  const cx = 50, cy = 50, r = 44;
+  if (d === 1) p = `<circle cx="50" cy="50" r="44" fill="${n ? color : '#fff'}"/>`;
+  else for (let i = 0; i < d; i++) {
+    const a0 = (i / d) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2;
+    const x0 = (cx + r * Math.cos(a0)).toFixed(2), y0 = (cy + r * Math.sin(a0)).toFixed(2), x1 = (cx + r * Math.cos(a1)).toFixed(2), y1 = (cy + r * Math.sin(a1)).toFixed(2);
+    p += `<path d="M50 50L${x0} ${y0}A44 44 0 ${(1 / d) > .5 ? 1 : 0} 1 ${x1} ${y1}Z" fill="${i < n ? color : '#fff'}" stroke="#1b2747" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${n} of ${d} parts shaded">${p}<circle cx="50" cy="50" r="44" fill="none" stroke="#1b2747" stroke-width="5"/></svg>`;
+}
+function pies(list) { // list of [n,d] (each ≤ 1 whole), drawn as circles
+  return h('div', { class: 'fpics', html: list.map(([n, d]) => pie(n, d, '#5b9cf0')).join('') });
+}
+function dots(a, b) { // two coloured groups of dots for little-kid hints
+  const dot = c => `<svg viewBox="0 0 10 10" width="0.5em" height="0.5em"><circle cx="5" cy="5" r="4.2" fill="${c}"/></svg>`;
+  return h('div', { class: 'fpics', html: '<span>' + dot('#2c6bdc').repeat(a) + '</span><span>' + dot('#f0a020').repeat(b) + '</span>' });
+}
+function clockSVG(hh, mm, ss, showSec) {
+  let s = '<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="analog clock">';
+  s += '<circle cx="100" cy="100" r="94" fill="#fff" stroke="#1b2747" stroke-width="6"/>';
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, big = i % 5 === 0, r1 = big ? 80 : 85;
+    s += `<line x1="${(100 + r1 * Math.sin(a)).toFixed(1)}" y1="${(100 - r1 * Math.cos(a)).toFixed(1)}" x2="${(100 + 89 * Math.sin(a)).toFixed(1)}" y2="${(100 - 89 * Math.cos(a)).toFixed(1)}" stroke="#1b2747" stroke-width="${big ? 3.2 : 1.4}" stroke-linecap="round"/>`;
+  }
+  for (let n = 1; n <= 12; n++) {
+    const a = n * Math.PI / 6;
+    s += `<text x="${(100 + 65 * Math.sin(a)).toFixed(1)}" y="${(100 - 65 * Math.cos(a) + 8).toFixed(1)}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="800" fill="#1b2747">${n}</text>`;
+  }
+  const hand = (deg, len, w, c) => `<line x1="100" y1="100" x2="${(100 + len * Math.sin(deg * Math.PI / 180)).toFixed(1)}" y2="${(100 - len * Math.cos(deg * Math.PI / 180)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  s += hand((hh % 12) * 30 + mm * 0.5 + ss / 120, 44, 9, '#1b2747');
+  s += hand(mm * 6 + ss * 0.1, 68, 6, '#2c6bdc');
+  if (showSec) s += hand(ss * 6, 78, 2.6, '#d63a35');
+  s += '<circle cx="100" cy="100" r="6" fill="#1b2747"/></svg>';
+  return h('div', { html: s });
+}
+function picGrid(key, n) {
+  const [nm, svg] = COUNT_SETS[key];
+  return h('div', { class: 'pics' }, Array.from({ length: n }, () => asset('images/count-' + key + '.png', svg, nm.replace(/s$/, ''))));
+}
+function picGroups(key, k, m, extra = 0) {
+  const [nm, svg] = COUNT_SETS[key];
+  const grp = c => h('div', { class: 'grp' }, Array.from({ length: c }, () => asset('images/count-' + key + '.png', svg, nm.replace(/s$/, ''))));
+  return h('div', { class: 'pics groups' }, Array.from({ length: k }, () => grp(m)), extra ? grp(extra) : null);
+}
+function coinEl(c) { return asset('images/' + COINS[c][0], coinSVG(c), COINS[c][1], 'coin'); }
+function billEl(c) { return asset('images/' + BILLS[c][0], billSVG(c), BILLS[c][1], 'bill'); }
+function moneyEl(list) { return h('div', { class: 'money' }, list.map(c => c >= 500 ? billEl(c) : coinEl(c))); }
+function blocksEl(tens, ones) { // base-ten rods and cubes for place value
+  let s = '', x = 4;
+  for (let i = 0; i < tens; i++, x += 18) { s += `<rect x="${x}" y="4" width="13" height="130" rx="2" fill="#7ab8ff" stroke="#1b2747" stroke-width="3"/>`; for (let j = 1; j < 10; j++) s += `<line x1="${x}" x2="${x + 13}" y1="${4 + j * 13}" y2="${4 + j * 13}" stroke="#1b2747" stroke-width="1.5"/>`; }
+  x += 6;
+  for (let i = 0; i < ones; i++) s += `<rect x="${x + (i % 3) * 16}" y="${82 + Math.floor(i / 3) * 16 - 32}" width="13" height="13" rx="2" fill="#ffc533" stroke="#1b2747" stroke-width="3"/>`;
+  const w = x + (ones ? 52 : 0);
+  return h('div', { class: 'blocks', html: `<svg viewBox="0 0 ${w} 138" role="img" aria-label="${tens} tens and ${ones} ones">${s}</svg>` });
+}
+function seqEl(items, blankAt) {
+  return h('div', { class: 'seq' }, items.map((v, i) => i === blankAt ? h('span', null, h('span', { class: 'blank', 'aria-label': 'blank' })) : h('span', null, fmtN(v))));
+}
+
+/* ---------- small helpers ---------- */
+const nd = d => ri(10 ** (d - 1), 10 ** d - 1);
+const ones = n => n % 10;
+function carryHint(nums) {
+  const s = nums.reduce((a, n) => a + ones(n), 0);
+  return `Start with the ones column: ${nums.map(ones).join(' + ')} = ${s}.` + (s >= 10 ? ` Write ${ones(s)} and carry ${Math.floor(s / 10)} to the next column.` : ' Then add the next column.');
+}
+
+/* ======================= generators ======================= */
+const GEN = {};
+
+GEN.addition = g => {
+  let nums;
+  if (g === 0) nums = [ri(0, 5), ri(0, 5)];
+  else if (g === 1) { const a = ri(1, 12); nums = [a, ri(0, 20 - a)]; }
+  else if (g === 2) nums = [ri(10, 99), ri(10, 99)];
+  else if (g === 3) nums = chance(.3) ? [nd(2), nd(2), nd(2)] : [nd(3), nd(3)];
+  else if (g === 4) nums = chance(.3) ? [nd(3), nd(3), nd(3)] : [nd(4), nd(4)];
+  else if (g === 5) nums = chance(.35) ? Array.from({ length: ri(3, 4) }, () => nd(4)) : [nd(5), nd(ri(4, 5))];
+  else { const d = g + ri(-1, 0); nums = Array.from({ length: chance(.5) ? 2 : ri(3, 4) }, () => nd(ri(d - 2, d))); }
+  const s = nums.reduce((a, b) => a + b, 0);
+  const q = { view: () => vstack(nums.map(String), '+'), ans: numAns(s), key: 'a' + nums.join() };
+  if (g === 0) { q.hint = `Count the dots: ${nums[0]} and ${nums[1]} more.`; q.hintPic = () => dots(nums[0], nums[1]); }
+  else if (g === 1) q.hint = `Start at the bigger number, ${Math.max(...nums)}, and count on ${Math.min(...nums)} more.`;
+  else q.hint = carryHint(nums);
+  return q;
+};
+
+GEN.subtraction = g => {
+  let nums;
+  if (g === 0) { const a = ri(1, 6); nums = [a, ri(0, a)]; }
+  else if (g === 1) { const a = ri(5, 20); nums = [a, ri(0, Math.min(a, 10))]; }
+  else if (g === 2) { const a = ri(20, 99); nums = [a, ri(10, a)]; }
+  else if (g === 3) { const a = nd(3); nums = [a, ri(10, a)]; }
+  else {
+    const d = Math.min(g, 7);
+    const a = nd(d);
+    if (g >= 4 && chance(.3)) { const b = ri(10 ** (d - 2), Math.floor(a / 3)), c = ri(10 ** (d - 2), Math.floor(a / 3)); nums = [a, b, c]; }
+    else nums = [a, ri(10 ** (d - 2), a)];
+  }
+  const res = nums.slice(1).reduce((a, b) => a - b, nums[0]);
+  const q = { view: () => vstack(nums.map(String), MINUS, true), ans: numAns(res), key: 's' + nums.join() };
+  if (g === 0) { q.hint = `Start with ${nums[0]}. Take away ${nums[1]}. Count what is left.`; q.hintPic = () => dots(nums[0] - nums[1], nums[1]); }
+  else if (g === 1) q.hint = `Start at ${nums[0]} and count back ${nums[1]}.`;
+  else if (nums.length > 2) q.hint = `Take the numbers away one at a time: first ${nums[0]} ${MINUS} ${nums[1]}, then take away ${nums[2]}.`;
+  else {
+    const a = ones(nums[0]), b = ones(nums[1]);
+    q.hint = a >= b ? `Start with the ones column: ${a} ${MINUS} ${b} = ${a - b}. Then do the next column.` : `Ones column: ${a} ${MINUS} ${b}? Too small, so borrow 1 from the next column: ${a + 10} ${MINUS} ${b} = ${a + 10 - b}.`;
+  }
+  return q;
+};
+
+GEN.multiplication = g => {
+  let a, b;
+  if (g === 0) { a = ri(0, 3); b = ri(1, 2); }
+  else if (g === 1) { a = ri(1, 5); b = ri(1, 2); }
+  else if (g === 2) { a = ri(1, 5); b = ri(1, 5); }
+  else if (g === 3) { a = ri(2, 10); b = ri(2, 10); }
+  else if (g === 4) { a = nd(2); b = ri(2, 9); }
+  else if (g === 5) { if (chance(.5)) { a = nd(3); b = ri(2, 9); } else { a = nd(2); b = nd(2); } }
+  else if (g === 6) { a = nd(3); b = nd(2); }
+  else if (g === 7) { if (chance(.5)) { a = nd(4); b = nd(2); } else { a = nd(3); b = nd(3); } }
+  else { a = nd(4); b = nd(ri(2, 3)); }
+  const q = { view: () => vstack([String(a), String(b)], TIMES), ans: numAns(a * b), key: 'm' + a + 'x' + b };
+  if (b <= 10 && a <= 12) {
+    const steps = Array.from({ length: Math.min(b, 6) }, (_, i) => a * (i + 1));
+    q.hint = b === 0 || a === 0 ? 'Anything times 0 is 0.' : `${a} ${TIMES} ${b} means ${b} ${plural(b, 'group', 'groups')} of ${a}. Count by ${a}s: ${steps.join(', ')}${b > 6 ? ', …' : ''}`;
+  } else if (b < 10) q.hint = `Multiply each digit of ${a} by ${b}, starting with the ones: ${ones(a)} ${TIMES} ${b} = ${ones(a) * b}.` + (ones(a) * b >= 10 ? ` Write ${ones(ones(a) * b)}, carry ${Math.floor(ones(a) * b / 10)}.` : '');
+  else q.hint = `Multiply ${a} by the ones digit ${ones(b)} first. Next row: write a 0, then multiply by the tens digit${b >= 100 ? ' (and so on)' : ''}. Add the rows.`;
+  return q;
+};
+
+GEN.division = g => {
+  const fact = (maxD, maxQ) => { const d = ri(1, maxD), qq = ri(maxD > 2 ? 1 : 0, maxQ); return [d * qq, d, qq]; };
+  let n, d, qv, rem = 0, bracket = false, decimal = false;
+  if (g === 0) [n, d, qv] = fact(2, 3);
+  else if (g === 1) [n, d, qv] = fact(2, 5);
+  else if (g === 2) [n, d, qv] = fact(5, 5);
+  else if (g === 3) [n, d, qv] = fact(10, 10);
+  else if (g === 4) {
+    if (chance(.35)) { d = ri(3, 9); qv = ri(3, 12); rem = ri(1, d - 1); n = d * qv + rem; } else [n, d, qv] = fact(12, 12);
+  } else if (g === 5) { bracket = true; d = ri(2, 9); qv = ri(Math.ceil(100 / d), Math.floor(999 / d)); if (chance(.4)) rem = ri(1, d - 1); n = d * qv + rem; }
+  else if (g === 6) { bracket = true; if (chance(.5)) { d = ri(2, 9); qv = ri(Math.ceil(1000 / d), Math.floor(9999 / d)); } else { d = ri(11, 49); qv = ri(Math.ceil(100 / d), Math.floor(999 / d)); } n = d * qv; }
+  else {
+    bracket = true;
+    if (chance(.5)) { // terminating decimal quotient only: never a repeating decimal
+      d = pick(g === 7 ? [2, 4, 5, 8] : [4, 5, 8, 16, 20, 25]);
+      const gg = gcd(d, 1000); // quotient = k / gg always ends (gg divides 1000)
+      let k; do { k = ri(g === 7 ? 200 : 2000, g === 7 ? 9000 : 90000); } while (k % gg === 0);
+      n = k * d / gg; qv = k / gg; decimal = true;
+    } else { d = ri(12, g === 7 ? 49 : 99); qv = ri(Math.ceil(1000 / d), Math.floor(9999 / d)); n = d * qv; }
+  }
+  const q = { key: 'd' + n + '/' + d };
+  q.view = bracket ? () => ldiv(d, n) : () => hz(`${n} ${DIV} ${d} =`);
+  if (rem) {
+    q.ans = { kind: 'parts', parts: [qv, rem], seps: ['R'], max: [6, 3] };
+    q.reveal = `${qv} R ${rem}`;
+    q.hint = bracket ? `How many ${d}s fit into ${n}? Work digit by digit in the bracket. Whatever is left at the end is the remainder (R).` : `How many groups of ${d} fit into ${n}? ${qv} ${TIMES} ${d} = ${qv * d}, so the leftover is the remainder (R).`;
+  } else {
+    q.ans = numAns(qv);
+    if (decimal) q.hint = `Divide like normal. When you run out of digits, put a decimal point after the answer so far and bring down a 0.`;
+    else if (bracket) q.hint = `How many ${d}s go into the first digit${d > 9 ? 's' : ''} of ${n}? Write it on top, multiply, subtract, then bring down the next digit.`;
+    else q.hint = d === 1 ? `Dividing by 1 leaves the number the same.` : `How many groups of ${d} make ${n}? Count by ${d}s: ${Array.from({ length: Math.min(qv, 6) }, (_, i) => d * (i + 1)).join(', ')}${qv > 6 ? ', …' : ''}`;
+    if (g <= 1 && n > 0 && d > 1) q.hintPic = () => h('div', { class: 'fpics' }, Array.from({ length: d }, () => dots(qv, 0)));
+  }
+  return q;
+};
+
+/* Comparing: one to three rows of [left] [slot] [right]. */
+function cmpItem(g) {
+  const close = (lo, hi) => { const a = ri(lo, hi); let b = a + ri(-Math.max(1, Math.round(a * .08)), Math.max(1, Math.round(a * .08))); b = Math.max(lo, b); return [a, b]; };
+  const N = n => ({ v: n, el: () => h('span', null, fmtN(n)) });
+  const F = (a, b) => ({ v: a / b, el: () => fracEl(a, b), f: true });
+  const D = (v, p) => ({ v, el: () => h('span', null, v.toFixed(p)) });
+  const E = (a, op, b) => ({ v: op === '+' ? a + b : a * b, el: () => h('span', null, `${a} ${op === '+' ? '+' : TIMES} ${b}`) });
+  const eq = chance(.25);
+  if (g <= 2) { const hi = [10, 20, 100][g]; const [a, b] = eq ? (x => [x, x])(ri(0, hi)) : close(0, hi); return [N(a), N(b)]; }
+  if (g === 3) {
+    if (chance(.4)) { const a = ri(2, 20), b = ri(2, 20), s = a + b; return [E(a, '+', b), N(eq ? s : s + pick([-2, -1, 1, 2]))]; }
+    const [a, b] = eq ? (x => [x, x])(ri(100, 999)) : close(100, 999); return [N(a), N(b)];
+  }
+  if (g === 4) {
+    if (chance(.5)) { const a = ri(1, 99), b = eq ? a : a + pick([-3, -1, 1, 2, 5]); return [D(a / 10, 1), D(Math.max(0, b) / 10, 1)]; }
+    const [a, b] = eq ? (x => [x, x])(ri(1000, 99999)) : close(1000, 99999); return [N(a), N(b)];
+  }
+  if (g === 5) {
+    if (chance(.4)) { const a = ri(2, 10), b = eq ? a : ri(2, 10); return [F(1, a), F(1, b)]; }
+    const a = ri(1, 999), b = eq ? a : a + pick([-9, -1, 1, 10, 90]);
+    return chance(.5) ? [D(a / 100, 2), D(Math.max(0, b) / 100, 2)] : [D(a / 100, 2), D(Math.round(Math.max(0, b) / 10) / 10, 1)];
+  }
+  if (g === 6) {
+    const b = ri(2, 10), a = ri(1, b - 1);
+    if (eq) { const k = ri(2, 4); return [F(a, b), F(a * k, b * k)]; }
+    const d = ri(2, 10), c = ri(1, d - 1); return a * d === b * c ? [F(a, b), F(c + 1, d + 1)] : [F(a, b), F(c, d)];
+  }
+  // grades 7–8: fractions vs decimals, products, squares and square roots
+  const kind = ri(0, 2);
+  if (kind === 0) { const [b, dec] = pick([[2, .5], [4, .25], [5, .2], [8, .125], [10, .1], [20, .05], [25, .04]]); const a = ri(1, b - 1); const v = a * dec; return [F(a, b), eq ? D(v, String(+v.toFixed(3)).split('.')[1]?.length || 1) : D(+(v + pick([-.05, .05, .1, -.1])).toFixed(2), 2)]; }
+  if (kind === 1) { const a = ri(6, 15), b = ri(6, 15), p = a * b; return [E(a, '*', b), N(eq ? p : p + pick([-10, -1, 1, 9]))]; }
+  const r = ri(4, g === 7 ? 15 : 25); return [{ v: r, el: () => radEl(r * r) }, N(eq ? r : r + pick([-1, 1, 2]))];
+}
+GEN.comparing = g => {
+  const rows = g <= 2 ? 1 : g <= 5 ? ri(1, 2) : ri(2, 3);
+  const pairs = Array.from({ length: rows }, () => cmpItem(g).map(x => ({ ...x, v: Math.max(0, x.v) })));
+  const signs = pairs.map(([a, b]) => Math.abs(a.v - b.v) < 1e-9 ? '=' : a.v < b.v ? '<' : '>');
+  const hasFrac = pairs.some(p => p.some(x => x.f));
+  return {
+    view: () => h('div', { class: 'cmp' }, pairs.map(([a, b], i) => h('div', { class: 'row' }, a.el(), h('span', { class: 'cslot', 'data-i': i, role: 'button', tabindex: '0', 'aria-label': 'sign box ' + (i + 1) }), b.el()))),
+    ans: { kind: 'cmp', signs },
+    reveal: pairs.length > 1 ? signs.join('  ') : signs[0],
+    key: 'c' + pairs.map(p => p.map(x => x.v).join('?')).join('|'),
+    hint: g === 0 ? 'The open mouth of the sign eats the bigger number. If they are the same, use =.'
+      : hasFrac ? 'Turn each side into a decimal (or give them the same denominator), then compare. The open side faces the bigger one.'
+        : 'Work out each side first. Then compare the biggest place value first. The open side of the sign faces the bigger number.',
+  };
+};
+
+GEN.patterns = g => {
+  const len = g <= 1 ? 5 : 6;
+  let seq, rule;
+  const arith = (start, step) => { seq = Array.from({ length: len }, (_, i) => start + step * i); rule = step > 0 ? `Each number goes up by ${fmtN(step)}.` : `Each number goes down by ${fmtN(-step)}.`; };
+  if (g === 0) { if (chance(.5)) { const a = ri(1, 5), b = ri(1, 5) === a ? a + 1 : ri(1, 5); seq = [a, b, a, b, a]; if (a === b) seq = [a, a + 1, a, a + 1, a]; rule = 'The numbers take turns. Look at what comes after each one.'; } else arith(ri(0, 5), 1); }
+  else if (g === 1) arith(pick([0, 2, 5, 10, ri(1, 9)]), pick([1, 2, 5, 10]));
+  else if (g === 2) chance(.75) ? arith(ri(0, 30), ri(2, 10)) : arith(ri(30, 60), -ri(1, 5));
+  else if (g === 3) chance(.6) ? arith(ri(0, 100), ri(3, 12)) : arith(ri(100, 200), -ri(3, 12));
+  else if (g === 4) {
+    if (chance(.35)) { const s = ri(1, 6); seq = Array.from({ length: len }, (_, i) => s * 2 ** i); rule = 'Each number is double the one before.'; }
+    else chance(.5) ? arith(ri(50, 500), ri(11, 75)) : arith(ri(500, 1000), -ri(11, 75));
+  } else if (g === 5) {
+    const k = ri(0, 2);
+    if (k === 0) { const a = ri(2, 9), b = ri(1, 9), s = ri(1, 20); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + (i % 2 ? a : b)); rule = `The jumps take turns: +${a}, then +${b}.`; }
+    else if (k === 1) { const o = ri(1, 4); seq = Array.from({ length: len }, (_, i) => (i + o) ** 2); rule = `These are square numbers: ${o} ${TIMES} ${o}, ${o + 1} ${TIMES} ${o + 1}, …`; }
+    else { const s = ri(1, 4); seq = Array.from({ length: len }, (_, i) => s * 3 ** i); rule = 'Each number is 3 times the one before.'; }
+  } else if (g === 6) {
+    const k = ri(0, 2);
+    if (k === 0) { const step = pick([0.5, 0.25, 0.2, 0.1]), s = ri(0, 10); seq = Array.from({ length: len }, (_, i) => +(s + step * i).toFixed(2)); rule = `Each number goes up by ${step}.`; }
+    else if (k === 1) { const s = ri(1, 10); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + i); rule = 'The jump grows by 1 each time: +1, +2, +3, …'; }
+    else { const s = ri(3, 12) * 32; seq = Array.from({ length: len }, (_, i) => s / 2 ** i); rule = 'Each number is half of the one before.'; }
+  } else {
+    const k = ri(0, 3);
+    if (k === 0) { const a = ri(1, 5), b = ri(1, 5); seq = [a, b]; for (let i = 2; i < len; i++) seq.push(seq[i - 1] + seq[i - 2]); rule = 'Each number is the two numbers before it added together.'; }
+    else if (k === 1) { const o = ri(1, 3); seq = Array.from({ length: len }, (_, i) => (i + o) ** (g === 8 ? 3 : 2) + (g === 8 ? 0 : 1)); rule = g === 8 ? 'These are cube numbers: n × n × n.' : 'Square each counting number, then add 1.'; }
+    else if (k === 2) { const s = ri(1, 3), m = g === 8 ? 4 : 3; seq = Array.from({ length: len }, (_, i) => s * m ** i); rule = `Each number is ${m} times the one before.`; }
+    else { const s = ri(1, 5); seq = [s]; for (let i = 1; i < len; i++) seq.push(i % 2 ? seq[i - 1] * 2 : seq[i - 1] + 1); rule = 'The steps take turns: ×2, then +1.'; }
+  }
+  const blankAt = g <= 2 ? len - 1 : ri(2, len - 1);
+  return { view: () => seqEl(seq, blankAt), ans: numAns(seq[blankAt]), hint: rule, key: 'p' + seq.join() + '@' + blankAt };
+};
+
+GEN.placevalue = g => {
+  const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+  const underlined = (n, pos /* 0 = ones */) => {
+    const s = String(n), idx = s.length - 1 - pos, out = h('div', { class: 'hz' });
+    [...s].forEach((ch, i) => { if (i && (s.length - i) % 3 === 0 && s.length > 4) out.append(','); out.append(i === idx ? h('span', { class: 'ul' }, ch) : ch); });
+    return out;
+  };
+  if (g <= 1) {
+    const t = g === 0 ? 1 : ri(1, 9), o = ri(0, 9);
+    return { view: () => h('div', { class: 'vars' }, blocksEl(t, o), sub('What number is this?')), ans: numAns(t * 10 + o), key: 'pv' + t + o,
+      hint: `Each tall rod is 10. Count the rods by 10s (${Array.from({ length: t }, (_, i) => (i + 1) * 10).join(', ')}), then count on the small cubes.` };
+  }
+  const k = ri(0, 2);
+  if (g <= 4 && k === 0) {
+    const d = g, n = nd(d === 2 ? 3 : d + 1), pos = ri(0, String(n).length - 1);
+    const digit = Math.floor(n / 10 ** pos) % 10;
+    if (digit === 0) return GEN.placevalue(g);
+    return { view: () => h('div', { class: 'vars' }, underlined(n, pos), sub('Value of the underlined digit')), ans: numAns(digit * 10 ** pos), key: 'pu' + n + '@' + pos,
+      hint: `The ${digit} is in the ${PLACES[pos]} place, so it is worth ${digit} ${PLACES[pos]}.` };
+  }
+  if (g <= 4) {
+    const n = nd(Math.min(g + 1, 5)), parts = [...String(n)].map((c, i, a) => +c * 10 ** (a.length - 1 - i)).filter(Boolean);
+    return { view: () => hz(parts.map(fmtN).join(' + ') + ' ='), ans: numAns(n), key: 'pe' + n, hint: 'Put each digit in its place: thousands, hundreds, tens, ones. Use 0 for any empty place.' };
+  }
+  if (g === 5 && k !== 2) {
+    const n = ri(1000, 99999) / 1000, s = n.toFixed(3), pos = ri(1, 3), digit = +s[s.length - 1 - (3 - pos)];
+    if (!digit) return GEN.placevalue(g);
+    const names = ['', 'tenths', 'hundredths', 'thousandths'];
+    const view = () => { const out = h('div', { class: 'hz' }); [...s].forEach((ch, i) => out.append(i === s.length - 1 - (3 - pos) ? h('span', { class: 'ul' }, ch) : ch)); return h('div', { class: 'vars' }, out, sub('Value of the underlined digit')); };
+    return { view, ans: numAns(digit / 10 ** pos), reveal: String(digit / 10 ** pos), key: 'pd' + s + pos, hint: `The ${digit} is in the ${names[pos]} place, so it is worth ${digit} ${names[pos]}.` };
+  }
+  if (g <= 6 || k === 0) {
+    const to = pick(g <= 5 ? [10, 100] : [10, 100, 1000]), n = ri(1000, g <= 6 ? 99999 : 999999);
+    if (chance(.5)) { const unit = to === 10 ? 'ten' : to === 100 ? 'hundred' : 'thousand'; return { view: () => lines(`Round ${fmtN(n)} to the nearest ${unit}.`, true), ans: numAns(Math.round(n / to) * to), key: 'pr' + n + to, hint: `Look at the digit just right of the ${unit}s place. 5 or more rounds up; 4 or less rounds down.` }; }
+    const word = to === 10 ? 'tens' : to === 100 ? 'hundreds' : 'thousands';
+    return { view: () => lines(`How many ${word} are in ${fmtN(n - n % to)}?`, true), ans: numAns(Math.floor(n / to)), key: 'ph' + n + to, hint: `Cover up the last ${String(to).length - 1} ${plural(String(to).length - 1, 'digit', 'digits')}. What is left is the number of ${word}.` };
+  }
+  const n = ri(1000000, 99999999), pos = ri(3, String(n).length - 1), digit = Math.floor(n / 10 ** pos) % 10;
+  if (!digit) return GEN.placevalue(g);
+  return { view: () => h('div', { class: 'vars' }, underlined(n, pos), sub('Value of the underlined digit')), ans: numAns(digit * 10 ** pos), key: 'pm' + n + pos,
+    hint: `Count places from the right: ones, tens, hundreds, thousands… The ${digit} is in the ${PLACES[pos] || 'ten millions'} place.` };
+};
+
+GEN.money = g => {
+  const runHint = list => { let t = 0; return 'Start with the biggest and keep a running total: ' + list.slice().sort((a, b) => b - a).map(c => (t += c, t >= 100 ? money(t) : t + '¢')).join(', ') + '.'; };
+  if (g <= 2) {
+    let list;
+    if (g === 0) { const c = pick([5, 10]); list = Array(ri(1, 3)).fill(c); }
+    else if (g === 1) { do { list = Array.from({ length: ri(2, 5) }, () => pick([5, 10])); } while (list.reduce((a, b) => a + b, 0) > 50); }
+    else { do { list = Array.from({ length: ri(2, 6) }, () => pick([5, 10, 25])); } while (list.reduce((a, b) => a + b, 0) > 100); }
+    list.sort((a, b) => b - a);
+    const tot = list.reduce((a, b) => a + b, 0);
+    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How many cents?')), ans: numAns(tot, { post: '¢' }), reveal: tot + '¢', key: 'mc' + list.join(), hint: g === 0 ? `A ${COINS[list[0]][1]} is worth ${list[0]}¢. Count by ${list[0]}s.` : runHint(list) };
+  }
+  if (g <= 4) {
+    const pool = g === 3 ? [5, 10, 25, 100, 200] : [5, 10, 25, 100, 200, 500, 1000, 2000];
+    const list = Array.from({ length: ri(3, 7) }, () => pick(pool)).sort((a, b) => b - a), tot = list.reduce((a, b) => a + b, 0);
+    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How much money is this?')), ans: numAns(tot / 100, { pre: '$' }), reveal: money(tot), key: 'md' + list.join(), hint: 'Add the bills and dollar coins first, then add the cents.' };
+  }
+  if (g === 5 || (g === 6 && chance(.5))) {
+    const bill = pick([500, 1000, 2000, 5000]), cost = ri(Math.round(bill * .2), bill - 5);
+    const price = cost - cost % 5;
+    return { view: () => h('div', { class: 'vars' }, moneyEl([bill]), lines(`You pay with a ${money(bill).replace('.00', '')} bill for something that costs ${money(price)}. How much change do you get?`, true)), ans: numAns((bill - price) / 100, { pre: '$' }), reveal: money(bill - price), key: 'mch' + bill + price, hint: `Change = what you paid ${MINUS} the price: ${money(bill)} ${MINUS} ${money(price)}. Or count up from ${money(price)}.` };
+  }
+  const item = pick(['notebooks', 'juice boxes', 'markers', 'tickets', 'comics', 'snack bars']);
+  if (g === 6 || chance(.4)) {
+    const k = ri(2, 9), each = ri(5, 199) * 5;
+    return { view: () => lines(`One of the ${item} costs ${money(each)}. How much do ${k} ${item} cost?`, true), ans: numAns(k * each / 100, { pre: '$' }), reveal: money(k * each), key: 'mt' + k + each, hint: `Multiply the price by ${k}: ${money(each)} ${TIMES} ${k}. Line up the cents carefully.` };
+  }
+  const pc = pick([10, 20, 25, 50, 15, 30]), price = ri(2, 40) * 20;
+  const sale = price * (100 - pc) / 100;
+  return { view: () => lines(`A jacket costs $${price}.00. It is ${pc}% off. What is the sale price?`, true), ans: numAns(sale, { pre: '$' }), reveal: money(Math.round(sale * 100)), key: 'ms' + price + pc, hint: `Find ${pc}% of $${price} (that is ${pc} for every 100), then take it away from $${price}.` };
+};
+
+GEN.time = g => {
+  const elapsed = (g === 5 && chance(.35)) || (g >= 6 && chance(.35));
+  const seconds = g >= 6 && !elapsed;
+  let hh = ri(1, 12), mm = 0, ss = 0;
+  if (g === 1) mm = pick([0, 30]); else if (g === 2) mm = pick([0, 15, 30, 45]); else if (g === 3) mm = ri(0, 11) * 5; else if (g >= 4) mm = ri(0, 59);
+  if (seconds) ss = ri(0, 59);
+  const parts = seconds ? [hh, mm, ss] : [hh, mm];
+  const two = n => String(n).padStart(2, '0');
+  const show = p => p[0] + ':' + p.slice(1).map(two).join(':');
+  const time = { kind: 'parts', parts, seps: seconds ? [':', ':'] : [':'], max: seconds ? [2, 2, 2] : [2, 2], time: true };
+  if (elapsed) {
+    const add = g >= 7 ? ri(1, 2) * 60 + ri(1, 11) * 5 : pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+    let t = hh * 60 + mm + add; let h2 = Math.floor(t / 60) % 12; if (h2 === 0) h2 = 12; const m2 = t % 60;
+    const addTxt = add >= 60 ? `${Math.floor(add / 60)} ${plural(Math.floor(add / 60), 'hour', 'hours')} ${add % 60} minutes` : add + ' minutes';
+    return { view: () => h('div', { class: 'vars' }, clockSVG(hh, mm, 0, false), sub(`What time will it be in ${addTxt}?`)), ans: { ...time, parts: [h2, m2] }, reveal: show([h2, m2]), key: 'te' + hh + mm + add,
+      hint: `First read the clock: it is ${show([hh, mm])}. Then move forward ${addTxt}. Each number on the clock is 5 minutes.` };
+  }
+  const hint = g === 0 ? 'When the long hand points straight up at 12, it is something o’clock. The short hand tells the hour.'
+    : seconds ? 'Short hand = hours. Long blue hand = minutes (count by 5s from 12). Thin red hand = seconds, counted the same way.'
+      : `The short hand shows the hour. The long hand shows the minutes: count by 5s from the 12${g >= 4 ? ', then count the little marks' : ''}.`;
+  return { view: () => clockSVG(hh, mm, ss, seconds), ans: time, reveal: show(parts), hint, key: 't' + parts.join() };
+};
+
+GEN.fractions = g => {
+  const fracAns = (n, d) => { const k = gcd(n, d) || 1; return { kind: 'parts', parts: [n, d], seps: ['/'], max: [5, 5], frac: [n / k, d / k] }; };
+  const simp = (n, d) => { const k = gcd(n, d) || 1; return d / k === 1 ? String(n / k) : n / k + '/' + d / k; };
+  const pics = g <= 3;
+  if (g <= 2 || (g === 3 && chance(.5))) {
+    const d = g === 0 ? pick([2, 4, 4, 3]) : g === 1 ? ri(2, 4) : ri(2, g === 2 ? 8 : 10), n = ri(1, d - 1);
+    return { view: () => h('div', { class: 'vars' }, h('div', { class: 'fpics', style: 'font-size:1.7em', html: pie(n, d, '#5b9cf0') }), sub('What fraction is shaded?')),
+      ans: fracAns(n, d), reveal: n + '/' + d, key: 'fs' + n + d, hint: `Count all the equal parts: ${d}. That is the bottom number. Count the shaded parts for the top number.` };
+  }
+  let a, b, c, d, op, rn, rd, hint;
+  if (g <= 4) { b = d = ri(3, 12); a = ri(1, b - 1); c = ri(1, d - 1); op = chance(.5) || a <= c ? '+' : MINUS; if (g === 3) { op = '+'; c = ri(1, Math.max(1, d - a)); if (a + c > b) c = b - a; } }
+  else if (g === 5) { b = pick([2, 3, 4, 5]); d = b * pick([2, 3]); a = ri(1, b - 1); c = ri(1, d - 1); op = chance(.6) ? '+' : MINUS; if (op === MINUS && a * d < c * b) [a, b, c, d] = [c, d, a, b]; }
+  else if (g === 6) { b = ri(2, 9); d = ri(2, 9); a = ri(1, b); c = ri(1, d); op = chance(.6) ? TIMES : '+'; }
+  else { b = ri(2, 10); d = ri(2, 10); a = ri(1, b + 2); c = ri(1, d); op = pick(g === 7 ? [DIV, '+', MINUS, TIMES] : [DIV, TIMES, '+', MINUS]); if (op === MINUS && a * d < c * b) [a, b, c, d] = [c, d, a, b]; }
+  if (op === '+') { rn = a * d + c * b; rd = b * d; } else if (op === MINUS) { rn = a * d - c * b; rd = b * d; } else if (op === TIMES) { rn = a * c; rd = b * d; } else { rn = a * d; rd = b * c; }
+  if (b === d && (op === '+' || op === MINUS)) { rn = op === '+' ? a + c : a - c; rd = b; hint = `The bottoms match, so ${op === '+' ? 'add' : 'subtract'} the tops: ${a} ${op} ${c} = ${rn}. The bottom stays ${b}.`; }
+  else if (op === '+' || op === MINUS) { const L = b * d / gcd(b, d); hint = `Make the bottoms the same first: change both fractions into ${L}ths (${a}/${b} = ${a * L / b}/${L}, ${c}/${d} = ${c * L / d}/${L}), then ${op === '+' ? 'add' : 'subtract'} the tops.`; }
+  else if (op === TIMES) hint = `Multiply the tops (${a} ${TIMES} ${c}), then multiply the bottoms (${b} ${TIMES} ${d}).`;
+  else hint = `Keep the first fraction, flip the second one to ${d}/${c}, and multiply.`;
+  const both = [[a, b], [c, d]].filter(([x, y]) => x <= y && y <= 12);
+  const q = {
+    view: () => { const row = h('div', { class: 'hz' }, fracEl(a, b), ` ${op} `, fracEl(c, d), ' ='); return pics && both.length === 2 ? h('div', { class: 'vars' }, row, pies(both)) : row; },
+    ans: fracAns(rn, rd), reveal: simp(rn, rd), hint, key: 'f' + a + b + op + c + d,
+  };
+  if (!pics && both.length) q.hintPic = () => pies(both);
+  return q;
+};
+
+GEN.decimals = g => {
+  // numbers are [units, places]; all maths done in thousandths to stay exact
+  const mk = (maxWhole, places) => [ri(1, (maxWhole + 1) * 10 ** places - 1), places];
+  const str = ([u, p]) => String(+(u / 10 ** p).toFixed(p));
+  const th = ([u, p]) => u * 10 ** (3 - p);
+  let nums, op = '+';
+  if (g === 0) { const a = ri(1, 4), b = ri(1, 9 - a); nums = [[a, 1], [b, 1]]; }
+  else if (g === 1) nums = [mk(1, 1), mk(0, 1)];
+  else if (g === 2) { nums = [mk(9, 1), mk(9, 1)]; op = chance(.5) ? '+' : MINUS; }
+  else if (g === 3) { nums = [mk(50, 1), mk(50, 1)]; op = chance(.5) ? '+' : MINUS; }
+  else if (g === 4) { nums = [mk(99, pick([1, 2])), mk(99, pick([1, 2]))]; op = chance(.5) ? '+' : MINUS; }
+  else if (g === 5) { nums = [mk(99, ri(1, 3)), mk(99, ri(1, 3))]; op = chance(.5) ? '+' : MINUS; }
+  else { const k = chance(.4) ? 3 : 2; nums = Array.from({ length: k }, () => mk(g * 120, ri(1, 3))); op = chance(.5) ? '+' : MINUS; }
+  if (op === MINUS) { nums.sort((x, y) => th(y) - th(x)); if (nums.length > 2 && th(nums[0]) < th(nums[1]) + th(nums[2])) nums[0] = [th(nums[1]) + th(nums[2]) + ri(1, 5000), 3]; }
+  const tot = op === '+' ? nums.reduce((s, n) => s + th(n), 0) : nums.slice(1).reduce((s, n) => s - th(n), th(nums[0]));
+  return {
+    view: () => vstack(nums.map(str), op, op === MINUS), ans: numAns(tot / 1000), reveal: String(+(tot / 1000).toFixed(3)), key: 'de' + nums.join('|') + op,
+    hint: op === '+' ? 'Line up the decimal points, then add like whole numbers. The point in the answer goes straight below the others.'
+      : 'Line up the decimal points. Fill any empty places with 0, then subtract like whole numbers, borrowing when you need to.',
+  };
+};
+
+/* Variables: any letter can be the unknown; all values are picked first so the hidden one is always a whole number. */
+const VAR_FORMS = [
+  { n: 3, t: L => `${L[0]} + ${L[1]} = ${L[2]}`, f: v => v[0] + v[1] },
+  { n: 3, t: L => `${L[0]} ${MINUS} ${L[1]} = ${L[2]}`, f: v => v[0] - v[1] },
+  { n: 3, t: L => `${L[0]} ${TIMES} ${L[1]} = ${L[2]}`, f: v => v[0] * v[1], mul: [0, 1] },
+  { n: 4, t: L => `${L[0]} + ${L[1]} + ${L[2]} = ${L[3]}`, f: v => v[0] + v[1] + v[2] },
+  { n: 4, t: L => `${L[0]} + ${L[1]} ${MINUS} ${L[2]} = ${L[3]}`, f: v => v[0] + v[1] - v[2] },
+  { n: 4, t: L => `${L[0]} ${TIMES} ${L[1]} + ${L[2]} = ${L[3]}`, f: v => v[0] * v[1] + v[2], mul: [0, 1] },
+  { n: 4, t: L => `(${L[0]} + ${L[1]}) ${TIMES} ${L[2]} = ${L[3]}`, f: v => (v[0] + v[1]) * v[2], mul: [2] },
+  { n: 4, t: L => `${L[0]} ${TIMES} ${L[1]} ${MINUS} ${L[2]} = ${L[3]}`, f: v => v[0] * v[1] - v[2], mul: [0, 1] },
+  { n: 5, t: L => `${L[0]} ${TIMES} ${L[1]} + ${L[2]} ${MINUS} ${L[3]} = ${L[4]}`, f: v => v[0] * v[1] + v[2] - v[3], mul: [0, 1] },
+  { n: 5, t: L => `${L[0]} + ${L[1]} + ${L[2]} + ${L[3]} = ${L[4]}`, f: v => v[0] + v[1] + v[2] + v[3] },
+];
+GEN.variables = g => {
+  const plan = [[[0], 1, 3], [[0, 1], 0, 10], [[0, 1], 0, 20], [[0, 1, 2], 1, 60], [[2, 3, 4], 1, 12], [[3, 4, 5], 1, 15], [[5, 6, 7, 9], 2, 20], [[5, 6, 7, 8], 2, 30], [[6, 7, 8, 9], 2, 50]][g];
+  const form = VAR_FORMS[pick(plan[0])];
+  let vals;
+  for (let tries = 0; tries < 50; tries++) {
+    vals = Array.from({ length: form.n - 1 }, (_, i) => (form.mul || []).includes(i) ? ri(Math.max(1, plan[1]), Math.min(plan[2], g < 4 ? 5 : 12)) : ri(plan[1], plan[2]));
+    const r = form.f(vals);
+    if (r >= 0) { vals.push(r); break; }
+    vals = null;
+  }
+  if (!vals) return GEN.variables(g);
+  const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let L;
+  if (chance(.5)) { const s = ri(0, alpha.length - form.n); L = [...alpha.slice(s, s + form.n)]; }
+  else { L = []; while (L.length < form.n) { const c = pick([...alpha]); if (!L.includes(c)) L.push(c); } }
+  const hide = g === 0 && chance(.7) ? form.n - 1 : ri(0, form.n - 1);
+  const subst = form.t(L.map((x, i) => i === hide ? x : String(vals[i])));
+  return {
+    view: () => h('div', { class: 'vars' }, hz(form.t(L)), h('div', { class: 'given' }, L.map((x, i) => i === hide ? null : h('span', null, `${x} = ${vals[i]}`)))),
+    ans: numAns(vals[hide], { label: L[hide] + ' =' }), key: 'v' + form.n + L.join('') + vals.join() + hide,
+    hint: hide === form.n - 1 ? `Swap each letter for its number: ${subst}. Work it out.` : `Swap in the numbers you know: ${subst}. Work backwards: what must ${L[hide]} be?`,
+  };
+};
+
+GEN.sqrt = g => {
+  const max = [2, 3, 5, 7, 10, 12, 15, 20, 25][g];
+  if (g === 8 && chance(.3)) {
+    const a = ri(2, 15), b = ri(2, 15);
+    return { view: () => hz([radEl(a * a), ' + ', radEl(b * b)].reduce((s, x) => (s.append(x), s), h('span'))), ans: numAns(a + b), key: 'r2' + a + b, hint: `Find each square root first (what number times itself makes ${a * a}? and ${b * b}?), then add them.` };
+  }
+  const r = ri(1, max);
+  return { view: () => hz(h('span', null, radEl(r * r), ' =')), ans: numAns(r), key: 'r' + r, hint: `What number times itself makes ${r * r}?` };
+};
+
+GEN.counting = g => {
+  const key = pick(COUNT_KEYS), nm = COUNT_SETS[key][0];
+  if (g <= 1) {
+    const n = g === 0 ? ri(1, 10) : ri(5, 20);
+    return { view: () => h('div', { class: 'vars' }, picGrid(key, n), sub(`How many ${nm}?`)), ans: numAns(n), key: 'k' + key + n,
+      hint: 'Touch each one as you count it, so you never count the same one twice.' + (n > 5 ? ' They are in rows of 5.' : '') };
+  }
+  if (g <= 4 || chance(.5)) {
+    const [k, m] = g === 2 ? [ri(2, 6), pick([5, 10])] : g === 3 ? [ri(2, 5), ri(2, 6)] : g === 4 ? [ri(3, 6), ri(3, 8)] : [ri(4, 8), ri(4, 9)];
+    const extra = g === 2 ? ri(0, 4) : 0, n = k * m + extra;
+    return { view: () => h('div', { class: 'vars' }, picGroups(key, k, m, extra), sub(`How many ${nm}?`)), ans: numAns(n), key: 'kg' + key + k + 'x' + m + '+' + extra,
+      hint: `There are ${k} groups of ${m}. Count by ${m}s: ${Array.from({ length: Math.min(k, 5) }, (_, i) => m * (i + 1)).join(', ')}${k > 5 ? ', …' : ''}` + (extra ? `, then count on the last ${extra}.` : '.') };
+  }
+  const step = [0, 0, 0, 0, 0, pick([10, 100, 1000]), pick([100, 1000, 10000]), pick([1000, 10000, 100000]), pick([10000, 100000, 1000000])][g];
+  const n = ri(step, step * 99), more = chance(.5), k = ri(0, 2);
+  if (k === 2) { const after = chance(.5), base = ri(1, 99) * step; return { view: () => lines(`What number comes right ${after ? 'after' : 'before'} ${fmtN(base)}?`, true), ans: numAns(after ? base + 1 : base - 1), key: 'kn' + base + after, hint: after ? 'Count on by one. Watch what happens when the digits roll over from 9.' : 'Count back by one. Any 0s at the end become 9s.' }; }
+  return { view: () => lines(`What number is ${fmtN(step)} ${more ? 'more' : 'less'} than ${fmtN(n)}?`, true), ans: numAns(more ? n + step : n - step), key: 'km' + n + step + more,
+    hint: `Only one place changes: the ${fmtN(step)}s place goes ${more ? 'up' : 'down'} by 1 (watch for a carry).` };
+};
+
+/* Word problems: templates scaled by grade; reading length grows with grade. */
+const NAMES = ['Sam', 'Maya', 'Leo', 'Ava', 'Noah', 'Zoe', 'Kai', 'Mia', 'Eli', 'Lily', 'Omar', 'Ruby', 'Theo', 'Nora', 'Jay', 'Ivy', 'Ben', 'Aria', 'Max', 'Emma', 'Ravi', 'Sofia', 'Finn', 'Hana'];
+const THINGS = ['apples', 'stickers', 'marbles', 'books', 'cookies', 'crayons', 'toy cars', 'shells', 'blocks', 'pencils', 'cards', 'balloons', 'berries', 'stamps'];
+GEN.word = g => {
+  const N = pick(NAMES), M = pick(NAMES.filter(x => x !== N)), T = pick(THINGS);
+  const W = (txt, v, hint, extra) => ({ view: () => lines(txt), ans: numAns(v, extra), hint, key: 'w' + txt });
+  if (g <= 1) {
+    const max = g === 0 ? 5 : 10;
+    if (chance(.5)) { const a = ri(2, max), b = ri(1, max); return W(`${N} has ${a} ${T}. ${N} gets ${b} more. How many ${T} does ${N} have now?`, a + b, `Gets more means add: ${a} + ${b}.`); }
+    const a = ri(2, max * 2 - (g === 0 ? 5 : 0)), b = ri(1, a); return W(`${N} has ${a} ${T}. ${N} gives ${b} to ${M}. How many ${T} are left?`, a - b, `Gives away means take away: ${a} ${MINUS} ${b}.`);
+  }
+  if (g <= 3) {
+    const k = ri(0, g === 2 ? 2 : 4), hi = g === 2 ? 99 : 500;
+    if (k === 0) { const a = ri(10, hi), b = ri(10, hi); return W(`${N} collects ${a} ${T} on Monday and ${b} ${T} on Tuesday. How many ${T} is that altogether?`, a + b, `Altogether means add: ${a} + ${b}.`); }
+    if (k === 1) { const a = ri(20, hi), b = ri(10, a); return W(`A box holds ${a} ${T}. ${N} uses ${b} of them. How many ${T} are still in the box?`, a - b, `Uses means take away: ${a} ${MINUS} ${b}.`); }
+    if (k === 2) { const a = ri(10, hi), b = ri(5, a); return W(`${N} has ${a} ${T}. ${M} has ${b} ${T}. How many more ${T} does ${N} have than ${M}?`, a - b, `How many more means find the difference: ${a} ${MINUS} ${b}.`); }
+    if (k === 3) { const a = ri(2, 9), b = ri(2, 10); return W(`There are ${a} bags with ${b} ${T} in each bag. How many ${T} are there in all?`, a * b, `${a} groups of ${b}: multiply ${a} ${TIMES} ${b}.`); }
+    const kk = ri(2, 6), each = ri(2, 10); return W(`${kk * each} ${T} are shared equally by ${kk} friends. How many ${T} does each friend get?`, each, `Shared equally means divide: ${kk * each} ${DIV} ${kk}.`);
+  }
+  if (g <= 5) {
+    const k = ri(0, 3);
+    if (k === 0) { const a = ri(3, 12), b = ri(6, 24), c = ri(1, a * b - 1); return W(`${N} buys ${a} packs of ${T} with ${b} in each pack. Then ${N} gives ${c} ${T} to friends. How many ${T} does ${N} have left?`, a * b - c, `Two steps: first ${a} ${TIMES} ${b}, then take away ${c}.`); }
+    if (k === 1) { const each = ri(21, 199) * 5, n = ri(2, 6); return W(`One sandwich costs ${money(each)}. ${N} buys ${n} sandwiches for the family. How much does ${N} spend?`, n * each / 100, `Multiply the price by ${n}: ${money(each)} ${TIMES} ${n}.`, { pre: '$' }); }
+    if (k === 2) { const per = ri(4, 8), kids = ri(per * 3 + 1, per * 12); return W(`${kids} students are going on a trip. Each van holds ${per} students. How many vans are needed so everyone can go?`, Math.ceil(kids / per), `Divide ${kids} ${DIV} ${per}. If anyone is left over, they still need a van!`); }
+    const a = ri(120, 999), b = ri(120, 999), c = ri(50, Math.min(400, a + b - 1)); return W(`A library has ${a} picture books and ${b} chapter books. ${c} books are checked out. How many books are still in the library?`, a + b - c, `Add the books together first (${a} + ${b}), then take away ${c}.`);
+  }
+  const k = ri(0, 5);
+  if (k === 0) { const rate = ri(40, 120), hh = ri(2, 5), h2 = ri(2, 8); return W(`A train travels ${rate * hh} km in ${hh} hours at a steady speed. How many km does it travel in ${h2} hours?`, rate * h2, `First find the distance for 1 hour: ${rate * hh} ${DIV} ${hh}. Then multiply by ${h2}.`); }
+  if (k === 1) { const pc = pick([10, 20, 25, 30, 40, 50]), p = ri(2, 30) * 20; return W(`A pair of skates costs $${p}. The store takes ${pc}% off. What is the sale price?`, p * (100 - pc) / 100, `${pc}% of $${p} is ${pc}/100 ${TIMES} ${p}. Take that away from $${p}.`, { pre: '$' }); }
+  if (k === 2) { const b = pick([3, 4, 5, 6, 8]), a = ri(1, b - 1), t = b * ri(3, 20); return W(`${N} has ${t} ${T} and gives ${a}/${b} of them to ${M}. How many ${T} does ${M} get?`, t / b * a, `Find 1/${b} first (${t} ${DIV} ${b}), then multiply by ${a}.`); }
+  if (k === 3) { const avg = ri(12, 90), x = avg + ri(-10, 10), y = avg + ri(-10, 10), z = 3 * avg - x - y; return W(`${N} scored ${x}, ${y} and ${z} points in three games. What was the average (mean) score?`, avg, `Add the three scores, then divide by 3.`); }
+  if (k === 4) { const a = ri(2, 7), b = ri(2, 9), m = ri(2, 12); return W(`The ratio of red to blue ${T} is ${a} : ${b}. There are ${a * m} red ${T}. How many blue ${T} are there?`, b * m, `How many times bigger is ${a * m} than ${a}? Multiply ${b} by that same number.`); }
+  const l = ri(4, 30), w = ri(3, 20); return W(`A garden is ${l} m long and ${w} m wide. A path goes all the way around the outside edge. How many metres long is the path?`, 2 * (l + w), `The path is the perimeter: add all four sides (${l} + ${w} + ${l} + ${w}).`);
+};
+
+/* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set. */
+function makeQuestion(g, types, seen) {
+  let q;
+  for (let i = 0; i < 25; i++) {
+    const type = pick(types);
+    q = GEN[type](g);
+    q.type = type;
+    if (!seen.has(q.key)) break;
+  }
+  seen.add(q.key);
+  if (q.reveal == null) q.reveal = (q.ans.pre || '') + fmtN(q.ans.v) + (q.ans.post || '');
+  return q;
+}
+
+/* ============================================================
+   Screens
+   ============================================================ */
+const app = $('#app');
+const UI = { gi: 0, types: null, typesTouched: false, returnTo: 'subjects', keypadOn: false, session: null,
+  dash: { topic: 'math', grade: 'All', range: 'week', from: null, to: null } };
+let cur = null, curName = '';
+
+function go(name) {
+  const el = SCREENS[name]();
+  const old = cur;
+  if (old && old._dispose) old._dispose();
+  cur = el; curName = name;
+  el.classList.add('enter');
+  app.append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter')));
+  if (el._mount) el._mount();
+  if (old) { old.classList.add('leave'); setTimeout(() => old.remove(), 260); }
+}
+addEventListener('resize', () => cur && cur._resize && cur._resize());
+addEventListener('keydown', e => {
+  if (openModal) { if (e.key === 'Escape') openModal(); return; }
+  if (cur && cur._key && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) cur._key(e);
+});
+
+const iconBtn = (markup, label, onclick, cls) => h('button', { class: 'btn white icon ' + (cls || ''), 'aria-label': label, title: label, onclick, html: markup });
+const backBtn = to => iconBtn(IC.back, 'Back', () => go(to));
+function topBar(back, title, right) {
+  return h('header', { class: 'top' }, h('div', { class: 'l' }, back ? backBtn(back) : null), h('h1', null, title), h('div', { class: 'r' }, right || null));
+}
+function toolbar(from) {
+  const open = n => () => { UI.returnTo = from; go(n); };
+  return h('nav', { class: 'toolbar', 'aria-label': 'Tools' },
+    h('button', { class: 'btn white', 'aria-label': 'Dashboard', onclick: open('dashboard') }, svgSpan(IC.chart), h('span', { class: 'tl' }, 'Dashboard')),
+    h('button', { class: 'btn white', 'aria-label': 'Calendar', onclick: open('calendar') }, svgSpan(IC.calendar), h('span', { class: 'tl' }, 'Calendar')),
+    h('span', { class: 'spacer' }),
+    h('button', { class: 'btn white', 'aria-label': 'Settings', onclick: open('settings') }, svgSpan(IC.gear), h('span', { class: 'tl' }, 'Settings')));
+}
+
+/* ---------- modal ---------- */
+let openModal = null;
+function modal(card) {
+  if (openModal) openModal();
+  const scrim = h('div', { class: 'scrim enter', role: 'dialog', 'aria-modal': 'true' }, card);
+  const prev = document.activeElement;
+  const close = () => { scrim.remove(); openModal = null; if (prev && prev.focus) prev.focus({ preventScroll: true }); };
+  scrim.addEventListener('pointerdown', e => { if (e.target === scrim) close(); });
+  document.body.append(scrim);
+  requestAnimationFrame(() => requestAnimationFrame(() => scrim.classList.remove('enter')));
+  const f = card.querySelector('button, textarea'); if (f) f.focus({ preventScroll: true });
+  openModal = close;
+  return close;
+}
+function confirmBox(title, text, okLabel, onOk, danger) {
+  let close;
+  const card = h('div', { class: 'card' }, h('h2', null, title), h('p', null, text),
+    h('div', { class: 'acts' }, h('button', { class: 'btn white', onclick: () => close() }, 'Cancel'),
+      h('button', { class: 'btn ' + (danger ? 'red' : ''), onclick: () => { close(); onOk(); } }, okLabel)));
+  close = modal(card);
+}
+
+/* ---------- main menu ---------- */
+const SCREENS = {};
+SCREENS.main = () => {
+  const name = h('input', { class: 'namefield', type: 'text', value: DB.name, placeholder: 'Tap to type your name', maxlength: '24', 'aria-label': 'Your name', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' });
+  name.addEventListener('input', () => { DB.name = cleanName(name.value); save(); });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
+  return h('div', { class: 'screen home' },
+    h('header', { class: 'top' }, name),
+    h('main', { class: 'body' },
+      h('h1', { class: 'logo' }, 'Level ', h('span', null, 'Up'), ' Quest'),
+      h('button', { class: 'btn giant', onclick: () => go('subjects') }, 'Start')));
+};
+
+/* ---------- subject select (spec layout 5: Math banner + coming soon group) ---------- */
+SCREENS.subjects = () => {
+  const soon = (t, e) => h('button', { class: 'btn white', disabled: true, 'aria-disabled': 'true', style: 'background:#fff;color:var(--ink)' }, h('span', { style: 'font-size:1.6em' }, e), t, h('em', null, 'Coming soon'));
+  return h('div', { class: 'screen' },
+    topBar('main', 'Pick a Subject'),
+    h('main', { class: 'body scroll' },
+      h('div', { class: 'subjects' },
+        h('button', { class: 'btn subj-math', onclick: () => go('mathMenu') },
+          h('span', { class: 'glyphs', 'aria-hidden': 'true' }, h('span', null, '+'), h('span', null, MINUS), h('span', null, TIMES), h('span', null, DIV)),
+          h('span', null, h('b', null, 'Mathematics'), h('i', null, 'Kindergarten to Grade 8 · 15 kinds of math'))),
+        h('section', { class: 'soon', 'aria-label': 'Coming soon' }, h('h2', null, 'On the way'),
+          h('div', { class: 'row' }, soon('English', 'Aa'), soon('Science', '\u{1F52C}'), soon('Coding', '</>'))))),
+    toolbar('subjects'));
+};
+
+/* ---------- math menu: grade column | type column | giant start ---------- */
+SCREENS.mathMenu = () => {
+  if (!UI.types) UI.types = new Set(DEFAULT_TYPES[UI.gi]);
+  const gradeCol = h('div', { class: 'grades', role: 'radiogroup', 'aria-label': 'Grade' });
+  const typeCol = h('div', { class: 'types', role: 'group', 'aria-label': 'Type of Math' });
+  const startSub = h('small');
+  const paint = () => {
+    [...gradeCol.children].forEach((b, i) => { b.classList.toggle('on', i === UI.gi); b.classList.toggle('white', i !== UI.gi); b.setAttribute('aria-checked', i === UI.gi); });
+    [...typeCol.children].forEach(b => { const on = UI.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? '✓' : ''; });
+    startSub.textContent = gradeName(GRADES[UI.gi]) + ' · ' + (UI.types.size === 1 ? TYPE_NAME[[...UI.types][0]] : UI.types.size + ' types');
+  };
+  GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!UI.typesTouched) UI.types = new Set(DEFAULT_TYPES[i]); paint(); } }, g)));
+  TYPES.forEach(([k, label]) => typeCol.append(h('button', { class: 'btn white', 'data-t': k, onclick: e => {
+    UI.typesTouched = true;
+    if (UI.types.has(k)) { if (UI.types.size > 1) UI.types.delete(k); else { e.currentTarget.classList.remove('nudge'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('nudge'); } }
+    else UI.types.add(k);
+    paint();
+  } }, h('span', { class: 'tk', 'aria-hidden': 'true' }), label)));
+  paint();
+  return h('div', { class: 'screen' },
+    topBar('subjects', 'Mathematics'),
+    h('main', { class: 'body' }, h('div', { class: 'mm' },
+      h('div', { class: 'col' }, h('h2', null, 'Grade'), gradeCol),
+      h('div', { class: 'col' }, h('h2', null, 'Type of Math'), typeCol),
+      h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: startSession }, 'Start', startSub)))),
+    toolbar('mathMenu'));
+};
+function startSession() {
+  UI.session = { g: UI.gi, grade: GRADES[UI.gi], types: [...UI.types], n: 0, correct: 0, seen: new Set() };
+  go('question');
+}
+
+/* ---------- speaker (mute) button ---------- */
+function speakerBtn() {
+  const b = h('button', { class: 'btn white icon spk' });
+  const paint = () => {
+    const m = DB.settings.muted;
+    b.setAttribute('aria-label', m ? 'Sound is off. Tap to turn sound on' : 'Sound is on. Tap to mute');
+    b.setAttribute('aria-pressed', m);
+    b.replaceChildren(asset(m ? 'images/icon-speaker-muted.png' : 'images/icon-speaker.png', m ? IC.muted : IC.speaker, m ? 'Muted' : 'Sound on'));
+  };
+  b.addEventListener('click', () => { DB.settings.muted = !DB.settings.muted; save(); Sound.sync(); paint(); });
+  paint();
+  return b;
+}
+
+/* ============================================================
+   Question screen
+   ============================================================ */
+SCREENS.question = () => {
+  const S = UI.session;
+  const scr = h('div', { class: 'screen qs' });
+  const title = h('h1');
+  const pencilBtn = iconBtn(IC.pencil, 'Pencil', () => setPen(!pen.on));
+  const kbBtn = iconBtn(IC.keyboard, 'Show or hide the number pad', () => setPad(!UI.keypadOn));
+  const clearBtn = iconBtn(IC.eraser, 'Clear the drawing', () => { pen.strokes = []; drawInk(); });
+  clearBtn.hidden = true;
+  const hintBtn = h('button', { class: 'btn round icon ibtn', 'aria-label': 'Hint', title: 'Hint', onclick: () => showHint() }, 'i');
+  const pill = h('div', { class: 'pill', role: 'status' });
+  const qin = h('div', { class: 'qin' });
+  const qarea = h('div', { class: 'qarea' }, qin);
+  const anscol = h('div', { class: 'anscol' });
+  const ink = h('canvas', { class: 'ink', 'aria-hidden': 'true' });
+  const keypad = h('div', { class: 'keypad off', 'aria-label': 'Number pad' });
+  const qmain = h('main', { class: 'qmain' }, qarea, ink, anscol, keypad);
+  scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn('mathMenu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
+    h('div', { class: 'pillrow' }, pill), qmain);
+
+  let q, attempts, state, boxes, values, active, done, note, signVals, selSign, selSlot, slots, signBtns;
+
+  /* ---- number pad ---- */
+  const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
+  ['7', '8', '9'].forEach(d => keypad.append(key(d, () => typeChar(d))));
+  keypad.append(key(IC.bksp, () => backspace(), '', 'Delete'));
+  ['4', '5', '6'].forEach(d => keypad.append(key(d, () => typeChar(d))));
+  const nextKey = key(IC.next, () => moveBox(1), '', 'Next box');
+  keypad.append(nextKey);
+  ['1', '2', '3'].forEach(d => keypad.append(key(d, () => typeChar(d))));
+  keypad.append(key(IC.enter, () => submit(), 'kr', 'Enter'));
+  keypad.append(key('0', () => typeChar('0'), 'k2'), key('.', () => typeChar('.'), '', 'Decimal point'));
+  function setPad(on) { UI.keypadOn = on; keypad.classList.toggle('off', !on); kbBtn.classList.toggle('on', on); kbBtn.classList.toggle('white', !on); kbBtn.setAttribute('aria-pressed', on); }
+
+  /* ---- pencil ---- */
+  const pen = { on: false, strokes: [], cur: null };
+  function setPen(on) {
+    pen.on = on; ink.classList.toggle('live', on); clearBtn.hidden = !on;
+    pencilBtn.classList.toggle('on', on); pencilBtn.classList.toggle('white', !on); pencilBtn.setAttribute('aria-pressed', on);
+  }
+  const ctx = ink.getContext('2d');
+  function sizeInk() {
+    const r = qmain.getBoundingClientRect(), d = devicePixelRatio || 1;
+    ink.width = Math.round(r.width * d); ink.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0); drawInk();
+  }
+  function stroke(pts) {
+    ctx.lineWidth = DB.settings.pencil === 'thin' ? 6 : 10;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#14203d'; ctx.fillStyle = '#14203d'; ctx.globalAlpha = 1;
+    if (pts.length === 1) { ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], ctx.lineWidth / 2, 0, 7); ctx.fill(); return; }
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+    const l = pts[pts.length - 1]; ctx.lineTo(l[0], l[1]); ctx.stroke();
+  }
+  function drawInk() { ctx.clearRect(0, 0, ink.width, ink.height); pen.strokes.forEach(stroke); }
+  const pt = e => { const r = ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  ink.addEventListener('pointerdown', e => { if (!pen.on) return; e.preventDefault(); try { ink.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ } pen.cur = [pt(e)]; pen.strokes.push(pen.cur); drawInk(); });
+  ink.addEventListener('pointermove', e => {
+    if (!pen.cur) return;
+    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) pen.cur.push(pt(ev));
+    drawInk();
+  });
+  const endStroke = () => { pen.cur = null; };
+  ink.addEventListener('pointerup', endStroke); ink.addEventListener('pointercancel', endStroke);
+
+  /* ---- fitting: answer + Done are reserved first; the question shrinks until it fits ---- */
+  function fitIn(pad) {
+    qarea.style.padding = pad;
+    const cs = getComputedStyle(qarea);
+    const availW = qarea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    const availH = qarea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+    qin.style.setProperty('--qw', availW + 'px');
+    let f = parseFloat(getComputedStyle(anscol).fontSize);
+    qin.style.fontSize = f + 'px';
+    while ((qin.scrollWidth > availW || qin.offsetHeight > availH) && f > 7) { f = Math.max(7, f * 0.92); qin.style.fontSize = f + 'px'; }
+    return f;
+  }
+  function fit() {
+    // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
+    // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
+    let f;
+    if (innerWidth > innerHeight) {
+      const side = `0 ${anscol.offsetWidth + 20}px`, below = `0 0 ${anscol.offsetHeight + 12}px`;
+      f = fitIn(side);
+      if (fitIn(below) <= f + 0.5) fitIn(side); else f = parseFloat(qin.style.fontSize);
+    } else f = fitIn('0');
+    qmain.style.setProperty('--qf', f + 'px');
+    // the number pad never covers the answer boxes or Done: if they would collide, it sits above them
+    const kp = keypad.getBoundingClientRect(), ac = anscol.getBoundingClientRect();
+    keypad.style.bottom = kp.width && kp.left + kp.width > ac.left - 8 ? (qmain.getBoundingClientRect().bottom - ac.top + 10) + 'px' : '';
+  }
+
+  /* ---- build one question ---- */
+  function render() {
+    q = makeQuestion(S.g, S.types, S.seen);
+    attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
+    title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
+    pill.textContent = `Question ${S.n + 1} of 20`;
+    qin.replaceChildren(q.view());
+    pen.strokes = []; drawInk();
+    note = h('div', { class: 'reveal', role: 'status', hidden: true });
+    done = h('button', { class: 'btn donebtn', onclick: () => submit() }, 'Done ', svgSpan(IC.check));
+    if (q.ans.kind === 'cmp') buildSigns(); else buildBoxes();
+    anscol.replaceChildren(note, ...(q.ans.kind === 'cmp' ? [h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset'))] : [ansRow()]), done);
+    keypad.hidden = q.ans.kind === 'cmp';
+    nextKey.disabled = !(boxes && boxes.length > 1);
+    fit();
+  }
+  function buildBoxes() {
+    const a = q.ans, n = a.kind === 'parts' ? a.parts.length : 1;
+    values = Array(n).fill('');
+    boxes = Array.from({ length: n }, (_, i) => {
+      const b = h('div', { class: 'abox' + (n === 1 ? ' wide' : ''), role: 'textbox', tabindex: '0', 'aria-label': n === 1 ? 'Answer' : 'Answer box ' + (i + 1) }, h('span', { class: 't' }));
+      b.addEventListener('pointerdown', () => { setActive(i); setPad(true); });
+      b.addEventListener('focus', () => setActive(i));
+      return b;
+    });
+    slots = null;
+  }
+  function ansRow() {
+    const a = q.ans, row = h('div', { class: 'ansrow' });
+    if (a.label) row.append(h('span', { class: 'lab' }, a.label));
+    if (a.pre) row.append(h('span', { class: 'lab' }, a.pre));
+    boxes.forEach((b, i) => { if (i) row.append(h('span', { class: 'lab' }, a.seps[i - 1])); row.append(b); });
+    if (a.post) row.append(h('span', { class: 'lab' }, a.post));
+    paintBoxes();
+    return row;
+  }
+  function setActive(i) { active = i; paintBoxes(); }
+  function paintBoxes() {
+    if (!boxes) return;
+    boxes.forEach((b, i) => { b.firstChild.textContent = values[i]; b.classList.toggle('active', i === active && state !== 'done' && state !== 'reveal'); });
+  }
+  function maxLen(i) { return q.ans.max ? q.ans.max[i] : 9; }
+  function allowDot(i) { return q.ans.kind === 'num' || (q.ans.frac && i === 0); }
+  function typeChar(ch) {
+    if (!boxes || state === 'done' || state === 'reveal') return;
+    const v = values[active];
+    if (ch === '.' && (!allowDot(active) || v.includes('.'))) return;
+    if (v.length >= maxLen(active)) return;
+    values[active] = v + ch;
+    edited();
+    if (q.ans.time && active < boxes.length - 1) { const nv = values[active]; if (nv.length === 2 || (active === 0 && nv.length === 1 && +nv > 1)) active++; }
+    paintBoxes();
+  }
+  function backspace() {
+    if (!boxes || state === 'done' || state === 'reveal') return;
+    if (!values[active] && active > 0) active--;
+    values[active] = values[active].slice(0, -1);
+    edited(); paintBoxes();
+  }
+  function moveBox(d) { if (boxes && boxes.length > 1) setActive((active + d + boxes.length) % boxes.length); }
+  /* any change after a wrong answer: outline back to blue, Done back on */
+  function edited() {
+    if (state !== 'wrong') return;
+    state = 'answer';
+    (boxes || slots).forEach(b => b.classList.remove('bad'));
+    done.disabled = false;
+  }
+
+  /* ---- comparing: tap sign→box, tap box→sign, or drag a sign into a box ---- */
+  function buildSigns() {
+    slots = [...qin.querySelectorAll('.cslot')];
+    signVals = slots.map(() => '');
+    boxes = null;
+    slots.forEach((s, i) => {
+      s.addEventListener('click', () => {
+        if (state === 'done' || state === 'reveal') return;
+        if (selSign) place(i, selSign);
+        else { selSlot = selSlot === i ? null : i; paintSlots(); }
+      });
+      s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.click(); } });
+    });
+  }
+  function signRow() {
+    signBtns = ['>', '<', '='].map(sg => {
+      const b = h('button', { class: 'btn sign', 'aria-label': { '>': 'greater than', '<': 'less than', '=': 'equals' }[sg] }, sg);
+      dragSign(b, sg);
+      return b;
+    });
+    return h('div', { class: 'row' }, signBtns);
+  }
+  function dragSign(b, sg) {
+    let start = null, ghost = null, off = null, over = null;
+    b.addEventListener('pointerdown', e => {
+      if (state === 'done' || state === 'reveal') return;
+      start = [e.clientX, e.clientY];
+      const r = b.getBoundingClientRect(); off = [e.clientX - r.left, e.clientY - r.top];
+      try { b.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    });
+    b.addEventListener('pointermove', e => {
+      if (!start) return;
+      if (!ghost && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 8) {
+        const r = b.getBoundingClientRect();
+        ghost = b.cloneNode(true); ghost.classList.add('dragghost'); ghost.classList.remove('pressed');
+        ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px'; ghost.style.fontSize = getComputedStyle(b).fontSize;
+        document.body.append(ghost);
+      }
+      if (ghost) {
+        ghost.style.left = (e.clientX - off[0]) + 'px'; ghost.style.top = (e.clientY - off[1]) + 'px';
+        const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.cslot');
+        if (over !== s) { if (over) over.classList.remove('over'); over = s; if (s) s.classList.add('over'); }
+      }
+    });
+    const end = e => {
+      if (!start) return;
+      if (ghost) { ghost.remove(); ghost = null; if (over) { over.classList.remove('over'); place(slots.indexOf(over), sg); over = null; } }
+      else if (e.type === 'pointerup') {
+        if (selSlot != null) place(selSlot, sg);
+        else { selSign = selSign === sg ? null : sg; paintSlots(); }
+      }
+      start = null;
+    };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (selSlot != null) place(selSlot, sg); else place(Math.max(0, signVals.indexOf('')), sg); } });
+  }
+  function place(i, sg) {
+    if (i < 0 || state === 'done' || state === 'reveal') return;
+    signVals[i] = sg; selSign = null; selSlot = null;
+    edited(); paintSlots();
+  }
+  function resetSigns() { if (state === 'done' || state === 'reveal') return; signVals = signVals.map(() => ''); selSign = selSlot = null; edited(); paintSlots(); }
+  function paintSlots() {
+    slots.forEach((s, i) => { s.textContent = signVals[i]; s.classList.toggle('sel', selSlot === i); });
+    signBtns.forEach(b => b.classList.toggle('sel', b.textContent === selSign));
+  }
+
+  /* ---- checking ---- */
+  function isCorrect() {
+    const a = q.ans;
+    if (a.kind === 'cmp') return signVals.every((s, i) => s === a.signs[i]);
+    if (a.kind === 'num') return sameNum(values[0], a.v);
+    if (a.frac) {
+      const [n, d] = values, [fn, fd] = a.frac;
+      if (d === '') return sameNum(n, fn / fd); // a decimal equivalent (0.75 for 3/4) counts
+      return /^\d+$/.test(n) && /^\d+$/.test(d) && +d > 0 && +n * fd === fn * +d;
+    }
+    return values.every((v, i) => /^\d+$/.test(v) && +v === a.parts[i]);
+  }
+  function firstEmpty() {
+    if (q.ans.kind === 'cmp') return signVals.findIndex(v => !v);
+    if (q.ans.frac) { // the bottom box may stay empty when a decimal equivalent is typed
+      const [n, d] = values, [fn, fd] = q.ans.frac;
+      return !n ? 0 : (!d && !n.includes('.') && !sameNum(n, fn / fd)) ? 1 : -1;
+    }
+    return values.indexOf('');
+  }
+  function submit() {
+    if (state === 'reveal') return next();
+    if (state !== 'answer') return;
+    const empty = firstEmpty();
+    if (empty >= 0) { const el = (boxes || slots)[empty]; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); if (boxes) setActive(empty); return; }
+    const ok = isCorrect();
+    if (attempts === 0) { record('math', S.grade, ok); if (ok) S.correct++; } // first attempt is what counts
+    attempts++;
+    const els = boxes || slots;
+    if (ok) {
+      state = 'done'; paintBoxes();
+      els.forEach(b => b.classList.add('good'));
+      done.disabled = true;
+      setTimeout(next, REDUCED.matches ? 350 : 650);
+      return;
+    }
+    const allowed = DB.settings.retries === -1 ? Infinity : DB.settings.retries;
+    if (attempts <= allowed) {
+      state = 'wrong';
+      els.forEach(b => b.classList.add('bad'));
+      done.disabled = true;
+      return;
+    }
+    // out of tries: show the right answer kindly, then move on when they are ready
+    state = 'reveal';
+    els.forEach(b => { b.classList.remove('bad'); b.classList.add('shown'); });
+    if (q.ans.kind === 'cmp') { signVals = q.ans.signs.slice(); paintSlots(); }
+    else { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
+    note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
+    note.hidden = false;
+    done.disabled = false;
+    done.replaceChildren('Next →');
+    fit();
+  }
+  function next() {
+    S.n++;
+    if (S.n >= 20) go('results'); else render();
+  }
+  function showHint() {
+    let close;
+    const card = h('div', { class: 'card' }, h('div', { class: 'hintcard' }, h('div', { class: 'ib', 'aria-hidden': 'true' }, 'i'), h('div', null, h('div', { class: 'txt' }, q.hint), q.hintPic ? h('div', { class: 'hintpic' }, q.hintPic()) : null)),
+      h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: () => close() }, 'Got it')));
+    close = modal(card);
+  }
+
+  scr._key = e => {
+    const k = e.key;
+    if (q.ans.kind === 'cmp') {
+      if (k === '<' || k === '>' || k === '=') place(selSlot != null ? selSlot : Math.max(0, signVals.indexOf('')), k);
+      else if (k === 'Backspace' || k === 'Delete') resetSigns();
+      else if (k === 'Enter') submit();
+      else return;
+    } else if (/^[0-9.]$/.test(k)) typeChar(k);
+    else if (k === 'Backspace') backspace();
+    else if (k === 'Enter') submit();
+    else if (k === 'Tab' || k === 'ArrowRight') moveBox(e.shiftKey ? -1 : 1);
+    else if (k === 'ArrowLeft') moveBox(-1);
+    else return;
+    e.preventDefault();
+  };
+  scr._resize = () => { sizeInk(); fit(); };
+  scr._mount = () => { setPad(UI.keypadOn); render(); sizeInk(); requestAnimationFrame(fit); };
+  return scr;
+};
+
+/* ============================================================
+   Results: plain paper, then the teacher's stamp slams in + confetti
+   ============================================================ */
+SCREENS.results = () => {
+  const S = UI.session, pct = Math.round(S.correct / 20 * 100);
+  const stamp = h('div', { class: 'stamp', role: 'img', 'aria-label': pct + ' percent' }, h('b', null, pct + '%'));
+  const canvas = h('canvas', { class: 'confetti', 'aria-hidden': 'true' });
+  const body = h('main', { class: 'body' },
+    h('h2', null, 'Great work!', h('span', null, `You got ${S.correct} out of 20 correct`)),
+    h('div', { class: 'stampwrap' }, stamp),
+    h('div', { class: 'acts' },
+      h('button', { class: 'btn', onclick: () => { UI.session = { ...S, n: 0, correct: 0, seen: new Set() }; go('question'); } }, 'Play More'),
+      h('button', { class: 'btn white', onclick: () => go('main') }, 'Main Menu')));
+  const scr = h('div', { class: 'screen res' }, h('header', { class: 'top' }, h('span'), h('h1', null, 'Level Up Quest'), h('span')), body, canvas);
+  let timers = [], stopConfetti = null;
+  scr._mount = () => {
+    timers.push(setTimeout(() => {
+      Sound.stamp();
+      if (REDUCED.matches) { stamp.classList.add('show'); return; }
+      stamp.classList.add('slam');
+      timers.push(setTimeout(() => { body.classList.add('thud'); stopConfetti = confetti(canvas, stamp); }, 180));
+    }, 400));
+  };
+  scr._dispose = () => { timers.forEach(clearTimeout); if (stopConfetti) stopConfetti(); };
+  return scr;
+};
+
+/* Paper confetti: small pieces burst from the stamp, tumble and flutter under gravity and air drag, and settle out in ~2 s. */
+function confetti(canvas, origin) {
+  const d = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * d; canvas.height = H * d;
+  const c = canvas.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const cr = canvas.getBoundingClientRect(), o = origin.getBoundingClientRect();
+  const ox = o.left + o.width / 2 - cr.left, oy = o.top + o.height / 2 - cr.top;
+  const COLORS = ['#e5413b', '#2c6bdc', '#f1c232', '#2a9a58', '#ff8a1f', '#8e5bd8', '#ff6fa5', '#27b5c9'];
+  const P = Array.from({ length: 180 }, () => {
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7, sp = 380 + Math.random() * 720;
+    return { x: ox + (Math.random() - .5) * o.width * .6, y: oy + (Math.random() - .5) * o.height * .4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120,
+      w: 6 + Math.random() * 6, h: 9 + Math.random() * 8, rot: Math.random() * 6.3, vr: (Math.random() - .5) * 14,
+      ph: Math.random() * 6.3, vph: 7 + Math.random() * 8, sway: 18 + Math.random() * 40, col: COLORS[Math.random() * COLORS.length | 0], drag: 2.2 + Math.random() * 1.6 };
+  });
+  let t0 = null, last = null, raf = 0;
+  const LIFE = 2.3;
+  const frame = ts => {
+    if (t0 == null) t0 = last = ts;
+    const dt = Math.min(.033, (ts - last) / 1000), t = (ts - t0) / 1000; last = ts;
+    c.clearRect(0, 0, W, H);
+    const fade = t < LIFE - .55 ? 1 : Math.max(0, (LIFE - t) / .55);
+    for (const p of P) {
+      p.vy += 1100 * dt;                                  // gravity
+      const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy *= k; // air drag: paper floats
+      p.ph += p.vph * dt; p.rot += p.vr * dt;
+      p.x += (p.vx + Math.cos(p.ph) * p.sway) * dt; p.y += p.vy * dt;
+      c.save(); c.globalAlpha = fade; c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.ph)); // flutter = flipping paper
+      c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore();
+    }
+    if (t < LIFE) raf = requestAnimationFrame(frame); else c.clearRect(0, 0, W, H);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+}
+
+/* ============================================================
+   Dashboard
+   ============================================================ */
+const pctOf = (r, w) => r + w ? Math.round(r / (r + w) * 1000) / 10 : null;
+const pctTxt = p => p == null ? '—' : (Number.isInteger(p) ? p : p.toFixed(1)) + '%';
+const bandClass = p => p == null ? '' : p >= 80 ? 'g' : p >= 50 ? 'y' : 'rr';
+function totals(filter) { // filter(day, topic, grade) -> bool
+  let r = 0, w = 0;
+  for (const day in DB.stats) for (const t in DB.stats[day]) for (const g in DB.stats[day][t]) if (filter(day, t, g)) { r += DB.stats[day][t][g][0]; w += DB.stats[day][t][g][1]; }
+  return [r, w];
+}
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const niceDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: y === new Date().getFullYear() ? undefined : 'numeric' }); };
+
+SCREENS.dashboard = () => {
+  const D = UI.dash;
+  const tbl = h('table', { class: 'stat' });
+  const note = h('div', { class: 'rangenote' });
+  const frow = (items, cls, get, set, disabledFn) => {
+    const row = h('div', { class: 'frow ' + (cls || '') });
+    items.forEach(([k, label]) => row.append(h('button', { class: 'btn white' + (disabledFn && disabledFn(k) ? ' soonish' : ''), 'data-k': k, disabled: disabledFn && disabledFn(k), onclick: () => { set(k); paint(); } }, label)));
+    return row;
+  };
+  const topics = frow(TOPICS.map(t => [t, t === 'math' ? 'Math' : TOPIC_NAMES[t]]), 'topics', () => D.topic, k => D.topic = k, k => k !== 'math');
+  const grades = frow([['All', 'All'], ...GRADES.map(g => [g, g])], '', () => D.grade, k => D.grade = k);
+  const ranges = frow([['week', 'Week'], ['month', 'Month'], ['all', 'All time'], ['pick', 'Pick dates']], '', () => D.range, k => { if (k === 'pick') pickDates(); else D.range = k; });
+  function range() {
+    const today = dayKey();
+    if (D.range === 'week') return [addDays(today, -6), today, 'Past 7 days'];
+    if (D.range === 'month') return [addDays(today, -29), today, 'Past 30 days'];
+    if (D.range === 'pick' && D.from) return [D.from, D.to, D.from === D.to ? niceDay(D.from) : niceDay(D.from) + ' – ' + niceDay(D.to)];
+    return ['0000-00-00', '9999-99-99', 'All time'];
+  }
+  function paint() {
+    const [from, to, label] = range();
+    const [r, w] = totals((day, t, g) => day >= from && day <= to && t === D.topic && (D.grade === 'All' || g === D.grade));
+    const p = pctOf(r, w);
+    tbl.replaceChildren(
+      h('thead', null, h('tr', null, h('th', null, 'Correct'), h('th', null, 'Incorrect'), h('th', null, 'Percentage'))),
+      h('tbody', null, h('tr', null, h('td', null, fmtN(r)), h('td', null, fmtN(w)), h('td', { class: 'hero' + (p == null ? ' na' : '') }, pctTxt(p)))));
+    note.textContent = label + ' · ' + TOPIC_NAMES[D.topic] + ' · ' + (D.grade === 'All' ? 'All grades' : gradeName(D.grade)) + (r + w ? '' : ' · nothing played yet');
+    for (const [row, val] of [[topics, D.topic], [grades, D.grade], [ranges, D.range]])
+      [...row.children].forEach(b => { const on = b.dataset.k === val; b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
+    ranges.lastChild.textContent = D.range === 'pick' && D.from ? label : 'Pick dates';
+  }
+  function pickDates() {
+    calendarPicker((a, b) => { D.range = 'pick'; D.from = a; D.to = b; paint(); });
+  }
+  paint();
+  return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Dashboard'),
+    h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, tbl, note,
+      h('div', null, h('div', { class: 'flabel' }, 'Subject'), topics),
+      h('div', null, h('div', { class: 'flabel' }, 'Grade'), grades),
+      h('div', null, h('div', { class: 'flabel' }, 'Dates'), ranges))));
+};
+
+/* ============================================================
+   Calendar: one continuous scroll of months (Apple-Calendar style)
+   ============================================================ */
+function dayTotals(k) { return totals(day => day === k); }
+function buildMonths(onDay, decorate) {
+  const today = new Date(), firstStat = Object.keys(DB.stats).sort()[0];
+  let start = new Date(today.getFullYear(), today.getMonth() - 5, 1);
+  if (firstStat) { const [y, m] = firstStat.split('-').map(Number); const s = new Date(y, m - 1, 1); if (s < start) start = s; }
+  const frag = h('div');
+  const todayK = dayKey(today);
+  for (let m = new Date(start); m <= today; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    const isCur = m.getMonth() === today.getMonth() && m.getFullYear() === today.getFullYear();
+    frag.append(h('div', { class: 'mon' + (isCur ? ' cur' : '') }, m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })));
+    const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    let wk = h('div', { class: 'wk' });
+    for (let i = 0; i < m.getDay(); i++) wk.append(h('span'));
+    for (let d = 1; d <= days; d++) {
+      const k = dayKey(new Date(m.getFullYear(), m.getMonth(), d));
+      const [r, w] = dayTotals(k), p = pctOf(r, w), future = k > todayK;
+      const el = h('button', { class: 'day' + (r + w ? ' played ' + bandClass(p) : '') + (k === todayK ? ' today' : '') + (future ? ' future' : ''), 'data-k': k, disabled: future,
+        'aria-label': niceDay(k) + (r + w ? ', played, ' + pctTxt(p) : ''), onclick: () => onDay(k, el) }, h('span', null, d), h('span', { class: 'dot' }));
+      if (decorate) decorate(k, el);
+      wk.append(el);
+      if (new Date(m.getFullYear(), m.getMonth(), d).getDay() === 6) { frag.append(wk); wk = h('div', { class: 'wk' }); }
+    }
+    if (wk.children.length) frag.append(wk);
+  }
+  return frag;
+}
+const dowRow = () => h('div', { class: 'dow', 'aria-hidden': 'true' }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => h('span', null, d)));
+const legend = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--green-pale);border:1px solid var(--green)' }), '80%+'), h('span', null, h('i', { style: 'background:var(--yellow-pale);border:1px solid #c9a21f' }), '50–79%'), h('span', null, h('i', { style: 'background:var(--red-pale);border:1px solid var(--red)' }), 'under 50%'), h('span', null, h('i', { style: 'background:#111;border-radius:50%;width:8px;height:8px' }), 'played'));
+
+SCREENS.calendar = () => {
+  const detail = h('div', { class: 'detail', 'aria-live': 'polite' });
+  let sel = null;
+  function showDay(k, el) {
+    if (sel) sel.classList.remove('sel'); sel = el; el.classList.add('sel');
+    const rows = [];
+    for (const t of TOPICS) for (const g of GRADES) { const v = DB.stats[k] && DB.stats[k][t] && DB.stats[k][t][g]; if (v) rows.push([t, g, v]); }
+    if (!rows.length) { detail.replaceChildren(h('div', { class: 'empty' }, niceDay(k) + ': nothing played this day.')); return; }
+    detail.replaceChildren(...rows.map(([t, g, [r, w]]) => { const p = pctOf(r, w); return h('table', { class: 'dtab' },
+      h('tr', null, h('td', null, niceDay(k)), h('td', null, TOPIC_NAMES[t] + ' · ' + gradeName(g)), h('td', { class: 'pc ' + bandClass(p), rowspan: '2' }, pctTxt(p))),
+      h('tr', null, h('td', null, '✓ Correct ' + r), h('td', null, '✗ Incorrect ' + w))); }));
+  }
+  const scroll = h('div', { class: 'calscroll' }, buildMonths(showDay));
+  detail.append(h('div', { class: 'empty' }, 'Tap a day to see how it went.'));
+  const scr = h('div', { class: 'screen' }, topBar(UI.returnTo, 'Calendar'),
+    h('main', { class: 'body' }, h('div', { class: 'cal' }, dowRow(), scroll, legend(), detail)));
+  scr._mount = () => { scroll.scrollTop = scroll.scrollHeight; const t = scroll.querySelector('.today'); if (t) showDay(t.dataset.k, t); };
+  return scr;
+};
+
+/* date-range picker for the dashboard: tap first + last day; the same day twice = one day */
+function calendarPicker(onPick) {
+  let a = null, b = null, close;
+  const info = h('p', { class: 'rangenote' }, 'Tap the first day, then the last day.');
+  const use = h('button', { class: 'btn', disabled: true, onclick: () => { close(); onPick(a, b || a); } }, 'Use these dates');
+  const paint = () => {
+    scroll.querySelectorAll('.day').forEach(el => { const k = el.dataset.k, lo = a, hi = b || a; el.classList.toggle('edge', k === lo || k === hi); el.classList.toggle('inr', !!lo && k > lo && k < hi); });
+    info.textContent = !a ? 'Tap the first day, then the last day.' : !b ? niceDay(a) + ' – tap the last day (or the same day again)' : (a === b ? niceDay(a) : niceDay(a) + ' – ' + niceDay(b));
+    use.disabled = !a;
+  };
+  const scroll = h('div', { class: 'calscroll', style: 'height:min(52vh,420px);flex:none' }, buildMonths(k => {
+    if (!a || b) { a = k; b = null; } else { if (k < a) { b = a; a = k; } else b = k; }
+    paint();
+  }));
+  const card = h('div', { class: 'card', style: 'width:min(560px,100%)' }, h('h2', null, 'Pick dates'), dowRow(), scroll, info,
+    h('div', { class: 'acts' }, h('button', { class: 'btn white', onclick: () => close() }, 'Cancel'), use));
+  close = modal(card);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+/* ============================================================
+   Settings (Game / Your Progress / Danger Zone)
+   ============================================================ */
+SCREENS.settings = () => {
+  const st = DB.settings;
+  const sw = (key, label) => {
+    const b = h('button', { class: 'btn sw', role: 'switch', 'aria-label': label });
+    const paint = () => { b.classList.toggle('on', st[key]); b.setAttribute('aria-checked', st[key]); };
+    b.addEventListener('click', () => { st[key] = !st[key]; save(); Sound.sync(); paint(); });
+    paint(); return b;
+  };
+  const seg = (key, opts, label) => {
+    const row = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label });
+    const paint = () => [...row.children].forEach((b, i) => { const on = st[key] === opts[i][0]; b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-checked', on); });
+    opts.forEach(([v, content, aria]) => row.append(h('button', { class: 'btn white', role: 'radio', 'aria-label': aria || null, onclick: () => { st[key] = v; save(); paint(); } }, content)));
+    paint(); return row;
+  };
+  const row = (label, sub, ctrl) => h('div', { class: 'srow' }, h('div', { class: 'lbl' }, label, sub ? h('small', null, sub) : null), ctrl);
+  return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Settings'),
+    h('main', { class: 'body scroll' }, h('div', { class: 'set' },
+      h('section', { class: 'sec' }, h('h2', null, 'Game'),
+        row('Music', 'Quiet background music', sw('music', 'Music')),
+        row('Sound effects', 'A soft click on buttons', sw('sfx', 'Sound effects')),
+        row('Wrong answer', 'Retries before the answer is shown', seg('retries', [[0, '0'], [1, '1'], [2, '2'], [-1, svgSpan(IC.inf), 'Unlimited retries']], 'Retries')),
+        row('Pencil thickness', null, seg('pencil', [['thin', 'Thin'], ['thick', 'Thick']], 'Pencil thickness'))),
+      h('section', { class: 'sec' }, h('h2', null, 'Your Progress'),
+        row('Save code', 'Copy this to move your progress', h('button', { class: 'btn white', onclick: showCode }, 'Show code')),
+        row('Import code', 'Bring progress from another device', h('button', { class: 'btn white', onclick: pasteCode }, 'Paste code'))),
+      h('section', { class: 'sec danger' }, h('h2', null, 'Danger Zone'),
+        row('Reset all progress', 'Clears every score on this device', h('button', { class: 'btn red', onclick: () => confirmBox('Reset all progress?', 'Every score on this device will be cleared. This cannot be undone.', 'Reset', () => { DB.stats = {}; save(); }, true) }, 'Reset'))))));
+};
+function showCode() {
+  let close;
+  const ta = h('textarea', { class: 'code', readonly: true, 'aria-label': 'Save code' });
+  ta.value = exportCode();
+  const msg = h('p', { class: 'ok', role: 'status' });
+  const card = h('div', { class: 'card' }, h('h2', null, 'Your save code'), h('p', null, 'Copy this code and paste it into Import code on another device.'), ta, msg,
+    h('div', { class: 'acts' }, h('button', { class: 'btn white', onclick: () => close() }, 'Close'),
+      h('button', { class: 'btn', onclick: () => { ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => msg.textContent = 'Copied!', () => { document.execCommand && document.execCommand('copy'); msg.textContent = 'Copied!'; }); } }, 'Copy')));
+  close = modal(card);
+}
+function pasteCode() {
+  let close;
+  const ta = h('textarea', { class: 'code', 'aria-label': 'Paste a save code', placeholder: 'LUQ1-…', spellcheck: 'false' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const card = h('div', { class: 'card' }, h('h2', null, 'Import a save code'), h('p', null, 'This replaces the scores on this device with the ones in the code.'), ta, err,
+    h('div', { class: 'acts' }, h('button', { class: 'btn white', onclick: () => close() }, 'Cancel'),
+      h('button', { class: 'btn', onclick: () => { try { importCode(ta.value); close(); go(curName); } catch (e) { err.textContent = e.message; } } }, 'Import')));
+  close = modal(card);
+}
+
+go('main');
+</script>
+</body>
+</html>
