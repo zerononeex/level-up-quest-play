@@ -53,7 +53,7 @@ button{font:inherit;color:inherit}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
 
 /* ---------- raised buttons ---------- */
-.btn{appearance:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+.btn{appearance:none;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
   display:inline-flex;align-items:center;justify-content:center;gap:.4em;
   min-height:44px;padding:.5em 1em;border-radius:var(--r);font-weight:750;letter-spacing:.005em;
   color:#fff;background:var(--blue);
@@ -645,6 +645,36 @@ document.addEventListener('pointerdown', e => {
   if (b.classList.contains('btn') && !(b.classList.contains('spk') && !DB.settings.muted)) Sound.click(); // the tap that mutes stays silent
   const up = () => { b.classList.remove('pressed'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}, true);
+/* A tap that clicks always presses. iPad often drops the browser's own "click" when a small finger moves a
+   little, lifts slowly or taps fast, even though the press (and its sound) already happened. So every
+   button acts on the lift itself: if the finger comes up on (or within a finger's width of) the button it
+   went down on, the button is pressed right then, and the browser's late click, if it comes, is ignored.
+   A real scroll (the button moved under the finger) is not a press. Comparing signs handle their own taps. */
+const TAP_SLOP = 24;
+let tap = null;
+const scrolled = el => { let s = 0; for (let n = el.parentElement; n; n = n.parentElement) s += n.scrollTop + n.scrollLeft; return s; };
+document.addEventListener('pointerdown', e => {
+  const b = e.isPrimary && e.target.closest('button:not(.sign), .cslot');
+  tap = b && !b.disabled ? { b, id: e.pointerId, sc: scrolled(b) } : null;
+}, true);
+function finishTap(x, y) {
+  const t = tap; tap = null;
+  if (!t || !t.b.isConnected || t.b.disabled || t.b.hidden) return;
+  if (Math.abs(scrolled(t.b) - t.sc) > 6) return; // the list scrolled: that was a swipe, not a press
+  const r = t.b.getBoundingClientRect();
+  if (x < r.left - TAP_SLOP || x > r.right + TAP_SLOP || y < r.top - TAP_SLOP || y > r.bottom + TAP_SLOP) return;
+  t.b.fastAt = performance.now();
+  t.b.click();
+}
+document.addEventListener('pointerup', e => { if (tap && e.pointerId === tap.id) finishTap(e.clientX, e.clientY); }, true);
+// iOS can cancel the pointer mid-tap (it guessed a pan); the touch still ends, so finish from there
+document.addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id && e.pointerType !== 'touch') tap = null; }, true);
+document.addEventListener('touchend', e => { const p = e.changedTouches[0]; if (tap && p && e.touches.length === 0) finishTap(p.clientX, p.clientY); }, { capture: true, passive: true });
+// the browser's own click for a tap already handled above is dropped, so nothing runs twice
+window.addEventListener('click', e => {
+  const b = e.isTrusted && e.detail > 0 && e.target.closest && e.target.closest('button:not(.sign), .cslot');
+  if (b && b.fastAt && performance.now() - b.fastAt < 1000) { b.fastAt = 0; e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 // iOS counts touchend and click as the tap that may start audio; resume the context there too (pointerdown may be too early)
 for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => { Sound.unlock(); Sound.wake(); }, { capture: true, passive: true });
