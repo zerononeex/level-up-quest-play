@@ -262,6 +262,7 @@ button{font:inherit;color:inherit}
 .hintcard .ib{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:italic 800 26px Georgia,serif}
 .hintcard .txt{font-size:22px;font-weight:700;line-height:1.35;padding-top:6px}
 .hintpic{font-size:44px;margin-top:10px}
+.hintpic .nline{display:block;width:min(360px,100%);height:auto;margin:0 auto}
 textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--card-edge);border-radius:12px;padding:10px;resize:vertical;color:var(--ink);word-break:break-all}
 .err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
 .ok{color:var(--green);font-weight:700}
@@ -712,7 +713,7 @@ const TYPES = [
   ['multiplication', 'Multiplication'], ['division', 'Division'], ['comparing', 'Comparing'],
   ['patterns', 'Patterns'], ['placevalue', 'Place Value'], ['money', 'Money'], ['time', 'Time'],
   ['fractions', 'Fractions'], ['decimals', 'Decimals'], ['variables', 'Variables'],
-  ['sqrt', 'Square Roots'], ['word', 'Word Problems'],
+  ['sqrt', 'Square Roots'], ['word', 'Word Problems'], ['rounding', 'Rounding'],
 ];
 const TYPE_NAME = Object.fromEntries(TYPES);
 /* What is selected when the child touches nothing, by grade. */
@@ -1196,6 +1197,70 @@ GEN.sqrt = g => {
   }
   const r = ri(1, max);
   return { view: () => hz(h('span', null, radEl(r * r), ' =')), ans: numAns(r), key: 'r' + r, hint: `What number times itself makes ${r * r}?` };
+};
+
+/* Rounding: every number is an integer count of 10^-p units, so halfway is
+   decided with whole-number arithmetic only (2.35 is 235 hundredths: exactly
+   halfway between 230 and 240, so it rounds UP to 2.4). No floating point
+   touches the decision. e = the target's power of ten (whole = 0, tenth = -1). */
+const ROUND_TARGETS = { 3: 'thousand', 2: 'hundred', 1: 'ten', 0: 'whole number', '-1': 'tenth', '-2': 'hundredth', '-3': 'thousandth' };
+// per grade: t = [target power, largest number] choices; half = chance of an exactly-halfway number (never at K–2);
+// more = decimals sometimes carry one extra place; big = whole-number targets sometimes get a decimal (456.7 to the nearest ten)
+const ROUND_PLAN = [
+  { t: [[1, 30]], half: 0 },
+  { t: [[1, 100], [0, 10]], half: 0 },
+  { t: [[1, 200], [1, 500], [0, 20]], half: 0 },
+  { t: [[1, 1000], [2, 1000], [0, 100], [-1, 10]], half: .2 },
+  { t: [[1, 10000], [2, 10000], [0, 100], [-1, 20]], half: .25, more: true },
+  { t: [[1, 10000], [2, 10000], [0, 1000], [-1, 100]], half: .3, more: true },
+  { t: [[3, 100000], [2, 10000], [1, 10000], [0, 1000], [-1, 100], [-2, 10], [-3, 10]], half: .3, more: true, big: true },
+  { t: [[3, 1000000], [2, 100000], [1, 10000], [0, 1000], [-1, 100], [-2, 100], [-3, 10]], half: .3, more: true, big: true },
+  { t: [[3, 1000000], [2, 1000000], [1, 100000], [0, 1000], [-1, 1000], [-2, 100], [-3, 100]], half: .35, more: true, big: true },
+];
+// units (count of 10^-p) → text with exactly p decimals; commas only on big whole numbers, like fmtN
+function roundStr(u, p) {
+  if (!p) return fmtN(u);
+  const s = String(u).padStart(p + 1, '0');
+  return fmtN(+s.slice(0, -p)) + '.' + s.slice(-p);
+}
+function numberLine(x, lo, hi, at) {
+  // at = where x sits between lo (0) and hi (1); the nearer end is drawn in blue.
+  // Labels are kept inside the picture: a label's centre never sits closer to an edge than half its width.
+  const W = 360, X0 = 64, X1 = 296, px = X0 + (X1 - X0) * at, near = at >= .5 ? X1 : X0;
+  const inside = (cx, txt) => { const half = txt.length * 6.8; return Math.min(W - half - 2, Math.max(half + 2, cx)).toFixed(1); };
+  const text = (cx, y, txt, fill) => `<text x="${inside(cx, txt)}" y="${y}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="800" fill="${fill}">${txt}</text>`;
+  let s = `<svg class="nline" viewBox="0 0 ${W} 112" role="img" aria-label="number line from ${lo} to ${hi} with ${x} marked">`;
+  s += `<line x1="${X0 - 20}" y1="70" x2="${X1 + 20}" y2="70" stroke="#1b2747" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<line x1="${near}" y1="70" x2="${px.toFixed(1)}" y2="70" stroke="#2c6bdc" stroke-width="7" stroke-linecap="round"/>`;
+  for (const [xx, lab] of [[X0, lo], [X1, hi]]) s += `<line x1="${xx}" y1="58" x2="${xx}" y2="82" stroke="#1b2747" stroke-width="3.5" stroke-linecap="round"/>` + text(xx, 106, lab, xx === near ? '#2c6bdc' : '#1b2747');
+  s += `<line x1="${(X0 + X1) / 2}" y1="63" x2="${(X0 + X1) / 2}" y2="77" stroke="#8a93a8" stroke-width="2.5" stroke-linecap="round"/>`;
+  s += `<circle cx="${px.toFixed(1)}" cy="70" r="8" fill="#d63a35"/>` + text(px, 40, x, '#d63a35');
+  s += `<line x1="${px.toFixed(1)}" y1="46" x2="${px.toFixed(1)}" y2="60" stroke="#d63a35" stroke-width="2.5"/>`;
+  return h('div', { html: s + '</svg>' });
+}
+GEN.rounding = g => {
+  const P = ROUND_PLAN[g], [e, maxVal] = pick(P.t), half = chance(P.half);
+  // decimal places shown in the number: one more than the target needs, sometimes two at higher grades
+  let p = Math.max(0, -e) + (e <= 0 ? 1 : 0);
+  if (!half && P.more && e <= 0 && chance(.4)) p++;
+  if (!half && P.big && e >= 1 && chance(.25)) p = 1;
+  const S = 10 ** (e + p);                       // one target step, in units
+  const kMax = Math.max(1, Math.floor(maxVal * 10 ** p / S) - 1);
+  const k = ri(1, kMax);                         // lower neighbour is k steps (never 0: "round 3 to the nearest ten" = 0 is not a friendly answer)
+  let r;
+  if (half) r = S / 2;
+  else do r = ri(1, S - 1); while (Math.abs(r / S - .5) < .1 || (p > 0 && (k * S + r) % 10 === 0));
+  const N = k * S + r, up = 2 * r >= S, ansU = up ? N - r + S : N - r;
+  const tp = Math.max(0, -e);                    // the neighbours are written at the target's precision
+  const lbl = u => roundStr(u / 10 ** (p - tp), tp);
+  const x = roundStr(N, p), lo = lbl(N - r), hi = lbl(N - r + S);
+  const name = ROUND_TARGETS[e];
+  return {
+    view: () => lines(`Round ${x} to the nearest ${name}`, true),
+    ans: numAns(ansU / 10 ** p), key: 'rd' + N + '.' + p + 'e' + e,
+    hint: half ? `${x} is exactly halfway between ${lo} and ${hi}. Halfway rounds up.` : `${x} is nearer to ${up ? hi : lo} than to ${up ? lo : hi}.`,
+    hintPic: () => numberLine(x, lo, hi, r / S),
+  };
 };
 
 GEN.counting = g => {
