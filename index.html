@@ -400,8 +400,10 @@ const TOPICS = ['math', 'english', 'science', 'coding'];
 const TOPIC_NAMES = { math: 'Mathematics', english: 'English', science: 'Science', coding: 'Coding' };
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 const gradeName = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g;
-const DEFAULT_SETTINGS = { music: true, sfx: true, muted: false, retries: 1, pencil: 'thick' };
+const DEFAULT_SETTINGS = { music: true, sfx: true, muted: false, setSize: 10, retries: 1, pencil: 'thick' };
 const RETRY_OPTS = [0, 1, 2, -1]; // -1 = unlimited
+const SET_SIZES = [10, 15, 20];
+const cleanSetSize = v => SET_SIZES.includes(v) ? v : 10; // anything else falls back to the default
 
 function cleanName(v) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 24) : ''; }
 function cleanStats(raw) {
@@ -423,18 +425,21 @@ function cleanStats(raw) {
   }
   return out;
 }
-// an unfinished set: grade index, chosen types, next question number, first-try correct so far
+// an unfinished set: grade index, chosen types, next question number, first-try correct so far, and the set's own
+// total (it keeps the size it started with; sets saved before set size was a setting were all 20)
 function cleanResume(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const g = raw.g, n = raw.n, c = raw.correct, t = raw.types;
-  if (!Number.isInteger(g) || g < 0 || g >= GRADES.length || !Number.isInteger(n) || n < 1 || n > 19 || !Number.isInteger(c) || c < 0 || c > n) return null;
+  const g = raw.g, n = raw.n, c = raw.correct, t = raw.types, total = raw.total === undefined ? 20 : raw.total;
+  if (!SET_SIZES.includes(total)) return null;
+  if (!Number.isInteger(g) || g < 0 || g >= GRADES.length || !Number.isInteger(n) || n < 1 || n >= total || !Number.isInteger(c) || c < 0 || c > n) return null;
   if (!Array.isArray(t) || !t.length || t.length > 30 || !t.every(x => typeof x === 'string' && /^[a-z]{1,20}$/.test(x))) return null;
-  return { g, n, correct: c, types: t.slice() };
+  return { g, n, correct: c, types: t.slice(), total };
 }
 function cleanSettings(raw) {
   const s = { ...DEFAULT_SETTINGS };
   if (raw && typeof raw === 'object') {
     for (const k of ['music', 'sfx', 'muted']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
+    s.setSize = cleanSetSize(raw.setSize);
     if (RETRY_OPTS.includes(raw.retries)) s.retries = raw.retries;
     if (raw.pencil === 'thin' || raw.pencil === 'thick') s.pencil = raw.pencil;
   }
@@ -453,9 +458,9 @@ function record(topic, grade, right) {
   v[right ? 0 : 1]++;
   save();
 }
-/* Save code = the counts + name, base64 of JSON. Import validates every field. */
+/* Save code = the counts + name + set size, base64 of JSON. Import validates every field. */
 function exportCode() {
-  const json = JSON.stringify({ v: 1, n: DB.name, s: DB.stats });
+  const json = JSON.stringify({ v: 1, n: DB.name, s: DB.stats, z: DB.settings.setSize });
   let bin = '';
   for (const b of new TextEncoder().encode(json)) bin += String.fromCharCode(b);
   return 'LUQ1-' + btoa(bin);
@@ -469,6 +474,7 @@ function importCode(code) {
   if (!data || data.v !== 1) throw new Error('That code is from a different version.');
   DB.stats = cleanStats(data.s);
   DB.name = cleanName(data.n) || DB.name;
+  DB.settings.setSize = cleanSetSize(data.z);
   save();
 }
 
@@ -1451,13 +1457,13 @@ function resumeBar() {
   if (!R || !types.length) return null;
   return h('button', { class: 'btn resume', onclick: () => {
     UI.gi = R.g; UI.types = new Set(types); UI.typesTouched = true;
-    UI.session = { g: R.g, grade: GRADES[R.g], types, n: R.n, correct: R.correct, seen: new Set() };
+    UI.session = { g: R.g, grade: GRADES[R.g], types, n: R.n, correct: R.correct, total: R.total, seen: new Set() };
     go('question');
-  } }, h('b', null, 'Continue'), h('span', null, gradeName(GRADES[R.g]) + ' \u00b7 ' + typesSummary(types.map(k => TYPE_NAME[k]))), h('span', { class: 'rq' }, 'Question ' + (R.n + 1) + ' of 20'));
+  } }, h('b', null, 'Continue'), h('span', null, gradeName(GRADES[R.g]) + ' \u00b7 ' + typesSummary(types.map(k => TYPE_NAME[k]))), h('span', { class: 'rq' }, 'Question ' + (R.n + 1) + ' of ' + R.total));
 }
 function startSession() {
   DB.resume = null; save();
-  UI.session = { g: UI.gi, grade: GRADES[UI.gi], types: [...UI.types], n: 0, correct: 0, seen: new Set() };
+  UI.session = { g: UI.gi, grade: GRADES[UI.gi], types: [...UI.types], n: 0, correct: 0, total: DB.settings.setSize, seen: new Set() };
   go('question');
 }
 
@@ -1612,7 +1618,7 @@ SCREENS.question = () => {
     q = makeQuestion(S.g, S.types, S.seen);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
-    pill.textContent = `Question ${S.n + 1} of 20`;
+    pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
     pen.strokes = []; drawInk();
     note = h('div', { class: 'reveal', role: 'status', hidden: true });
@@ -1777,7 +1783,7 @@ SCREENS.question = () => {
     const ok = isCorrect();
     if (attempts === 0) { // first attempt is what counts; the place is kept so Back can pick the set up again at the next question
       record('math', S.grade, ok); if (ok) S.correct++;
-      DB.resume = S.n + 1 < 20 ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct } : null; save();
+      DB.resume = S.n + 1 < S.total ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct, total: S.total } : null; save();
     }
     attempts++;
     const els = boxes || slots;
@@ -1810,7 +1816,7 @@ SCREENS.question = () => {
   }
   function next() {
     S.n++;
-    if (S.n >= 20) go('results'); else render();
+    if (S.n >= S.total) go('results'); else render();
   }
   function showHint() {
     let close;
@@ -1843,14 +1849,14 @@ SCREENS.question = () => {
    Results: plain paper, then the teacher's stamp slams in + confetti
    ============================================================ */
 SCREENS.results = () => {
-  const S = UI.session, pct = Math.round(S.correct / 20 * 100);
+  const S = UI.session, pct = Math.round(S.correct / S.total * 100);
   const stamp = h('div', { class: 'stamp', role: 'img', 'aria-label': pct + ' percent' }, h('b', null, pct + '%'));
   const canvas = h('canvas', { class: 'confetti', 'aria-hidden': 'true' });
   const body = h('main', { class: 'body' },
-    h('h2', null, 'Great work!', h('span', null, `You got ${S.correct} out of 20 correct`)),
+    h('h2', null, 'Great work!', h('span', null, `You got ${S.correct} out of ${S.total} correct`)),
     h('div', { class: 'stampwrap' }, stamp),
     h('div', { class: 'acts' },
-      h('button', { class: 'btn', onclick: () => { UI.session = { ...S, n: 0, correct: 0, seen: new Set() }; go('question'); } }, 'Play More'),
+      h('button', { class: 'btn', onclick: () => { UI.session = { ...S, n: 0, correct: 0, total: DB.settings.setSize, seen: new Set() }; go('question'); } }, 'Play More'),
       h('button', { class: 'btn white', onclick: () => go('main') }, 'Main Menu')));
   const scr = h('div', { class: 'screen res' }, h('header', { class: 'top' }, h('span'), h('h1', null, 'Level Up Quest'), h('span')), body, canvas);
   let timers = [], stopConfetti = null;
@@ -2054,6 +2060,7 @@ SCREENS.settings = () => {
       h('section', { class: 'sec' }, h('h2', null, 'Game'),
         row('Music', 'Quiet background music', sw('music', 'Music')),
         row('Sound effects', 'A soft click on buttons', sw('sfx', 'Sound effects')),
+        row('Set size', 'Questions in each set', seg('setSize', SET_SIZES.map(n => [n, String(n)]), 'Set size')),
         row('Wrong answer', 'Retries before the answer is shown', seg('retries', [[0, '0'], [1, '1'], [2, '2'], [-1, svgSpan(IC.inf), 'Unlimited retries']], 'Retries')),
         row('Pencil thickness', null, seg('pencil', [['thin', 'Thin'], ['thick', 'Thick']], 'Pencil thickness'))),
       h('section', { class: 'sec' }, h('h2', null, 'Your Progress'),
