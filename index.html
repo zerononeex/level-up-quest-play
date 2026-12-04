@@ -74,11 +74,10 @@ button{font:inherit;color:inherit}
 .btn.sm{min-height:38px;padding:.3em .75em;font-size:15px;border-radius:11px}
 
 /* bottom toolbar */
-.toolbar{flex:none;display:flex;gap:12px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom)) calc(var(--mx) + 14px);background:rgba(255,255,255,.86);border-top:2px solid var(--rule);position:relative;z-index:6}
-.toolbar .spacer{flex:1}
-.toolbar .btn{font-size:16px}
-.toolbar svg{width:22px;height:22px}
-@media (max-width:460px){ .toolbar .tl{display:none} .toolbar .btn{width:52px;padding:0} .top{padding-left:calc(var(--mx) + 4px);padding-right:6px;gap:4px} .top .l,.top .r{gap:5px} .btn.icon{width:40px;height:40px} }
+.toolbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 12px 8px calc(var(--mx) + 12px);background:#fff;border-top:2px solid var(--rule);position:relative;z-index:6}
+.toolbar .btn{font-size:17px;min-width:7.5em}
+.toolbar .btn:first-child{justify-self:start}.toolbar .btn:last-child{justify-self:end}
+@media (max-width:460px){ .toolbar .btn{min-width:0;font-size:15px;padding:.4em .7em} .top{padding-left:calc(var(--mx) + 4px);padding-right:6px;gap:4px} .top .l,.top .r{gap:5px} .btn.icon{width:40px;height:40px} }
 
 /* ---------- main menu ---------- */
 .home .top{grid-template-columns:1fr;padding:0 calc(var(--mx) + 10px)}
@@ -95,43 +94,39 @@ button{font:inherit;color:inherit}
 .btn.giant.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
 
 /* ---------- subjects (layout 5) ---------- */
-.subjects{display:flex;flex-direction:column;gap:18px;max-width:980px;width:100%;margin:auto}
-.subj-math{width:100%;min-height:clamp(140px,30vh,260px);border-radius:24px;flex-direction:row;gap:24px;justify-content:flex-start;padding:20px 32px;text-align:left}
-.subj-math .glyphs{font-size:clamp(40px,9vmin,84px);font-weight:900;line-height:.9;letter-spacing:.04em;opacity:.95;display:grid;grid-template-columns:1fr 1fr;gap:.06em .18em}
-.subj-math b{display:block;font-size:clamp(30px,6.4vmin,58px);letter-spacing:-.02em;line-height:1.05}
-.subj-math i{font-style:normal;font-weight:650;font-size:clamp(15px,2.4vmin,20px);opacity:.9}
-.soon{border:2px dashed #b7c6de;border-radius:20px;padding:14px;background:rgba(255,255,255,.75)}
-@media (max-width:460px){ .subj-math{padding:16px 18px;gap:14px} .subj-math b{font-size:30px} .subj-math .glyphs{font-size:38px} .srow{flex-wrap:wrap} .dtab td{font-size:14px;padding:6px 8px} }
-.subj-math>span:last-child{min-width:0}
-.soon h2{margin:0 0 10px 4px;font-size:16px;color:var(--ink-soft);font-weight:750;letter-spacing:.02em}
-.soon .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.soon .btn{flex-direction:column;opacity:.55;min-height:92px;font-size:clamp(17px,2.6vmin,22px)}
-.soon .btn em{font-style:normal;font-weight:650;font-size:13px;color:var(--ink-soft)}
+.subjects{display:flex;flex-direction:column;gap:14px;max-width:980px;width:100%;margin:auto}
+.subj-math{width:100%;min-height:clamp(120px,26vh,230px);border-radius:24px;font-size:clamp(34px,7vmin,64px);font-weight:900;letter-spacing:-.02em}
+.soon{display:flex;flex-direction:column;gap:10px}
+.soonrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-radius:16px;background:rgba(255,255,255,.85);
+  border:2px dashed #b7c6de;color:#8a96ad;font-weight:800;font-size:clamp(20px,3.4vmin,28px)}
+.soonrow span:last-child{font-size:clamp(14px,2.2vmin,18px);font-weight:750;color:#9aa6bb}
+@media (max-width:460px){ .srow{flex-wrap:wrap} .dtab td{font-size:14px;padding:6px 8px} }
 
 /* ---------- math menu (3 columns) ---------- */
-.mm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(76px,.55fr) 2.2fr 1.4fr;gap:clamp(10px,2.2vw,24px)}
+.mmbody{padding-left:calc(var(--mx) + 8px);overflow-y:auto}
+.mm{flex:1 0 auto;display:grid;grid-template-columns:minmax(118px,.85fr) 2.2fr 1.3fr;gap:clamp(10px,2vw,22px)}
 .mm .col{display:flex;flex-direction:column;min-height:0}
 .mm h2{margin:0 0 8px;font-size:clamp(15px,2.3vmin,20px);font-weight:800;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap}
 .mm .grades{flex:1;min-height:0;display:grid;grid-template-rows:repeat(9,1fr);gap:7px}
-.mm .grades .btn{min-height:30px;padding:0 .3em;font-size:clamp(15px,2.6vmin,22px)}
+.mm .grades .btn{min-height:36px;padding:0 .3em;font-size:clamp(14px,2.2vmin,19px);white-space:nowrap}
 .mm .types{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:7px}
-.mm .types .btn{min-height:30px;font-size:clamp(14px,2.2vmin,19px);padding:0 .4em;justify-content:flex-start;gap:.5em}
-.mm .types .btn .tk{width:1.15em;height:1.15em;border-radius:.3em;border:2px solid currentColor;display:inline-grid;place-items:center;flex:none;font-size:.9em;line-height:1}
+.mm .types .btn{min-height:36px;font-size:clamp(14px,2.2vmin,19px);padding:0 .4em}
 .mm .startcol{justify-content:flex-end}
 .mm .start{flex:1;max-height:100%;min-height:70%;width:100%;font-size:clamp(34px,6vmin,64px);border-radius:28px;flex-direction:column;font-weight:900;
   box-shadow:0 8px 0 var(--blue-edge),0 16px 30px rgba(24,44,96,.28)}
 .mm .start.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
-.mm .start small{font-size:.32em;font-weight:700;opacity:.92;letter-spacing:0;text-align:center;padding:0 .6em;line-height:1.25}
-@media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm{grid-template-columns:minmax(64px,.5fr) 1.6fr 1.2fr} }
-@media (max-width:520px){ .mm .types .btn{font-size:13px} .mm .start{font-size:30px} }
+.mm .start small{font-size:.3em;font-weight:700;opacity:.95;letter-spacing:0;text-align:center;padding:0 .6em;line-height:1.3;margin-top:.5em}
+.mm .start small span{display:block}
+@media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm{grid-template-columns:minmax(110px,.8fr) 1.6fr 1.1fr} }
+@media (max-width:520px){ .mm{grid-template-columns:minmax(96px,.9fr) 1.4fr 1fr;gap:8px} .mm .types .btn,.mm .grades .btn{font-size:13px} .mm .start{font-size:28px} }
 
 /* ---------- question screen ---------- */
 .qs .top{grid-template-columns:auto 1fr auto}
 .qs .top h1{font-size:clamp(15px,2.6vmin,21px);color:var(--ink-soft);font-weight:750}
-.pillrow{flex:none;display:flex;justify-content:center;padding:8px 0 0;position:relative;z-index:4}
+.pillrow{flex:none;display:flex;justify-content:center;padding:8px 0 0;position:relative;z-index:1}
 .pill{background:var(--blue);color:#fff;font-weight:800;border-radius:999px;padding:5px 18px;font-size:clamp(15px,2.4vmin,20px);box-shadow:0 2px 0 var(--blue-edge);font-variant-numeric:tabular-nums}
 .qmain{flex:1;min-height:0;position:relative;display:grid;grid-template-rows:1fr auto;padding:6px 12px 10px calc(var(--mx) + 12px)}
-.qarea{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;z-index:1}
+.qarea{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative} /* no z-index: pictures multiply onto the ruled paper */
 .qin{display:inline-flex;flex-direction:column;align-items:center;gap:.35em;font-weight:800;line-height:1.15;max-width:100%;font-variant-numeric:tabular-nums;color:var(--ink)}
 .anscol{display:flex;flex-direction:column;align-items:flex-end;gap:12px;justify-self:end;position:relative;z-index:3;font-size:var(--qf0)}
 @media (orientation:landscape){
@@ -164,11 +159,12 @@ button{font:inherit;color:inherit}
 .abox.good,.cslot.good{animation:flash 450ms ease-out}
 
 /* pencil canvas */
-.ink{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none}
+/* covers everything below the header, question included; answers, Done and the pad sit above it */
+.ink{position:absolute;top:var(--top);left:0;width:100%;height:calc(100% - var(--top));z-index:2;pointer-events:none;touch-action:none}
 .ink.live{pointer-events:auto;cursor:crosshair}
 
 /* keypad */
-.keypad{position:absolute;left:calc(var(--mx) + 10px);bottom:10px;z-index:5;display:grid;grid-template-columns:repeat(4,var(--k));grid-auto-rows:var(--k);gap:8px;
+.keypad{position:absolute;left:calc(var(--mx) + 10px);bottom:10px;z-index:5;display:grid;grid-template-columns:repeat(4,var(--k));grid-template-rows:auto;grid-auto-rows:var(--k);gap:8px;
   --k:clamp(44px,8.4vmin,64px);padding:10px;border-radius:18px;background:rgba(255,255,255,.94);border:2px solid var(--card-edge);box-shadow:0 10px 28px rgba(24,44,96,.2);
   transition:opacity 200ms ease-out,transform 200ms ease-out}
 .keypad.off{opacity:0;transform:translateY(16px);pointer-events:none}
@@ -176,6 +172,11 @@ button{font:inherit;color:inherit}
 .keypad .k2{grid-column:span 2}
 .keypad .kr{grid-row:span 2}
 .keypad svg{width:45%;height:45%}
+.kphead{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:34px;margin:-4px 0 -2px}
+.kpgrip{grid-column:2;width:84px;height:34px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;border-radius:10px}
+.kpgrip::before{content:'';width:46px;height:7px;border-radius:4px;background:var(--rule);box-shadow:0 0 0 1px #9fb8de inset}
+.kpgrip:active{cursor:grabbing}
+.kpx{grid-column:3;justify-self:end;width:34px;height:34px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:10px}
 
 /* hint + speaker */
 .ibtn{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:800;font-size:26px}
@@ -186,14 +187,14 @@ button{font:inherit;color:inherit}
 .vstack{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-variant-numeric:tabular-nums;line-height:1.12}
 .vstack .op{text-align:left;color:var(--ink)}
 .vstack .n{text-align:right;white-space:nowrap}
-.vstack .last{border-bottom:.08em solid var(--ink);padding-bottom:.08em}
+.vstack .rule{grid-column:1/-1;border-top:.08em solid var(--ink);margin-top:.08em}
 .ghost{visibility:hidden}
 .hz{white-space:nowrap}
 .ldiv{display:inline-grid;grid-template-columns:auto auto;font-variant-numeric:tabular-nums;line-height:1.1;align-items:end}
 .ldiv .q{grid-column:2;height:1.2em}
-.ldiv .dv{padding-right:.12em;white-space:nowrap}
-.ldiv .dd{position:relative;padding:.06em .18em 0 .42em;border-top:.08em solid var(--ink);white-space:nowrap}
-.ldiv .dd::before{content:"";position:absolute;left:-.04em;top:-.08em;bottom:-.06em;width:.34em;border-right:.08em solid var(--ink);border-radius:0 0 100% 0/0 0 100% 0}
+.ldiv .dv{padding-right:.42em;white-space:nowrap}
+.ldiv .dd{position:relative;padding:.06em .18em 0 .16em;border-top:.08em solid var(--ink);white-space:nowrap}
+.ldiv .dd::before{content:"";position:absolute;left:-.3em;top:-.08em;bottom:-.06em;width:.3em;border-right:.08em solid var(--ink);border-radius:0 0 100% 0/0 0 100% 0}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .08em;font-variant-numeric:tabular-nums}
 .frac>span:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .06em}
 .frac>span:last-child{padding:.06em .12em 0}
@@ -211,6 +212,7 @@ button{font:inherit;color:inherit}
 .grp{display:flex;flex-wrap:wrap;gap:.06em;padding:.1em;border:.04em solid var(--rule);border-radius:.18em;background:rgba(255,255,255,.8);max-width:3.4em;justify-content:center}
 .asset{display:inline-block;width:1em;height:1em;flex:none}
 .asset img,.asset svg{width:100%;height:100%;display:block;object-fit:contain}
+.asset img{mix-blend-mode:multiply} /* the generated pictures have white backgrounds: let the ruled paper show through */
 .pics .asset{width:1.15em;height:1.15em}
 .grp .asset{width:.72em;height:.72em}
 .money{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;align-items:center;max-width:11em}
@@ -276,14 +278,17 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 
 /* ---------- dashboard ---------- */
 .dash{display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%;margin:0 auto}
-.stat{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}
-.stat th{font-size:15px;color:var(--ink-soft);font-weight:750;padding:8px;border-bottom:2px solid var(--ink)}
-.stat td{font-size:clamp(26px,5vmin,40px);font-weight:850;padding:10px 8px}
-.stat th+th,.stat td+td{border-left:2px solid var(--ink)}
-.stat .hero{font-size:clamp(46px,10vmin,96px);color:var(--blue);letter-spacing:-.03em}
-.stat .hero.na{color:var(--grey)}
+.dtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center}
+.dhero{text-align:center;font-size:clamp(56px,13vmin,124px);font-weight:900;color:var(--blue);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.dhero.na{color:var(--grey)}
+.stat{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.stat th,.stat td{padding:12px 16px;font-size:clamp(20px,3.6vmin,30px)}
+.stat th{text-align:left;font-weight:750;color:var(--ink-soft)}
+.stat td{text-align:right;font-weight:850;border-left:2px solid var(--ink)}
+.stat tr+tr>*{border-top:2px solid var(--ink)}
+@media (max-width:460px){ .dtop{grid-template-columns:1fr} .stat th,.stat td{padding:9px 14px;font-size:20px} }
 .frow{display:flex;gap:8px}
-.frow .btn{flex:1;min-width:0;padding:.3em .2em;font-size:clamp(13px,2.2vmin,18px)}
+.frow .btn{flex:1;min-width:0;padding:.3em .2em;font-size:clamp(13px,2.2vmin,18px);border-radius:9px;min-height:48px}
 .frow.topics .btn.soonish{opacity:.5}
 .flabel{font-size:14px;font-weight:750;color:var(--ink-soft);margin:0 0 6px 2px}
 .rangenote{font-size:15px;color:var(--ink-soft);font-weight:650;text-align:center;min-height:1.2em}
@@ -295,17 +300,16 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .mon{font-size:20px;font-weight:850;color:var(--red);margin:14px 0 4px;padding-left:4px;letter-spacing:-.01em}
 .mon.cur{color:var(--blue)}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
-.day{appearance:none;border:0;background:transparent;min-height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+.day{appearance:none;border:0;background:transparent;min-height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   font:inherit;font-weight:750;font-size:17px;color:var(--ink);cursor:pointer;touch-action:manipulation;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
 .day.pressed{transform:scale(.94)}
-.day .dot{width:7px;height:7px;border-radius:50%;background:transparent}
-.day.played .dot{background:#111}
+.day .dp{font-size:12px;font-weight:800;color:var(--ink-soft);line-height:1;min-height:12px;font-variant-numeric:tabular-nums}
 .day.g{background:var(--green-pale)} .day.y{background:var(--yellow-pale)} .day.rr{background:var(--red-pale)}
 .day.today{box-shadow:inset 0 0 0 2px var(--blue)}
 .day.sel{box-shadow:inset 0 0 0 3px var(--ink)}
 .day.inr{background:var(--blue-pale)}
 .day.edge{background:var(--blue);color:#fff}
-.day.edge .dot{background:#fff}
+.day.edge .dp{color:#fff}
 .day.future{color:#b5bfcf}
 .legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--ink-soft);font-weight:700;padding:6px 0;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
@@ -457,9 +461,6 @@ const IC = {
   eraser: '<svg viewBox="0 0 32 32"><path d="M4 21l11-12a3 3 0 0 1 4 0l6 6a3 3 0 0 1 0 4l-8 9H10z" fill="#f28c9b" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 28l-6-7 5-5 9 9" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 28h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
   speaker: '<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1d3b8a" stroke="#1d3b8a" stroke-width="2.4"/><path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" stroke="#1d3b8a" stroke-width="2.6"/></svg>',
   muted: '<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#1d3b8a" stroke="#1d3b8a" stroke-width="2.4"/><path d="M21 11.5a6 6 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16" stroke="#1d3b8a" stroke-width="2.6"/><circle cx="16" cy="16" r="13.5" stroke="#d63a35" stroke-width="3"/><path d="M6.5 6.5l19 19" stroke="#d63a35" stroke-width="3"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".6" fill="currentColor"/><rect x="10.5" y="7" width="3" height="10" rx=".6" fill="currentColor"/><rect x="15.5" y="4" width="3" height="13" rx=".6" fill="currentColor"/></svg>',
-  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>',
-  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M10.3 3h3.4l.5 2.4 1.9.9 2.1-1.3 2.4 2.4-1.3 2.1.9 1.9 2.4.5v3.4l-2.4.5-.9 1.9 1.3 2.1-2.4 2.4-2.1-1.3-1.9.9-.5 2.4h-3.4l-.5-2.4-1.9-.9-2.1 1.3-2.4-2.4 1.3-2.1-.9-1.9L3 13.7v-3.4l2.4-.5.9-1.9L5 5.8l2.4-2.4 2.1 1.3 1.9-.9z"/><circle cx="12" cy="12" r="3.2"/></svg>',
   bksp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6M21 5v14"/></svg>',
   enter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7H6M10 8l-4 4 4 4"/></svg>',
@@ -491,7 +492,23 @@ const COUNT_SETS = {
   watermelon: ['watermelons', V(`<ellipse cx="50" cy="54" rx="41" ry="30" fill="#3fa34d"/><path d="M22 33Q31 54 22 75M40 25Q47 54 40 83M60 25Q53 54 60 83M78 33Q69 54 78 75" fill="none" stroke="#1f6e2c" stroke-width="6"/><ellipse cx="50" cy="54" rx="41" ry="30" fill="none" ${O}/>`)],
   'watermelon-slice': ['watermelon slices', V(`<path d="M8 34Q50 104 92 34Z" fill="#3fa34d"/><path d="M17 36Q50 90 83 36Z" fill="#ff5a6e"/><path d="M8 34Q50 104 92 34Z" fill="none" ${O}/><circle cx="36" cy="48" r="3.4" fill="#1b2747"/><circle cx="50" cy="60" r="3.4" fill="#1b2747"/><circle cx="64" cy="48" r="3.4" fill="#1b2747"/>`)],
 };
+const GENERIC = V(`<path d="M50 8l12 27 29 3-22 20 7 29-26-15-26 15 7-29-22-20 29-3z" fill="#ffcc33" ${O}/>`);
+Object.entries({ dog: 'dogs', cat: 'cats', fish: 'fish', duck: 'ducks', frog: 'frogs', butterfly: 'butterflies', 'teddy-bear': 'teddy bears',
+  block: 'blocks', crayon: 'crayons', spoon: 'spoons', fork: 'forks', 'garbage-truck': 'garbage trucks', bus: 'buses', banana: 'bananas',
+  strawberry: 'strawberries', grapes: 'bunches of grapes', cookie: 'cookies', balloon: 'balloons', star: 'stars', flower: 'flowers',
+  rocket: 'rockets', train: 'trains', sheep: 'sheep', pig: 'pigs', elephant: 'elephants', cupcake: 'cupcakes', heart: 'hearts',
+  boat: 'boats', octopus: 'octopuses' }).forEach(([k, many]) => { COUNT_SETS[k] = [many, GENERIC]; }); // real pictures in images/ replace the star
 const COUNT_KEYS = Object.keys(COUNT_SETS);
+// Shuffle bag: every counting picture is used once before any repeats, and a new round never starts with the last one shown.
+let countBag = [], lastCount = '';
+function nextCountKey() {
+  if (!countBag.length) {
+    countBag = COUNT_KEYS.slice();
+    for (let i = countBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [countBag[i], countBag[j]] = [countBag[j], countBag[i]]; }
+    if (countBag[countBag.length - 1] === lastCount) countBag.unshift(countBag.pop());
+  }
+  return (lastCount = countBag.pop());
+}
 /* Canadian coins and bills, keyed by cents. File names match assets.xlsx exactly. */
 const COINS = {
   5: ['money-coin-05.png', 'nickel', '5¢', '#cdd3da', null],
@@ -635,9 +652,10 @@ function vstack(strs, op, opEveryRow) {
     const last = i === strs.length - 1;
     const pad = dp - (s.split('.')[1] || '').length;
     const opTxt = (last || (opEveryRow && i > 0)) ? op : '';
-    g.append(h('span', { class: 'op' + (last ? ' last' : '') }, opTxt),
-      h('span', { class: 'n' + (last ? ' last' : '') }, s, pad ? h('span', { class: 'ghost' }, (s.includes('.') ? '' : '.') + '0'.repeat(pad)) : null));
+    g.append(h('span', { class: 'op' }, opTxt),
+      h('span', { class: 'n' }, s, pad ? h('span', { class: 'ghost' }, (s.includes('.') ? '' : '.') + '0'.repeat(pad)) : null));
   });
+  g.append(h('span', { class: 'rule' })); // one unbroken line under the operator and the numbers
   return g;
 }
 const hz = txt => h('div', { class: 'hz' }, txt);
@@ -686,12 +704,12 @@ function clockSVG(hh, mm, ss, showSec) {
   return h('div', { html: s });
 }
 function picGrid(key, n) {
-  const [nm, svg] = COUNT_SETS[key];
-  return h('div', { class: 'pics' }, Array.from({ length: n }, () => asset('images/count-' + key + '.png', svg, nm.replace(/s$/, ''))));
+  const svg = COUNT_SETS[key][1];
+  return h('div', { class: 'pics' }, Array.from({ length: n }, () => asset('images/count-' + key + '.png', svg, key.replace(/-/g, ' '))));
 }
 function picGroups(key, k, m, extra = 0) {
-  const [nm, svg] = COUNT_SETS[key];
-  const grp = c => h('div', { class: 'grp' }, Array.from({ length: c }, () => asset('images/count-' + key + '.png', svg, nm.replace(/s$/, ''))));
+  const svg = COUNT_SETS[key][1];
+  const grp = c => h('div', { class: 'grp' }, Array.from({ length: c }, () => asset('images/count-' + key + '.png', svg, key.replace(/-/g, ' '))));
   return h('div', { class: 'pics groups' }, Array.from({ length: k }, () => grp(m)), extra ? grp(extra) : null);
 }
 function coinEl(c) { return asset('images/' + COINS[c][0], coinSVG(c), COINS[c][1], 'coin'); }
@@ -1093,7 +1111,7 @@ GEN.sqrt = g => {
 };
 
 GEN.counting = g => {
-  const key = pick(COUNT_KEYS), nm = COUNT_SETS[key][0];
+  const key = nextCountKey(), nm = COUNT_SETS[key][0];
   if (g <= 1) {
     const n = g === 0 ? ri(1, 10) : ri(5, 20);
     return { view: () => h('div', { class: 'vars' }, picGrid(key, n), sub(`How many ${nm}?`)), ans: numAns(n), key: 'k' + key + n,
@@ -1194,10 +1212,9 @@ function topBar(back, title, right) {
 function toolbar(from) {
   const open = n => () => { UI.returnTo = from; go(n); };
   return h('nav', { class: 'toolbar', 'aria-label': 'Tools' },
-    h('button', { class: 'btn white', 'aria-label': 'Dashboard', onclick: open('dashboard') }, svgSpan(IC.chart), h('span', { class: 'tl' }, 'Dashboard')),
-    h('button', { class: 'btn white', 'aria-label': 'Calendar', onclick: open('calendar') }, svgSpan(IC.calendar), h('span', { class: 'tl' }, 'Calendar')),
-    h('span', { class: 'spacer' }),
-    h('button', { class: 'btn white', 'aria-label': 'Settings', onclick: open('settings') }, svgSpan(IC.gear), h('span', { class: 'tl' }, 'Settings')));
+    h('button', { class: 'btn white', onclick: open('dashboard') }, 'Dashboard'),
+    h('button', { class: 'btn white', onclick: open('calendar') }, 'Calendar'),
+    h('button', { class: 'btn white', onclick: open('settings') }, 'Settings'));
 }
 
 /* ---------- modal ---------- */
@@ -1237,16 +1254,13 @@ SCREENS.main = () => {
 
 /* ---------- subject select (spec layout 5: Math banner + coming soon group) ---------- */
 SCREENS.subjects = () => {
-  const soon = (t, e) => h('button', { class: 'btn white', disabled: true, 'aria-disabled': 'true', style: 'background:#fff;color:var(--ink)' }, h('span', { style: 'font-size:1.6em' }, e), t, h('em', null, 'Coming soon'));
+  const soon = t => h('div', { class: 'soonrow', 'aria-disabled': 'true' }, h('span', null, t), h('span', null, 'Coming soon'));
   return h('div', { class: 'screen' },
     topBar('main', 'Pick a Subject'),
     h('main', { class: 'body scroll' },
       h('div', { class: 'subjects' },
-        h('button', { class: 'btn subj-math', onclick: () => go('mathMenu') },
-          h('span', { class: 'glyphs', 'aria-hidden': 'true' }, h('span', null, '+'), h('span', null, MINUS), h('span', null, TIMES), h('span', null, DIV)),
-          h('span', null, h('b', null, 'Mathematics'), h('i', null, 'Kindergarten to Grade 8 · 15 kinds of math'))),
-        h('section', { class: 'soon', 'aria-label': 'Coming soon' }, h('h2', null, 'On the way'),
-          h('div', { class: 'row' }, soon('English', 'Aa'), soon('Science', '\u{1F52C}'), soon('Coding', '</>'))))),
+        h('button', { class: 'btn subj-math', onclick: () => go('mathMenu') }, 'Mathematics'),
+        h('section', { class: 'soon', 'aria-label': 'Coming soon' }, soon('English'), soon('Science'), soon('Coding')))),
     toolbar('subjects'));
 };
 
@@ -1258,20 +1272,21 @@ SCREENS.mathMenu = () => {
   const startSub = h('small');
   const paint = () => {
     [...gradeCol.children].forEach((b, i) => { b.classList.toggle('on', i === UI.gi); b.classList.toggle('white', i !== UI.gi); b.setAttribute('aria-checked', i === UI.gi); });
-    [...typeCol.children].forEach(b => { const on = UI.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? '✓' : ''; });
-    startSub.textContent = gradeName(GRADES[UI.gi]) + ' · ' + (UI.types.size === 1 ? TYPE_NAME[[...UI.types][0]] : UI.types.size + ' types');
+    [...typeCol.children].forEach(b => { const on = UI.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
+    const names = TYPES.filter(([k]) => UI.types.has(k)).map(([, n]) => n);
+    startSub.replaceChildren(h('span', null, gradeName(GRADES[UI.gi])), h('span', null, names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' + ' + (names.length - 2) + ' more'));
   };
-  GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!UI.typesTouched) UI.types = new Set(DEFAULT_TYPES[i]); paint(); } }, g)));
+  GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!UI.typesTouched) UI.types = new Set(DEFAULT_TYPES[i]); paint(); } }, gradeName(g))));
   TYPES.forEach(([k, label]) => typeCol.append(h('button', { class: 'btn white', 'data-t': k, onclick: e => {
     UI.typesTouched = true;
     if (UI.types.has(k)) { if (UI.types.size > 1) UI.types.delete(k); else { e.currentTarget.classList.remove('nudge'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('nudge'); } }
     else UI.types.add(k);
     paint();
-  } }, h('span', { class: 'tk', 'aria-hidden': 'true' }), label)));
+  } }, label)));
   paint();
   return h('div', { class: 'screen' },
     topBar('subjects', 'Mathematics'),
-    h('main', { class: 'body' }, h('div', { class: 'mm' },
+    h('main', { class: 'body mmbody' }, h('div', { class: 'mm' },
       h('div', { class: 'col' }, h('h2', null, 'Grade'), gradeCol),
       h('div', { class: 'col' }, h('h2', null, 'Type of Math'), typeCol),
       h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: startSession }, 'Start', startSub)))),
@@ -1314,14 +1329,31 @@ SCREENS.question = () => {
   const anscol = h('div', { class: 'anscol' });
   const ink = h('canvas', { class: 'ink', 'aria-hidden': 'true' });
   const keypad = h('div', { class: 'keypad off', 'aria-label': 'Number pad' });
-  const qmain = h('main', { class: 'qmain' }, qarea, ink, anscol, keypad);
+  const qmain = h('main', { class: 'qmain' }, qarea, anscol, keypad);
   scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn('mathMenu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
-    h('div', { class: 'pillrow' }, pill), qmain);
+    h('div', { class: 'pillrow' }, pill), qmain, ink);
 
   let q, attempts, state, boxes, values, active, done, note, signVals, selSign, selSlot, slots, signBtns;
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
+  const grip = h('div', { class: 'kpgrip', title: 'Drag to move the number pad', 'aria-hidden': 'true' });
+  keypad.append(h('div', { class: 'kphead' }, grip, h('button', { class: 'btn white kpx', 'aria-label': 'Close the number pad', onclick: () => setPad(false) }, '\u00d7')));
+  // drag by the grip; the spot is remembered for the rest of the visit and kept inside the screen
+  function placePad(x, y) {
+    const m = qmain.getBoundingClientRect();
+    x = Math.max(0, Math.min(x, m.width - keypad.offsetWidth)); y = Math.max(0, Math.min(y, m.height - keypad.offsetHeight));
+    keypad.style.left = x + 'px'; keypad.style.top = y + 'px'; keypad.style.bottom = 'auto';
+    UI.padPos = [x, y];
+  }
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const k = keypad.getBoundingClientRect(), m = qmain.getBoundingClientRect(), dx = e.clientX - k.left, dy = e.clientY - k.top;
+    try { grip.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    const mv = ev => placePad(ev.clientX - m.left - dx, ev.clientY - m.top - dy);
+    const up = () => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); };
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
   ['7', '8', '9'].forEach(d => keypad.append(key(d, () => typeChar(d))));
   keypad.append(key(IC.bksp, () => backspace(), '', 'Delete'));
   ['4', '5', '6'].forEach(d => keypad.append(key(d, () => typeChar(d))));
@@ -1340,7 +1372,7 @@ SCREENS.question = () => {
   }
   const ctx = ink.getContext('2d');
   function sizeInk() {
-    const r = qmain.getBoundingClientRect(), d = devicePixelRatio || 1;
+    const r = ink.getBoundingClientRect(), d = devicePixelRatio || 1;
     ink.width = Math.round(r.width * d); ink.height = Math.round(r.height * d);
     ctx.setTransform(d, 0, 0, d, 0, 0); drawInk();
   }
@@ -1386,6 +1418,7 @@ SCREENS.question = () => {
     } else f = fitIn('0');
     qmain.style.setProperty('--qf', f + 'px');
     // the number pad never covers the answer boxes or Done: if they would collide, it sits above them
+    if (UI.padPos) { placePad(UI.padPos[0], UI.padPos[1]); return; }
     const kp = keypad.getBoundingClientRect(), ac = anscol.getBoundingClientRect();
     keypad.style.bottom = kp.width && kp.left + kp.width > ac.left - 8 ? (qmain.getBoundingClientRect().bottom - ac.top + 10) + 'px' : '';
   }
@@ -1440,7 +1473,8 @@ SCREENS.question = () => {
     if (v.length >= maxLen(active)) return;
     values[active] = v + ch;
     edited();
-    if (q.ans.time && active < boxes.length - 1) { const nv = values[active]; if (nv.length === 2 || (active === 0 && nv.length === 1 && +nv > 1)) active++; }
+    // a full box moves on; a lone hour 2–9 moves on too, but a 1 waits (it could be 1, 10, 11 or 12)
+    if (q.ans.time && active < boxes.length - 1) { const nv = values[active]; if (nv.length === 2 || (active === 0 && +nv > 1)) active++; }
     paintBoxes();
   }
   function backspace() {
@@ -1572,8 +1606,9 @@ SCREENS.question = () => {
     state = 'reveal';
     els.forEach(b => { b.classList.remove('bad'); b.classList.add('shown'); });
     if (q.ans.kind === 'cmp') { signVals = q.ans.signs.slice(); paintSlots(); }
-    else { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
-    note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
+    const wrote = q.ans.kind === 'cmp' ? '' : (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
+    if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
+    note.replaceChildren('Good try! ', wrote ? 'You wrote ' + wrote + '. ' : '', 'The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false;
     done.disabled = false;
     done.replaceChildren('Next →');
@@ -1689,6 +1724,7 @@ const niceDay = k => { const [y, m, d] = k.split('-').map(Number); return new Da
 SCREENS.dashboard = () => {
   const D = UI.dash;
   const tbl = h('table', { class: 'stat' });
+  const hero = h('div', { class: 'dhero', role: 'status' });
   const note = h('div', { class: 'rangenote' });
   const frow = (items, cls, get, set, disabledFn) => {
     const row = h('div', { class: 'frow ' + (cls || '') });
@@ -1709,9 +1745,10 @@ SCREENS.dashboard = () => {
     const [from, to, label] = range();
     const [r, w] = totals((day, t, g) => day >= from && day <= to && t === D.topic && (D.grade === 'All' || g === D.grade));
     const p = pctOf(r, w);
-    tbl.replaceChildren(
-      h('thead', null, h('tr', null, h('th', null, 'Correct'), h('th', null, 'Incorrect'), h('th', null, 'Percentage'))),
-      h('tbody', null, h('tr', null, h('td', null, fmtN(r)), h('td', null, fmtN(w)), h('td', { class: 'hero' + (p == null ? ' na' : '') }, pctTxt(p)))));
+    hero.textContent = pctTxt(p); hero.classList.toggle('na', p == null);
+    tbl.replaceChildren(h('tbody', null,
+      h('tr', null, h('th', { scope: 'row' }, 'Correct'), h('td', null, fmtN(r))),
+      h('tr', null, h('th', { scope: 'row' }, 'Incorrect'), h('td', null, fmtN(w)))));
     note.textContent = label + ' · ' + TOPIC_NAMES[D.topic] + ' · ' + (D.grade === 'All' ? 'All grades' : gradeName(D.grade)) + (r + w ? '' : ' · nothing played yet');
     for (const [row, val] of [[topics, D.topic], [grades, D.grade], [ranges, D.range]])
       [...row.children].forEach(b => { const on = b.dataset.k === val; b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
@@ -1722,7 +1759,7 @@ SCREENS.dashboard = () => {
   }
   paint();
   return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Dashboard'),
-    h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, tbl, note,
+    h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, h('div', { class: 'dtop' }, hero, tbl), note,
       h('div', null, h('div', { class: 'flabel' }, 'Subject'), topics),
       h('div', null, h('div', { class: 'flabel' }, 'Grade'), grades),
       h('div', null, h('div', { class: 'flabel' }, 'Dates'), ranges))));
@@ -1748,7 +1785,7 @@ function buildMonths(onDay, decorate) {
       const k = dayKey(new Date(m.getFullYear(), m.getMonth(), d));
       const [r, w] = dayTotals(k), p = pctOf(r, w), future = k > todayK;
       const el = h('button', { class: 'day' + (r + w ? ' played ' + bandClass(p) : '') + (k === todayK ? ' today' : '') + (future ? ' future' : ''), 'data-k': k, disabled: future,
-        'aria-label': niceDay(k) + (r + w ? ', played, ' + pctTxt(p) : ''), onclick: () => onDay(k, el) }, h('span', null, d), h('span', { class: 'dot' }));
+        'aria-label': niceDay(k) + (r + w ? ', played, ' + pctTxt(p) : ''), onclick: () => onDay(k, el) }, h('span', null, d), h('span', { class: 'dp' }, r + w ? Math.round(r / (r + w) * 100) + '%' : ''));
       if (decorate) decorate(k, el);
       wk.append(el);
       if (new Date(m.getFullYear(), m.getMonth(), d).getDay() === 6) { frag.append(wk); wk = h('div', { class: 'wk' }); }
@@ -1758,7 +1795,7 @@ function buildMonths(onDay, decorate) {
   return frag;
 }
 const dowRow = () => h('div', { class: 'dow', 'aria-hidden': 'true' }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => h('span', null, d)));
-const legend = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--green-pale);border:1px solid var(--green)' }), '80%+'), h('span', null, h('i', { style: 'background:var(--yellow-pale);border:1px solid #c9a21f' }), '50–79%'), h('span', null, h('i', { style: 'background:var(--red-pale);border:1px solid var(--red)' }), 'under 50%'), h('span', null, h('i', { style: 'background:#111;border-radius:50%;width:8px;height:8px' }), 'played'));
+const legend = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--green-pale);border:1px solid var(--green)' }), '80%+'), h('span', null, h('i', { style: 'background:var(--yellow-pale);border:1px solid #c9a21f' }), '50–79%'), h('span', null, h('i', { style: 'background:var(--red-pale);border:1px solid var(--red)' }), 'under 50%'));
 
 SCREENS.calendar = () => {
   const detail = h('div', { class: 'detail', 'aria-live': 'polite' });
