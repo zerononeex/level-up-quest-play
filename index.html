@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Level Up Quest</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -571,36 +571,39 @@ function asset(src, placeholder, alt, cls) {
    audio/click.mp3            every button press          (Sound effects toggle + mute)
    audio/stamp.mp3            the stamp slam on results   (Sound effects toggle + mute)
    audio/background-music.mp3 loops from the title Start  (Music toggle + mute)
-   Nothing plays before the first tap. iOS only lets a media element play from script once it has been
-   played inside a tap, so the first tap "primes" every element silently; after that the stamp can play
-   from its timer and the clicks from pointerdown with no delay. */
-const SFX_POOL = 4; // a few click players so quick taps never cut each other off
+   Nothing plays before the first tap. The two short effects are decoded once into Web Audio buffers and
+   each press starts a fresh buffer source: that is instant and never drops a tap on iPad, where replaying
+   an <audio> element lags and skips. The first tap creates and resumes the audio context (iOS requires a
+   tap for that). If Web Audio or the decode is unavailable, the effects fall back to <audio> players.
+   The music is one looping <audio> element. */
 const Sound = {
-  music: null, clicks: [], ci: 0, stampEl: null, unlocked: false, primed: false, musicStarted: false,
+  music: null, ctx: null, buf: {}, live: new Set(), els: {}, unlocked: false, musicStarted: false,
+  VOL: { click: 0.5, stamp: 0.9 },
   make(src, loop) {
     const a = new Audio(src);
     a.preload = 'auto'; a.loop = !!loop; a.bad = false;
     a.addEventListener('error', () => { a.bad = true; });
     return a;
   },
-  unlock() { // first tap: create the players (no sound yet)
+  unlock() { // first tap: create the players and decode the effects (no sound yet)
     if (this.unlocked) return;
     this.unlocked = true;
     this.music = this.make('audio/background-music.mp3', true);
     this.music.volume = 0.22;
-    this.clicks = Array.from({ length: SFX_POOL }, () => { const a = this.make('audio/click.mp3'); a.volume = 0.5; return a; });
-    this.stampEl = this.make('audio/stamp.mp3'); this.stampEl.volume = 0.9;
-  },
-  prime() { // inside a tap: play each sound effect muted for an instant so script may play it later
-    if (this.primed || !this.unlocked) return;
-    this.primed = true;
-    for (const a of [...this.clicks, this.stampEl]) {
-      if (!a.paused) continue; // already sounding (the click of this very tap): it is primed by playing
-      a.muted = true;
-      const p = a.play();
-      const back = () => { a.pause(); a.currentTime = 0; a.muted = false; };
-      if (p) p.then(back, () => { a.muted = false; this.primed = false; }); else back();
+    // play through the iPad's silent setting like the music does (Safari 16.4+)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    for (const name of ['click', 'stamp']) {
+      const src = 'audio/' + name + '.mp3';
+      this.els[name] = this.make(src); this.els[name].volume = this.VOL[name]; // fallback player
+      if (!this.ctx) continue;
+      fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(data => new Promise((ok, no) => this.ctx.decodeAudioData(data, ok, no)))
+        .then(b => { this.buf[name] = b; }, () => { /* fall back to the <audio> player */ });
     }
+  },
+  wake() { // inside a tap: iOS only lets the context run once a tap has resumed it
+    if (this.ctx && this.ctx.state !== 'running') { const p = this.ctx.resume(); if (p) p.catch(() => {}); }
   },
   get sfxOn() { return DB.settings.sfx && !DB.settings.muted; },
   get musicOn() { return DB.settings.music && !DB.settings.muted; },
@@ -609,11 +612,29 @@ const Sound = {
     if (!this.unlocked) return;
     if (this.musicStarted && this.musicOn && !this.music.bad) { if (this.music.paused) { const p = this.music.play(); if (p) p.catch(() => {}); } }
     else this.music.pause();
-    if (!this.sfxOn) for (const a of [...this.clicks, this.stampEl]) if (!a.muted) a.pause(); // cut a sound already playing
+    if (!this.sfxOn) { // cut an effect already sounding
+      this.live.forEach(n => { try { n.stop(); } catch (e) { /* already ended */ } }); this.live.clear();
+      Object.values(this.els).forEach(a => a.pause());
+    }
   },
-  fire(a) { if (a.bad) return; a.muted = false; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); },
-  click() { if (this.sfxOn && this.clicks.length) { this.fire(this.clicks[this.ci]); this.ci = (this.ci + 1) % this.clicks.length; } },
-  stamp() { if (this.sfxOn && this.stampEl) this.fire(this.stampEl); },
+  fx(name) {
+    if (!this.sfxOn || !this.unlocked) return;
+    const b = this.buf[name], ctx = this.ctx;
+    if (b && ctx) {
+      if (ctx.state !== 'running') this.wake();
+      const n = ctx.createBufferSource(), g = ctx.createGain();
+      n.buffer = b; g.gain.value = this.VOL[name];
+      n.connect(g).connect(ctx.destination);
+      this.live.add(n); n.onended = () => this.live.delete(n);
+      n.start(0);
+      return;
+    }
+    const a = this.els[name]; // fallback while decoding, or where Web Audio is missing
+    if (!a || a.bad) return;
+    a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {});
+  },
+  click() { this.fx('click'); },
+  stamp() { this.fx('stamp'); },
 };
 /* Every raised button squishes on pointer-down and clicks once. */
 document.addEventListener('pointerdown', e => {
@@ -625,8 +646,8 @@ document.addEventListener('pointerdown', e => {
   const up = () => { b.classList.remove('pressed'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }, true);
-// iOS counts touchend and click as the tap that may start media; prime there too (pointerdown may be too early)
-for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => { Sound.unlock(); Sound.prime(); }, { capture: true, passive: true });
+// iOS counts touchend and click as the tap that may start audio; resume the context there too (pointerdown may be too early)
+for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => { Sound.unlock(); Sound.wake(); }, { capture: true, passive: true });
 
 /* ---------------- no zooming: this is a Home Screen app ----------------
    The viewport meta and touch-action stop double-tap and pinch zoom; iOS Safari also needs its own
