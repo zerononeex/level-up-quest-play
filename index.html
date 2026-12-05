@@ -302,6 +302,26 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .frow .btn{flex:1;min-width:0;padding:.3em .2em;font-size:clamp(13px,2.2vmin,18px);border-radius:9px;min-height:48px}
 .frow.topics .btn.soonish{opacity:.5}
 .flabel{font-size:14px;font-weight:750;color:var(--ink-soft);margin:0 0 6px 2px}
+.dstat{display:flex;flex-direction:column;gap:10px;min-width:0}
+.trendsbtn{align-self:stretch;font-size:clamp(17px,2.6vmin,22px);min-height:48px}
+.trends{display:flex;flex-direction:column;gap:10px}
+.trow{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:.55em .9em;min-height:58px;border-radius:12px}
+.trow .tl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trow .tl b{font-size:clamp(17px,2.6vmin,22px);color:var(--ink);overflow-wrap:anywhere}
+.trow .tl small{font-size:14px;font-weight:650;color:var(--ink-soft)}
+.trow .tn{font-size:clamp(15px,2.2vmin,19px);font-weight:800;color:var(--red);white-space:nowrap}
+.trow .chev{font-size:26px;line-height:1;color:var(--ink-soft);transition:transform .2s var(--ease)}
+.trow.open .chev{transform:rotate(90deg)}
+.tmiss{list-style:none;margin:6px 0 4px;padding:0 0 0 14px;display:flex;flex-direction:column;gap:8px}
+.tmiss li{background:#fff;border:2px solid var(--card-edge);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+.tmiss .tq{font-size:18px;font-weight:750;color:var(--ink)}
+.tmiss .ta{font-size:16px;color:var(--ink-soft);margin-top:2px}
+.tmiss .ta b{color:var(--green)}
+.tmiss .te{color:var(--red);font-weight:650}
+.tmiss .td{font-size:13px;color:var(--ink-soft);margin-top:2px}
+.tempty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 12px;color:var(--ink-soft);font-size:16px}
+.tempty b{font-size:clamp(22px,3.6vmin,30px);color:var(--green)}
+@media (max-width:460px){ .trow{gap:8px;padding:.5em .7em} .trow .tn{font-size:14px} .tmiss{padding-left:8px} }
 .rangenote{font-size:15px;color:var(--ink-soft);font-weight:650;text-align:center;min-height:1.2em}
 
 /* ---------- calendar ---------- */
@@ -394,7 +414,72 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 
-/* ---------------- storage: localStorage only, counts only ---------------- */
+/* ---------------- maths types + Trends tag registry (needed by storage validation below) ---------------- */
+const TYPES = [
+  ['counting', 'Counting & Numbers'], ['addition', 'Addition'], ['subtraction', 'Subtraction'],
+  ['multiplication', 'Multiplication'], ['division', 'Division'], ['comparing', 'Comparing'],
+  ['patterns', 'Patterns'], ['placevalue', 'Place Value'], ['money', 'Money'], ['time', 'Time'],
+  ['fractions', 'Fractions'], ['decimals', 'Decimals'], ['variables', 'Variables'],
+  ['sqrt', 'Square Roots'], ['word', 'Word Problems'], ['rounding', 'Rounding'],
+];
+const TYPE_NAME = Object.fromEntries(TYPES);
+
+/* ---------- Trends tags: the ONE registry (id -> kid-readable label + the type it belongs to).
+   Generators only ever emit ids from here, so a label is written once and never drifts. ---------- */
+const TAGS = {};
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k); // never trust a name like __proto__ from a save code
+const defTags = (type, list) => list.forEach(([id, label]) => { TAGS[id] = { label, type }; });
+const PLACE_IDS = ['ones', 'tens', 'hundreds', 'thousands', 'tenthousands', 'hundredthousands', 'millions', 'tenmillions'];
+const PLACE_LABELS = ['Ones', 'Tens', 'Hundreds', 'Thousands', 'Ten thousands', 'Hundred thousands', 'Millions', 'Ten millions'];
+const DEN_NAMES = { 2: 'Halves', 3: 'Thirds', 4: 'Quarters', 5: 'Fifths', 6: 'Sixths', 7: 'Sevenths', 8: 'Eighths', 9: 'Ninths', 10: 'Tenths', 11: 'Elevenths', 12: 'Twelfths', 15: 'Fifteenths' };
+const range1 = n => Array.from({ length: n }, (_, i) => i + 1);
+defTags('counting', [['cnt-pics', 'Counting pictures'], ['cnt-groups', 'Counting in groups'], ['cnt-nextnum', 'Number just before or after'],
+  ['cnt-step', '10, 100, 1,000 more or less'], ['cnt-b10', 'Numbers up to 10'], ['cnt-b20', 'Numbers 11 to 20'], ['cnt-b100', 'Numbers 21 to 100'],
+  ['cnt-b1000', 'Numbers 101 to 1,000'], ['cnt-bbig', 'Numbers over 1,000']]);
+defTags('addition', [['add-carry', 'Carrying'], ['add-carry2', 'Carrying more than once'], ['add-nocarry', 'Adding with no carrying'],
+  ['add-many', 'Adding 3 or more numbers'], ...range1(8).map(d => ['add-d' + d, d + '-digit numbers'])]);
+defTags('subtraction', [['sub-borrow', 'Borrowing'], ['sub-borrow0', 'Borrowing across a zero'], ['sub-noborrow', 'Taking away with no borrowing'],
+  ['sub-chain', 'Taking away two numbers'], ...range1(7).map(d => ['sub-d' + d, d + '-digit numbers'])]);
+defTags('multiplication', [...Array.from({ length: 13 }, (_, n) => ['mul-t' + n, 'Times-table ' + n]), ['mul-over5', 'Both numbers over 5'],
+  ['mul-carry', 'Carrying when multiplying'], ...['2x1', '3x1', '2x2', '3x2', '3x3', '4x2', '4x3'].map(k => ['mul-' + k, k.replace('x', '-digit × ') + '-digit'])]);
+defTags('division', [...range1(12).map(n => ['div-t' + n, 'Dividing by ' + n]), ['div-2digit', 'Dividing by a 2-digit number'],
+  ['div-rem', 'Remainders'], ['div-bracket', 'Long division (bracket)'], ['div-decimal', 'Decimal answers']]);
+defTags('comparing', [['cmp-whole', 'Comparing whole numbers'], ['cmp-dec', 'Comparing decimals'], ['cmp-declen', 'Decimals of different lengths'],
+  ['cmp-frac', 'Comparing fractions'], ['cmp-fracdec', 'Fractions vs decimals'], ['cmp-expr', 'Working out a sum or product first'],
+  ['cmp-sqrt', 'Square roots vs numbers'], ['cmp-equal', 'Spotting equal sides (=)']]);
+defTags('patterns', [['pat-repeat', 'Repeating patterns'], ['pat-up', 'Growing patterns (going up)'], ['pat-down', 'Patterns going down'],
+  ['pat-s1', 'Steps of 1'], ['pat-s2to9', 'Steps of 2 to 9'], ['pat-s10', 'Steps of 10'], ['pat-sbig', 'Steps bigger than 10'],
+  ['pat-sdec', 'Decimal steps'], ['pat-times', 'Times patterns (×2, ×3…)'], ['pat-half', 'Halving patterns'], ['pat-squares', 'Square and cube numbers'],
+  ['pat-alt', 'Jumps that take turns'], ['pat-grow', 'Jumps that get bigger'], ['pat-fib', 'Add the two before'],
+  ['pat-mid', 'Missing number in the middle'], ['pat-next', 'What comes next']]);
+defTags('placevalue', [...PLACE_IDS.map((p, i) => ['pv-' + p, PLACE_LABELS[i] + ' place']), ['pv-tenths', 'Tenths place'],
+  ['pv-hundredths', 'Hundredths place'], ['pv-thousandths', 'Thousandths place'], ['pv-blocks', 'Tens and ones blocks'],
+  ['pv-expanded', 'Putting a number back together'], ['pv-zero', 'Numbers with an empty place (0)'], ['pv-round', 'Rounding big numbers'],
+  ['pv-howmany', 'How many tens, hundreds or thousands']]);
+defTags('money', [['mon-coins', 'Counting coins'], ['mon-bills', 'Bills'], ['mon-over1', 'Totals over $1'], ['mon-change', 'Making change'],
+  ['mon-multiply', 'Buying several of one thing'], ['mon-percent', 'Percent off (sales)']]);
+defTags('time', [['time-hour', 'On the hour'], ['time-half', 'Half hours'], ['time-quarter', 'Quarter hours'], ['time-5min', 'To 5 minutes'],
+  ['time-1min', 'To the minute'], ['time-sec', 'Seconds'], ['time-later', 'Time later (elapsed time)'], ['time-crosshour', 'Crossing into the next hour']]);
+defTags('fractions', [...Object.entries(DEN_NAMES).map(([d, name]) => ['fr-d' + d, name]), ['fr-shaded', 'Naming the shaded part'],
+  ['fr-add', 'Adding fractions'], ['fr-sub', 'Subtracting fractions'], ['fr-same', 'Same bottom numbers'], ['fr-equiv', 'Equivalent fractions (different bottoms)'],
+  ['fr-mul', 'Multiplying fractions'], ['fr-div', 'Dividing fractions'], ['fr-simplify', 'Answers that simplify'], ['fr-over1', 'Answers bigger than 1']]);
+defTags('decimals', [['dec-add', 'Adding decimals'], ['dec-sub', 'Subtracting decimals'], ['dec-cross', 'Crossing a whole number'],
+  ['dec-mixlen', 'Different numbers of decimal places'], ['dec-3nums', 'Three numbers at once'], ['dec-p1', 'Tenths'], ['dec-p2', 'Hundredths'], ['dec-p3', 'Thousandths']]);
+defTags('variables', [['var-answer', 'Unknown after the = sign'], ['var-first', 'Unknown at the start'], ['var-middle', 'Unknown in the middle'],
+  ['var-plus', 'Equations with +'], ['var-minus', 'Equations with −'], ['var-times', 'Equations with ×'], ['var-brackets', 'Brackets'],
+  ['var-long', 'Long equations (4 or more letters)']]);
+defTags('sqrt', [['sq-1to5', 'Roots 1 to 5 (√1 to √25)'], ['sq-6to10', 'Roots 6 to 10 (√36 to √100)'], ['sq-11to15', 'Roots 11 to 15 (√121 to √225)'],
+  ['sq-16to25', 'Roots 16 to 25 (√256 to √625)'], ['sq-sum', 'Adding two square roots']]);
+defTags('word', [['wp-add', 'Adding stories'], ['wp-sub', 'Taking-away stories'], ['wp-compare', 'How many more (difference)'],
+  ['wp-mul', 'Groups of (multiplying)'], ['wp-div', 'Sharing equally (dividing)'], ['wp-twostep', 'Two-step problems'], ['wp-money', 'Money stories'],
+  ['wp-roundup', 'Leftovers need one more'], ['wp-rate', 'Speed and rates'], ['wp-percent', 'Percent off'], ['wp-fracof', 'Fraction of a group'],
+  ['wp-mean', 'Averages'], ['wp-ratio', 'Ratios'], ['wp-perimeter', 'Perimeter']]);
+defTags('rounding', [['rnd-whole', 'Nearest whole number'], ['rnd-ten', 'Nearest ten'], ['rnd-hundred', 'Nearest hundred'], ['rnd-thousand', 'Nearest thousand'],
+  ['rnd-tenth', 'Nearest tenth'], ['rnd-hundredth', 'Nearest hundredth'], ['rnd-thousandth', 'Nearest thousandth'], ['rnd-half', 'Exactly halfway (rounds up)'],
+  ['rnd-up', 'Rounding up'], ['rnd-down', 'Rounding down']]);
+const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
+const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
+/* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
 const KEY = 'levelUpQuest.v1';
 const TOPICS = ['math', 'english', 'science', 'coding'];
 const TOPIC_NAMES = { math: 'Mathematics', english: 'English', science: 'Science', coding: 'Coding' };
@@ -445,10 +530,29 @@ function cleanSettings(raw) {
   }
   return s;
 }
+/* A miss record: { d: day, s: subject, g: grade, t: type, q: question as shown (plain text), a: correct answer,
+   e: what the child entered, k: tag ids }. Only the newest MISS_CAP are kept. Every field is checked on load and import;
+   anything malformed is dropped, and the text is only ever shown with textContent. */
+const MISS_CAP = 1000;
+const cleanText = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, max) : null;
+function cleanMisses(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const m of raw.slice(-MISS_CAP * 2)) {
+    if (!m || typeof m !== 'object') continue;
+    const d = m.d, q = cleanText(m.q, 400), a = cleanText(m.a, 60), e = cleanText(m.e, 60);
+    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !TOPICS.includes(m.s) || !GRADES.includes(m.g)) continue;
+    if (typeof m.t !== 'string' || !own(TYPE_NAME, m.t) || !q || a == null || e == null || !Array.isArray(m.k)) continue;
+    const k = [...new Set(m.k.filter(id => typeof id === 'string' && own(TAGS, id) && TAGS[id].type === m.t))].slice(0, 12);
+    if (!k.length) continue; // every miss belongs to at least one trend, or it is not a real record
+    out.push({ d, s: m.s, g: m.g, t: m.t, q, a, e, k });
+  }
+  return out.slice(-MISS_CAP);
+}
 const DB = (() => {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResume(raw && raw.resume) };
+  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResume(raw && raw.resume), misses: cleanMisses(raw && raw.misses) };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -458,9 +562,14 @@ function record(topic, grade, right) {
   v[right ? 0 : 1]++;
   save();
 }
-/* Save code = the counts + name + set size, base64 of JSON. Import validates every field. */
+function recordMiss(topic, grade, q, entered) {
+  DB.misses.push({ d: dayKey(), s: topic, g: grade, t: q.type, q: q.text, a: q.reveal, e: entered, k: q.tags.slice() });
+  if (DB.misses.length > MISS_CAP) DB.misses.splice(0, DB.misses.length - MISS_CAP); // oldest drop off
+  save();
+}
+/* Save code = the counts + name + set size + miss records, base64 of JSON. Import validates every field. */
 function exportCode() {
-  const json = JSON.stringify({ v: 1, n: DB.name, s: DB.stats, z: DB.settings.setSize });
+  const json = JSON.stringify({ v: 1, n: DB.name, s: DB.stats, z: DB.settings.setSize, m: DB.misses });
   let bin = '';
   for (const b of new TextEncoder().encode(json)) bin += String.fromCharCode(b);
   return 'LUQ1-' + btoa(bin);
@@ -475,6 +584,7 @@ function importCode(code) {
   DB.stats = cleanStats(data.s);
   DB.name = cleanName(data.n) || DB.name;
   DB.settings.setSize = cleanSetSize(data.z);
+  DB.misses = cleanMisses(data.m); // codes made before Trends have no m: Trends starts empty
   save();
 }
 
@@ -714,14 +824,6 @@ const fmtN = n => Number.isInteger(n) ? (Math.abs(n) >= 10000 ? n.toLocaleString
 const money = c => '$' + (c / 100).toFixed(2);
 const plural = (n, one, many) => n === 1 ? one : many;
 
-const TYPES = [
-  ['counting', 'Counting & Numbers'], ['addition', 'Addition'], ['subtraction', 'Subtraction'],
-  ['multiplication', 'Multiplication'], ['division', 'Division'], ['comparing', 'Comparing'],
-  ['patterns', 'Patterns'], ['placevalue', 'Place Value'], ['money', 'Money'], ['time', 'Time'],
-  ['fractions', 'Fractions'], ['decimals', 'Decimals'], ['variables', 'Variables'],
-  ['sqrt', 'Square Roots'], ['word', 'Word Problems'], ['rounding', 'Rounding'],
-];
-const TYPE_NAME = Object.fromEntries(TYPES);
 /* What is selected when the child touches nothing, by grade. */
 const DEFAULT_TYPES = [
   ['addition'], ['addition', 'subtraction'], ['addition', 'subtraction'],
@@ -843,7 +945,12 @@ GEN.addition = g => {
   else if (g === 5) nums = chance(.35) ? Array.from({ length: ri(3, 4) }, () => nd(4)) : [nd(5), nd(ri(4, 5))];
   else { const d = g + ri(-1, 0); nums = Array.from({ length: chance(.5) ? 2 : ri(3, 4) }, () => nd(ri(d - 2, d))); }
   const s = nums.reduce((a, b) => a + b, 0);
-  const q = { view: () => vstack(nums.map(String), '+'), ans: numAns(s), key: 'a' + nums.join() };
+  let carries = 0;
+  for (let i = 0, c = 0; i < digitsOf(s); i++) { c = Math.floor((nums.reduce((t, n) => t + digitAt(n, i), 0) + c) / 10); if (c) carries++; }
+  const tags = [carries ? 'add-carry' : 'add-nocarry', 'add-d' + Math.max(...nums.map(digitsOf))];
+  if (carries > 1) tags.push('add-carry2');
+  if (nums.length > 2) tags.push('add-many');
+  const q = { view: () => vstack(nums.map(String), '+'), ans: numAns(s), key: 'a' + nums.join(), text: nums.join(' + '), tags };
   if (g === 0) { q.hint = `Count the dots: ${nums[0]} and ${nums[1]} more.`; q.hintPic = () => dots(nums[0], nums[1]); }
   else if (g === 1) q.hint = `Start at the bigger number, ${Math.max(...nums)}, and count on ${Math.min(...nums)} more.`;
   else q.hint = carryHint(nums);
@@ -863,7 +970,19 @@ GEN.subtraction = g => {
     else nums = [a, ri(10 ** (d - 2), a)];
   }
   const res = nums.slice(1).reduce((a, b) => a - b, nums[0]);
-  const q = { view: () => vstack(nums.map(String), MINUS, true), ans: numAns(res), key: 's' + nums.join() };
+  const tags = ['sub-d' + Math.max(...nums.map(digitsOf))];
+  let borrow = false, zero = false;
+  for (let k = 1, top = nums[0]; k < nums.length; top -= nums[k], k++) { // each take-away step, column by column
+    for (let i = 0, b = 0; i < digitsOf(top); i++) {
+      const need = digitAt(top, i) - b < digitAt(nums[k], i);
+      if (need) { borrow = true; if (i + 1 < digitsOf(top) && digitAt(top, i + 1) === 0) zero = true; }
+      b = need ? 1 : 0;
+    }
+  }
+  tags.push(borrow ? 'sub-borrow' : 'sub-noborrow');
+  if (zero) tags.push('sub-borrow0');
+  if (nums.length > 2) tags.push('sub-chain');
+  const q = { view: () => vstack(nums.map(String), MINUS, true), ans: numAns(res), key: 's' + nums.join(), text: nums.join(' ' + MINUS + ' '), tags };
   if (g === 0) { q.hint = `Start with ${nums[0]}. Take away ${nums[1]}. Count what is left.`; q.hintPic = () => dots(nums[0] - nums[1], nums[1]); }
   else if (g === 1) q.hint = `Start at ${nums[0]} and count back ${nums[1]}.`;
   else if (nums.length > 2) q.hint = `Take the numbers away one at a time: first ${nums[0]} ${MINUS} ${nums[1]}, then take away ${nums[2]}.`;
@@ -885,7 +1004,18 @@ GEN.multiplication = g => {
   else if (g === 6) { a = nd(3); b = nd(2); }
   else if (g === 7) { if (chance(.5)) { a = nd(4); b = nd(2); } else { a = nd(3); b = nd(3); } }
   else { a = nd(4); b = nd(ri(2, 3)); }
-  const q = { view: () => vstack([String(a), String(b)], TIMES), ans: numAns(a * b), key: 'm' + a + 'x' + b };
+  const tags = [];
+  if (a <= 12 && b <= 12) { // a times-table fact: both tables, and the hard ones
+    tags.push('mul-t' + a); if (b !== a) tags.push('mul-t' + b);
+    if (a > 5 && b > 5) tags.push('mul-over5');
+  } else {
+    tags.push(`mul-${digitsOf(a)}x${digitsOf(b)}`);
+    if (b <= 9) tags.push('mul-t' + b);
+    let carry = false;
+    for (let j = 0; j < digitsOf(b); j++) for (let i = 0, c = 0; i < digitsOf(a); i++) { c = Math.floor((digitAt(a, i) * digitAt(b, j) + c) / 10); if (c) carry = true; }
+    if (carry) tags.push('mul-carry');
+  }
+  const q = { view: () => vstack([String(a), String(b)], TIMES), ans: numAns(a * b), key: 'm' + a + 'x' + b, text: `${a} ${TIMES} ${b}`, tags };
   if (b <= 10 && a <= 12) {
     const steps = Array.from({ length: Math.min(b, 6) }, (_, i) => a * (i + 1));
     q.hint = b === 0 || a === 0 ? 'Anything times 0 is 0.' : `${a} ${TIMES} ${b} means ${b} ${plural(b, 'group', 'groups')} of ${a}. Count by ${a}s: ${steps.join(', ')}${b > 6 ? ', …' : ''}`;
@@ -914,7 +1044,11 @@ GEN.division = g => {
       n = k * d / gg; qv = k / gg; decimal = true;
     } else { d = ri(12, g === 7 ? 49 : 99); qv = ri(Math.ceil(1000 / d), Math.floor(9999 / d)); n = d * qv; }
   }
-  const q = { key: 'd' + n + '/' + d };
+  const tags = [d <= 12 ? 'div-t' + d : 'div-2digit'];
+  if (rem) tags.push('div-rem');
+  if (bracket) tags.push('div-bracket');
+  if (decimal) tags.push('div-decimal');
+  const q = { key: 'd' + n + '/' + d, text: `${n} ${DIV} ${d}`, tags };
   q.view = bracket ? () => ldiv(d, n) : () => hz(`${n} ${DIV} ${d} =`);
   if (rem) {
     q.ans = { kind: 'parts', parts: [qv, rem], seps: ['R'], max: [6, 3] };
@@ -933,10 +1067,11 @@ GEN.division = g => {
 /* Comparing: one to three rows of [left] [slot] [right]. */
 function cmpItem(g) {
   const close = (lo, hi) => { const a = ri(lo, hi); let b = a + ri(-Math.max(1, Math.round(a * .08)), Math.max(1, Math.round(a * .08))); b = Math.max(lo, b); return [a, b]; };
-  const N = n => ({ v: n, el: () => h('span', null, fmtN(n)) });
-  const F = (a, b) => ({ v: a / b, el: () => fracEl(a, b), f: true });
-  const D = (v, p) => ({ v, el: () => h('span', null, v.toFixed(p)) });
-  const E = (a, op, b) => ({ v: op === '+' ? a + b : a * b, el: () => h('span', null, `${a} ${op === '+' ? '+' : TIMES} ${b}`) });
+  // k = what kind of number it is (for Trends), t = it as plain text
+  const N = n => ({ v: n, el: () => h('span', null, fmtN(n)), k: 'N', t: fmtN(n) });
+  const F = (a, b) => ({ v: a / b, el: () => fracEl(a, b), f: true, k: 'F', t: a + '/' + b });
+  const D = (v, p) => ({ v, el: () => h('span', null, v.toFixed(p)), k: 'D', p, t: v.toFixed(p) });
+  const E = (a, op, b) => ({ v: op === '+' ? a + b : a * b, el: () => h('span', null, `${a} ${op === '+' ? '+' : TIMES} ${b}`), k: 'E', t: `${a} ${op === '+' ? '+' : TIMES} ${b}` });
   const eq = chance(.25);
   if (g <= 2) { const hi = [10, 20, 100][g]; const [a, b] = eq ? (x => [x, x])(ri(0, hi)) : close(0, hi); return [N(a), N(b)]; }
   if (g === 3) {
@@ -961,14 +1096,26 @@ function cmpItem(g) {
   const kind = ri(0, 2);
   if (kind === 0) { const [b, dec] = pick([[2, .5], [4, .25], [5, .2], [8, .125], [10, .1], [20, .05], [25, .04]]); const a = ri(1, b - 1); const v = a * dec; return [F(a, b), eq ? D(v, String(+v.toFixed(3)).split('.')[1]?.length || 1) : D(+(v + pick([-.05, .05, .1, -.1])).toFixed(2), 2)]; }
   if (kind === 1) { const a = ri(6, 15), b = ri(6, 15), p = a * b; return [E(a, '*', b), N(eq ? p : p + pick([-10, -1, 1, 9]))]; }
-  const r = ri(4, g === 7 ? 15 : 25); return [{ v: r, el: () => radEl(r * r) }, N(eq ? r : r + pick([-1, 1, 2]))];
+  const r = ri(4, g === 7 ? 15 : 25); return [{ v: r, el: () => radEl(r * r), k: 'R', t: '√' + r * r }, N(eq ? r : r + pick([-1, 1, 2]))];
 }
 GEN.comparing = g => {
   const rows = g <= 2 ? 1 : g <= 5 ? ri(1, 2) : ri(2, 3);
   const pairs = Array.from({ length: rows }, () => cmpItem(g).map(x => ({ ...x, v: Math.max(0, x.v) })));
   const signs = pairs.map(([a, b]) => Math.abs(a.v - b.v) < 1e-9 ? '=' : a.v < b.v ? '<' : '>');
   const hasFrac = pairs.some(p => p.some(x => x.f));
+  const tags = new Set();
+  pairs.forEach(([a, b], i) => {
+    const ks = a.k + b.k;
+    if (ks === 'NN') tags.add('cmp-whole');
+    if (ks === 'DD') { tags.add('cmp-dec'); if (a.p !== b.p) tags.add('cmp-declen'); }
+    if (ks === 'FF') tags.add('cmp-frac');
+    if (ks.includes('F') && ks.includes('D')) tags.add('cmp-fracdec');
+    if (ks.includes('E')) tags.add('cmp-expr');
+    if (ks.includes('R')) tags.add('cmp-sqrt');
+    if (signs[i] === '=') tags.add('cmp-equal');
+  });
   return {
+    text: pairs.map(([a, b]) => a.t + ' __ ' + b.t).join(' ; '), tags: [...tags],
     view: () => h('div', { class: 'cmp' }, pairs.map(([a, b], i) => h('div', { class: 'row' }, a.el(), h('span', { class: 'cslot', 'data-i': i, role: 'button', tabindex: '0', 'aria-label': 'sign box ' + (i + 1) }), b.el()))),
     ans: { kind: 'cmp', signs },
     reveal: pairs.length > 1 ? signs.join('  ') : signs[0],
@@ -981,34 +1128,38 @@ GEN.comparing = g => {
 
 GEN.patterns = g => {
   const len = g <= 1 ? 5 : 6;
-  let seq, rule;
-  const arith = (start, step) => { seq = Array.from({ length: len }, (_, i) => start + step * i); rule = step > 0 ? `Each number goes up by ${fmtN(step)}.` : `Each number goes down by ${fmtN(-step)}.`; };
-  if (g === 0) { if (chance(.5)) { const a = ri(1, 5), b = ri(1, 5) === a ? a + 1 : ri(1, 5); seq = [a, b, a, b, a]; if (a === b) seq = [a, a + 1, a, a + 1, a]; rule = 'The numbers take turns. Look at what comes after each one.'; } else arith(ri(0, 5), 1); }
+  let seq, rule, tags = [];
+  const stepTag = st => st < 1 ? 'pat-sdec' : st === 1 ? 'pat-s1' : st < 10 ? 'pat-s2to9' : st === 10 ? 'pat-s10' : 'pat-sbig';
+  const arith = (start, step) => { seq = Array.from({ length: len }, (_, i) => start + step * i); rule = step > 0 ? `Each number goes up by ${fmtN(step)}.` : `Each number goes down by ${fmtN(-step)}.`; tags = [step > 0 ? 'pat-up' : 'pat-down', stepTag(Math.abs(step))]; };
+  const set = (...t) => { tags = t; };
+  if (g === 0) { if (chance(.5)) { const a = ri(1, 5), b = ri(1, 5) === a ? a + 1 : ri(1, 5); seq = [a, b, a, b, a]; if (a === b) seq = [a, a + 1, a, a + 1, a]; rule = 'The numbers take turns. Look at what comes after each one.'; set('pat-repeat'); } else arith(ri(0, 5), 1); }
   else if (g === 1) arith(pick([0, 2, 5, 10, ri(1, 9)]), pick([1, 2, 5, 10]));
   else if (g === 2) chance(.75) ? arith(ri(0, 30), ri(2, 10)) : arith(ri(30, 60), -ri(1, 5));
   else if (g === 3) chance(.6) ? arith(ri(0, 100), ri(3, 12)) : arith(ri(100, 200), -ri(3, 12));
   else if (g === 4) {
-    if (chance(.35)) { const s = ri(1, 6); seq = Array.from({ length: len }, (_, i) => s * 2 ** i); rule = 'Each number is double the one before.'; }
+    if (chance(.35)) { const s = ri(1, 6); seq = Array.from({ length: len }, (_, i) => s * 2 ** i); rule = 'Each number is double the one before.'; set('pat-up', 'pat-times'); }
     else chance(.5) ? arith(ri(50, 500), ri(11, 75)) : arith(ri(500, 1000), -ri(11, 75));
   } else if (g === 5) {
     const k = ri(0, 2);
-    if (k === 0) { const a = ri(2, 9), b = ri(1, 9), s = ri(1, 20); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + (i % 2 ? a : b)); rule = `The jumps take turns: +${a}, then +${b}.`; }
-    else if (k === 1) { const o = ri(1, 4); seq = Array.from({ length: len }, (_, i) => (i + o) ** 2); rule = `These are square numbers: ${o} ${TIMES} ${o}, ${o + 1} ${TIMES} ${o + 1}, …`; }
-    else { const s = ri(1, 4); seq = Array.from({ length: len }, (_, i) => s * 3 ** i); rule = 'Each number is 3 times the one before.'; }
+    if (k === 0) { const a = ri(2, 9), b = ri(1, 9), s = ri(1, 20); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + (i % 2 ? a : b)); rule = `The jumps take turns: +${a}, then +${b}.`; set('pat-up', 'pat-alt'); }
+    else if (k === 1) { const o = ri(1, 4); seq = Array.from({ length: len }, (_, i) => (i + o) ** 2); rule = `These are square numbers: ${o} ${TIMES} ${o}, ${o + 1} ${TIMES} ${o + 1}, …`; set('pat-up', 'pat-squares'); }
+    else { const s = ri(1, 4); seq = Array.from({ length: len }, (_, i) => s * 3 ** i); rule = 'Each number is 3 times the one before.'; set('pat-up', 'pat-times'); }
   } else if (g === 6) {
     const k = ri(0, 2);
-    if (k === 0) { const step = pick([0.5, 0.25, 0.2, 0.1]), s = ri(0, 10); seq = Array.from({ length: len }, (_, i) => +(s + step * i).toFixed(2)); rule = `Each number goes up by ${step}.`; }
-    else if (k === 1) { const s = ri(1, 10); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + i); rule = 'The jump grows by 1 each time: +1, +2, +3, …'; }
-    else { const s = ri(3, 12) * 32; seq = Array.from({ length: len }, (_, i) => s / 2 ** i); rule = 'Each number is half of the one before.'; }
+    if (k === 0) { const step = pick([0.5, 0.25, 0.2, 0.1]), s = ri(0, 10); seq = Array.from({ length: len }, (_, i) => +(s + step * i).toFixed(2)); rule = `Each number goes up by ${step}.`; set('pat-up', 'pat-sdec'); }
+    else if (k === 1) { const s = ri(1, 10); seq = [s]; for (let i = 1; i < len; i++) seq.push(seq[i - 1] + i); rule = 'The jump grows by 1 each time: +1, +2, +3, …'; set('pat-up', 'pat-grow'); }
+    else { const s = ri(3, 12) * 32; seq = Array.from({ length: len }, (_, i) => s / 2 ** i); rule = 'Each number is half of the one before.'; set('pat-down', 'pat-half'); }
   } else {
     const k = ri(0, 3);
-    if (k === 0) { const a = ri(1, 5), b = ri(1, 5); seq = [a, b]; for (let i = 2; i < len; i++) seq.push(seq[i - 1] + seq[i - 2]); rule = 'Each number is the two numbers before it added together.'; }
-    else if (k === 1) { const o = ri(1, 3); seq = Array.from({ length: len }, (_, i) => (i + o) ** (g === 8 ? 3 : 2) + (g === 8 ? 0 : 1)); rule = g === 8 ? 'These are cube numbers: n × n × n.' : 'Square each counting number, then add 1.'; }
-    else if (k === 2) { const s = ri(1, 3), m = g === 8 ? 4 : 3; seq = Array.from({ length: len }, (_, i) => s * m ** i); rule = `Each number is ${m} times the one before.`; }
-    else { const s = ri(1, 5); seq = [s]; for (let i = 1; i < len; i++) seq.push(i % 2 ? seq[i - 1] * 2 : seq[i - 1] + 1); rule = 'The steps take turns: ×2, then +1.'; }
+    if (k === 0) { const a = ri(1, 5), b = ri(1, 5); seq = [a, b]; for (let i = 2; i < len; i++) seq.push(seq[i - 1] + seq[i - 2]); rule = 'Each number is the two numbers before it added together.'; set('pat-up', 'pat-fib'); }
+    else if (k === 1) { const o = ri(1, 3); seq = Array.from({ length: len }, (_, i) => (i + o) ** (g === 8 ? 3 : 2) + (g === 8 ? 0 : 1)); rule = g === 8 ? 'These are cube numbers: n × n × n.' : 'Square each counting number, then add 1.'; set('pat-up', 'pat-squares'); }
+    else if (k === 2) { const s = ri(1, 3), m = g === 8 ? 4 : 3; seq = Array.from({ length: len }, (_, i) => s * m ** i); rule = `Each number is ${m} times the one before.`; set('pat-up', 'pat-times'); }
+    else { const s = ri(1, 5); seq = [s]; for (let i = 1; i < len; i++) seq.push(i % 2 ? seq[i - 1] * 2 : seq[i - 1] + 1); rule = 'The steps take turns: ×2, then +1.'; set('pat-up', 'pat-alt'); }
   }
   const blankAt = g <= 2 ? len - 1 : ri(2, len - 1);
-  return { view: () => seqEl(seq, blankAt), ans: numAns(seq[blankAt]), hint: rule, key: 'p' + seq.join() + '@' + blankAt };
+  tags.push(blankAt === len - 1 ? 'pat-next' : 'pat-mid');
+  return { view: () => seqEl(seq, blankAt), ans: numAns(seq[blankAt]), hint: rule, key: 'p' + seq.join() + '@' + blankAt,
+    text: seq.map((v, i) => i === blankAt ? '__' : fmtN(v)).join(', '), tags };
 };
 
 GEN.placevalue = g => {
@@ -1018,9 +1169,16 @@ GEN.placevalue = g => {
     [...s].forEach((ch, i) => { if (i && (s.length - i) % 3 === 0 && s.length > 4) out.append(','); out.append(i === idx ? h('span', { class: 'ul' }, ch) : ch); });
     return out;
   };
+  const marked = (s, idx) => [...s].map((ch, i) => i === idx ? '[' + ch + ']' : ch).join(''); // underlined digit as [d] in plain text
+  const ulText = (n, pos) => { // same commas as the view
+    const s = String(n); let out = '';
+    [...s].forEach((ch, i) => { if (i && (s.length - i) % 3 === 0 && s.length > 4) out += ','; out += i === s.length - 1 - pos ? '[' + ch + ']' : ch; });
+    return 'Value of the underlined digit: ' + out;
+  };
   if (g <= 1) {
     const t = g === 0 ? 1 : ri(1, 9), o = ri(0, 9);
     return { view: () => h('div', { class: 'vars' }, blocksEl(t, o), sub('What number is this?')), ans: numAns(t * 10 + o), key: 'pv' + t + o,
+      text: `${t} ten ${plural(t, 'rod', 'rods')} and ${o} one ${plural(o, 'cube', 'cubes')}: what number is this?`, tags: ['pv-blocks', 'pv-tens'],
       hint: `Each tall rod is 10. Count the rods by 10s (${Array.from({ length: t }, (_, i) => (i + 1) * 10).join(', ')}), then count on the small cubes.` };
   }
   const k = ri(0, 2);
@@ -1029,32 +1187,39 @@ GEN.placevalue = g => {
     const digit = Math.floor(n / 10 ** pos) % 10;
     if (digit === 0) return GEN.placevalue(g);
     return { view: () => h('div', { class: 'vars' }, underlined(n, pos), sub('Value of the underlined digit')), ans: numAns(digit * 10 ** pos), key: 'pu' + n + '@' + pos,
+      text: ulText(n, pos), tags: ['pv-' + PLACE_IDS[pos]],
       hint: `The ${digit} is in the ${PLACES[pos]} place, so it is worth ${digit} ${PLACES[pos]}.` };
   }
   if (g <= 4) {
     const n = nd(Math.min(g + 1, 5)), parts = [...String(n)].map((c, i, a) => +c * 10 ** (a.length - 1 - i)).filter(Boolean);
-    return { view: () => hz(parts.map(fmtN).join(' + ') + ' ='), ans: numAns(n), key: 'pe' + n, hint: 'Put each digit in its place: thousands, hundreds, tens, ones. Use 0 for any empty place.' };
+    return { view: () => hz(parts.map(fmtN).join(' + ') + ' ='), ans: numAns(n), key: 'pe' + n, text: parts.map(fmtN).join(' + ') + ' =',
+      tags: String(n).includes('0') ? ['pv-expanded', 'pv-zero'] : ['pv-expanded'], hint: 'Put each digit in its place: thousands, hundreds, tens, ones. Use 0 for any empty place.' };
   }
   if (g === 5 && k !== 2) {
     const n = ri(1000, 99999) / 1000, s = n.toFixed(3), pos = ri(1, 3), digit = +s[s.length - 1 - (3 - pos)];
     if (!digit) return GEN.placevalue(g);
     const names = ['', 'tenths', 'hundredths', 'thousandths'];
     const view = () => { const out = h('div', { class: 'hz' }); [...s].forEach((ch, i) => out.append(i === s.length - 1 - (3 - pos) ? h('span', { class: 'ul' }, ch) : ch)); return h('div', { class: 'vars' }, out, sub('Value of the underlined digit')); };
-    return { view, ans: numAns(digit / 10 ** pos), reveal: String(digit / 10 ** pos), key: 'pd' + s + pos, hint: `The ${digit} is in the ${names[pos]} place, so it is worth ${digit} ${names[pos]}.` };
+    return { view, ans: numAns(digit / 10 ** pos), reveal: String(digit / 10 ** pos), key: 'pd' + s + pos,
+      text: 'Value of the underlined digit: ' + marked(s, s.length - 1 - (3 - pos)), tags: ['pv-' + names[pos]], hint: `The ${digit} is in the ${names[pos]} place, so it is worth ${digit} ${names[pos]}.` };
   }
   if (g <= 6 || k === 0) {
     const to = pick(g <= 5 ? [10, 100] : [10, 100, 1000]), n = ri(1000, g <= 6 ? 99999 : 999999);
-    if (chance(.5)) { const unit = to === 10 ? 'ten' : to === 100 ? 'hundred' : 'thousand'; return { view: () => lines(`Round ${fmtN(n)} to the nearest ${unit}.`, true), ans: numAns(Math.round(n / to) * to), key: 'pr' + n + to, hint: `Look at the digit just right of the ${unit}s place. 5 or more rounds up; 4 or less rounds down.` }; }
+    if (chance(.5)) { const unit = to === 10 ? 'ten' : to === 100 ? 'hundred' : 'thousand'; return { view: () => lines(`Round ${fmtN(n)} to the nearest ${unit}.`, true), ans: numAns(Math.round(n / to) * to), key: 'pr' + n + to,
+      text: `Round ${fmtN(n)} to the nearest ${unit}.`, tags: ['pv-round', 'pv-' + unit + 's'], hint: `Look at the digit just right of the ${unit}s place. 5 or more rounds up; 4 or less rounds down.` }; }
     const word = to === 10 ? 'tens' : to === 100 ? 'hundreds' : 'thousands';
-    return { view: () => lines(`How many ${word} are in ${fmtN(n - n % to)}?`, true), ans: numAns(Math.floor(n / to)), key: 'ph' + n + to, hint: `Cover up the last ${String(to).length - 1} ${plural(String(to).length - 1, 'digit', 'digits')}. What is left is the number of ${word}.` };
+    return { view: () => lines(`How many ${word} are in ${fmtN(n - n % to)}?`, true), ans: numAns(Math.floor(n / to)), key: 'ph' + n + to,
+      text: `How many ${word} are in ${fmtN(n - n % to)}?`, tags: ['pv-howmany', 'pv-' + word], hint: `Cover up the last ${String(to).length - 1} ${plural(String(to).length - 1, 'digit', 'digits')}. What is left is the number of ${word}.` };
   }
   const n = ri(1000000, 99999999), pos = ri(3, String(n).length - 1), digit = Math.floor(n / 10 ** pos) % 10;
   if (!digit) return GEN.placevalue(g);
   return { view: () => h('div', { class: 'vars' }, underlined(n, pos), sub('Value of the underlined digit')), ans: numAns(digit * 10 ** pos), key: 'pm' + n + pos,
+    text: ulText(n, pos), tags: ['pv-' + PLACE_IDS[pos]],
     hint: `Count places from the right: ones, tens, hundreds, thousands… The ${digit} is in the ${PLACES[pos] || 'ten millions'} place.` };
 };
 
 GEN.money = g => {
+  const listTxt = list => list.map(c => c >= 500 ? money(c).replace('.00', '') + ' bill' : COINS[c][2] + ' coin').join(', ');
   const runHint = list => { let t = 0; return 'Start with the biggest and keep a running total: ' + list.slice().sort((a, b) => b - a).map(c => (t += c, t >= 100 ? money(t) : t + '¢')).join(', ') + '.'; };
   if (g <= 2) {
     let list;
@@ -1063,26 +1228,31 @@ GEN.money = g => {
     else { do { list = Array.from({ length: ri(2, 6) }, () => pick([5, 10, 25])); } while (list.reduce((a, b) => a + b, 0) > 100); }
     list.sort((a, b) => b - a);
     const tot = list.reduce((a, b) => a + b, 0);
-    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How many cents?')), ans: numAns(tot, { post: '¢' }), reveal: tot + '¢', key: 'mc' + list.join(), hint: g === 0 ? `A ${COINS[list[0]][1]} is worth ${list[0]}¢. Count by ${list[0]}s.` : runHint(list) };
+    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How many cents?')), ans: numAns(tot, { post: '¢' }), reveal: tot + '¢', key: 'mc' + list.join(),
+      text: listTxt(list) + ': How many cents?', tags: tot > 100 ? ['mon-coins', 'mon-over1'] : ['mon-coins'], hint: g === 0 ? `A ${COINS[list[0]][1]} is worth ${list[0]}¢. Count by ${list[0]}s.` : runHint(list) };
   }
   if (g <= 4) {
     const pool = g === 3 ? [5, 10, 25, 100, 200] : [5, 10, 25, 100, 200, 500, 1000, 2000];
     const list = Array.from({ length: ri(3, 7) }, () => pick(pool)).sort((a, b) => b - a), tot = list.reduce((a, b) => a + b, 0);
-    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How much money is this?')), ans: numAns(tot / 100, { pre: '$' }), reveal: money(tot), key: 'md' + list.join(), hint: 'Add the bills and dollar coins first, then add the cents.' };
+    return { view: () => h('div', { class: 'vars' }, moneyEl(list), sub('How much money is this?')), ans: numAns(tot / 100, { pre: '$' }), reveal: money(tot), key: 'md' + list.join(),
+      text: listTxt(list) + ': How much money is this?', tags: [list[0] >= 500 ? 'mon-bills' : 'mon-coins', ...(tot > 100 ? ['mon-over1'] : [])], hint: 'Add the bills and dollar coins first, then add the cents.' };
   }
   if (g === 5 || (g === 6 && chance(.5))) {
     const bill = pick([500, 1000, 2000, 5000]), cost = ri(Math.round(bill * .2), bill - 5);
     const price = cost - cost % 5;
-    return { view: () => h('div', { class: 'vars' }, moneyEl([bill]), lines(`You pay with a ${money(bill).replace('.00', '')} bill for something that costs ${money(price)}. How much change do you get?`, true)), ans: numAns((bill - price) / 100, { pre: '$' }), reveal: money(bill - price), key: 'mch' + bill + price, hint: `Change = what you paid ${MINUS} the price: ${money(bill)} ${MINUS} ${money(price)}. Or count up from ${money(price)}.` };
+    return { view: () => h('div', { class: 'vars' }, moneyEl([bill]), lines(`You pay with a ${money(bill).replace('.00', '')} bill for something that costs ${money(price)}. How much change do you get?`, true)), ans: numAns((bill - price) / 100, { pre: '$' }), reveal: money(bill - price), key: 'mch' + bill + price,
+      text: `You pay with a ${money(bill).replace('.00', '')} bill for something that costs ${money(price)}. How much change do you get?`, tags: ['mon-change', 'mon-bills'], hint: `Change = what you paid ${MINUS} the price: ${money(bill)} ${MINUS} ${money(price)}. Or count up from ${money(price)}.` };
   }
   const item = pick(['notebooks', 'juice boxes', 'markers', 'tickets', 'comics', 'snack bars']);
   if (g === 6 || chance(.4)) {
     const k = ri(2, 9), each = ri(5, 199) * 5;
-    return { view: () => lines(`One of the ${item} costs ${money(each)}. How much do ${k} ${item} cost?`, true), ans: numAns(k * each / 100, { pre: '$' }), reveal: money(k * each), key: 'mt' + k + each, hint: `Multiply the price by ${k}: ${money(each)} ${TIMES} ${k}. Line up the cents carefully.` };
+    return { view: () => lines(`One of the ${item} costs ${money(each)}. How much do ${k} ${item} cost?`, true), ans: numAns(k * each / 100, { pre: '$' }), reveal: money(k * each), key: 'mt' + k + each,
+      text: `One of the ${item} costs ${money(each)}. How much do ${k} ${item} cost?`, tags: k * each > 100 ? ['mon-multiply', 'mon-over1'] : ['mon-multiply'], hint: `Multiply the price by ${k}: ${money(each)} ${TIMES} ${k}. Line up the cents carefully.` };
   }
   const pc = pick([10, 20, 25, 50, 15, 30]), price = ri(2, 40) * 20;
   const sale = price * (100 - pc) / 100;
-  return { view: () => lines(`A jacket costs $${price}.00. It is ${pc}% off. What is the sale price?`, true), ans: numAns(sale, { pre: '$' }), reveal: money(Math.round(sale * 100)), key: 'ms' + price + pc, hint: `Find ${pc}% of $${price} (that is ${pc} for every 100), then take it away from $${price}.` };
+  return { view: () => lines(`A jacket costs $${price}.00. It is ${pc}% off. What is the sale price?`, true), ans: numAns(sale, { pre: '$' }), reveal: money(Math.round(sale * 100)), key: 'ms' + price + pc,
+    text: `A jacket costs $${price}.00. It is ${pc}% off. What is the sale price?`, tags: ['mon-percent', 'mon-over1'], hint: `Find ${pc}% of $${price} (that is ${pc} for every 100), then take it away from $${price}.` };
 };
 
 GEN.time = g => {
@@ -1095,17 +1265,22 @@ GEN.time = g => {
   const two = n => String(n).padStart(2, '0');
   const show = p => p[0] + ':' + p.slice(1).map(two).join(':');
   const time = { kind: 'parts', parts, seps: seconds ? [':', ':'] : [':'], max: seconds ? [2, 2, 2] : [2, 2], time: true };
+  const tags = [mm === 0 ? 'time-hour' : mm === 30 ? 'time-half' : mm % 15 === 0 ? 'time-quarter' : mm % 5 === 0 ? 'time-5min' : 'time-1min'];
   if (elapsed) {
     const add = g >= 7 ? ri(1, 2) * 60 + ri(1, 11) * 5 : pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
     let t = hh * 60 + mm + add; let h2 = Math.floor(t / 60) % 12; if (h2 === 0) h2 = 12; const m2 = t % 60;
     const addTxt = add >= 60 ? `${Math.floor(add / 60)} ${plural(Math.floor(add / 60), 'hour', 'hours')} ${add % 60} minutes` : add + ' minutes';
+    tags.unshift('time-later'); if (Math.floor(t / 60) !== Math.floor((hh * 60 + mm) / 60)) tags.push('time-crosshour');
     return { view: () => h('div', { class: 'vars' }, clockSVG(hh, mm, 0, false), sub(`What time will it be in ${addTxt}?`)), ans: { ...time, parts: [h2, m2] }, reveal: show([h2, m2]), key: 'te' + hh + mm + add,
+      text: `The clock shows ${show([hh, mm])}. What time will it be in ${addTxt}?`, tags,
       hint: `First read the clock: it is ${show([hh, mm])}. Then move forward ${addTxt}. Each number on the clock is 5 minutes.` };
   }
   const hint = g === 0 ? 'When the long hand points straight up at 12, it is something o’clock. The short hand tells the hour.'
     : seconds ? 'Short hand = hours. Long blue hand = minutes (count by 5s from 12). Thin red hand = seconds, counted the same way.'
       : `The short hand shows the hour. The long hand shows the minutes: count by 5s from the 12${g >= 4 ? ', then count the little marks' : ''}.`;
-  return { view: () => clockSVG(hh, mm, ss, seconds), ans: time, reveal: show(parts), hint, key: 't' + parts.join() };
+  if (seconds) tags.push('time-sec');
+  return { view: () => clockSVG(hh, mm, ss, seconds), ans: time, reveal: show(parts), hint, key: 't' + parts.join(),
+    text: seconds ? 'What time is it? (clock with a seconds hand)' : 'What time is it? (clock)', tags };
 };
 
 GEN.fractions = g => {
@@ -1115,7 +1290,7 @@ GEN.fractions = g => {
   if (g <= 2 || (g === 3 && chance(.5))) {
     const d = g === 0 ? pick([2, 4, 4, 3]) : g === 1 ? ri(2, 4) : ri(2, g === 2 ? 8 : 10), n = ri(1, d - 1);
     return { view: () => h('div', { class: 'vars' }, h('div', { class: 'fpics', style: 'font-size:1.7em', html: pie(n, d, '#5b9cf0') }), sub('What fraction is shaded?')),
-      ans: fracAns(n, d), reveal: n + '/' + d, key: 'fs' + n + d, hint: `Count all the equal parts: ${d}. That is the bottom number. Count the shaded parts for the top number.` };
+      ans: fracAns(n, d), reveal: n + '/' + d, key: 'fs' + n + d, text: `What fraction is shaded? (circle cut into ${d} equal parts)`, tags: ['fr-shaded', 'fr-d' + d], hint: `Count all the equal parts: ${d}. That is the bottom number. Count the shaded parts for the top number.` };
   }
   let a, b, c, d, op, rn, rd, hint;
   if (g <= 4) { b = d = ri(3, 12); a = ri(1, b - 1); c = ri(1, d - 1); op = chance(.5) || a <= c ? '+' : MINUS; if (g === 3) { op = '+'; c = ri(1, Math.max(1, d - a)); if (a + c > b) c = b - a; } }
@@ -1128,9 +1303,14 @@ GEN.fractions = g => {
   else if (op === TIMES) hint = `Multiply the tops (${a} ${TIMES} ${c}), then multiply the bottoms (${b} ${TIMES} ${d}).`;
   else hint = `Keep the first fraction, flip the second one to ${d}/${c}, and multiply.`;
   const both = [[a, b], [c, d]].filter(([x, y]) => x <= y && y <= 12);
+  const tags = [...new Set(['fr-d' + b, 'fr-d' + d])];
+  if (op === '+' || op === MINUS) tags.push(op === '+' ? 'fr-add' : 'fr-sub', b === d ? 'fr-same' : 'fr-equiv');
+  else tags.push(op === TIMES ? 'fr-mul' : 'fr-div');
+  if (rn && gcd(rn, rd) > 1) tags.push('fr-simplify');
+  if (rn > rd) tags.push('fr-over1');
   const q = {
     view: () => { const row = h('div', { class: 'hz' }, fracEl(a, b), ` ${op} `, fracEl(c, d), ' ='); return pics && both.length === 2 ? h('div', { class: 'vars' }, row, pies(both)) : row; },
-    ans: fracAns(rn, rd), reveal: simp(rn, rd), hint, key: 'f' + a + b + op + c + d,
+    ans: fracAns(rn, rd), reveal: simp(rn, rd), hint, key: 'f' + a + b + op + c + d, text: `${a}/${b} ${op} ${c}/${d} =`, tags,
   };
   if (!pics && both.length) q.hintPic = () => pies(both);
   return q;
@@ -1151,7 +1331,15 @@ GEN.decimals = g => {
   else { const k = chance(.4) ? 3 : 2; nums = Array.from({ length: k }, () => mk(g * 120, ri(1, 3))); op = chance(.5) ? '+' : MINUS; }
   if (op === MINUS) { nums.sort((x, y) => th(y) - th(x)); if (nums.length > 2 && th(nums[0]) < th(nums[1]) + th(nums[2])) nums[0] = [th(nums[1]) + th(nums[2]) + ri(1, 5000), 3]; }
   const tot = op === '+' ? nums.reduce((s, n) => s + th(n), 0) : nums.slice(1).reduce((s, n) => s - th(n), th(nums[0]));
+  const places = nums.map(n => (str(n).split('.')[1] || '').length);
+  const tags = [op === '+' ? 'dec-add' : 'dec-sub', 'dec-p' + Math.max(1, ...places)];
+  // crossing a whole number: the decimal parts spill over into the ones (adding) or must borrow from them (subtracting)
+  const fr = x => x % 1000;
+  if (op === '+' ? nums.reduce((s, n) => s + fr(th(n)), 0) >= 1000 : nums.slice(1).reduce((acc, n) => (acc.c ||= fr(acc.v) < fr(th(n)), acc.v -= th(n), acc), { v: th(nums[0]), c: false }).c) tags.push('dec-cross');
+  if (new Set(places).size > 1) tags.push('dec-mixlen');
+  if (nums.length > 2) tags.push('dec-3nums');
   return {
+    text: nums.map(str).join(` ${op} `), tags,
     view: () => vstack(nums.map(str), op, op === MINUS), ans: numAns(tot / 1000), reveal: String(+(tot / 1000).toFixed(3)), key: 'de' + nums.join('|') + op,
     hint: op === '+' ? 'Line up the decimal points, then add like whole numbers. The point in the answer goes straight below the others.'
       : 'Line up the decimal points. Fill any empty places with 0, then subtract like whole numbers, borrowing when you need to.',
@@ -1188,21 +1376,30 @@ GEN.variables = g => {
   else { L = []; while (L.length < form.n) { const c = pick([...alpha]); if (!L.includes(c)) L.push(c); } }
   const hide = g === 0 && chance(.7) ? form.n - 1 : ri(0, form.n - 1);
   const subst = form.t(L.map((x, i) => i === hide ? x : String(vals[i])));
+  const eqn = form.t(L), tags = [hide === form.n - 1 ? 'var-answer' : hide === 0 ? 'var-first' : 'var-middle'];
+  if (eqn.includes('+')) tags.push('var-plus');
+  if (eqn.includes(MINUS)) tags.push('var-minus');
+  if (eqn.includes(TIMES)) tags.push('var-times');
+  if (eqn.includes('(')) tags.push('var-brackets');
+  if (form.n >= 4) tags.push('var-long');
   return {
+    text: eqn + ', where ' + L.map((x, i) => i === hide ? null : `${x} = ${vals[i]}`).filter(Boolean).join(', ') + '. ' + L[hide] + ' = ?', tags,
     view: () => h('div', { class: 'vars' }, hz(form.t(L)), h('div', { class: 'given' }, L.map((x, i) => i === hide ? null : h('span', null, `${x} = ${vals[i]}`)))),
     ans: numAns(vals[hide], { label: L[hide] + ' =' }), key: 'v' + form.n + L.join('') + vals.join() + hide,
     hint: hide === form.n - 1 ? `Swap each letter for its number: ${subst}. Work it out.` : `Swap in the numbers you know: ${subst}. Work backwards: what must ${L[hide]} be?`,
   };
 };
 
+const sqBand = r => r <= 5 ? 'sq-1to5' : r <= 10 ? 'sq-6to10' : r <= 15 ? 'sq-11to15' : 'sq-16to25';
 GEN.sqrt = g => {
   const max = [2, 3, 5, 7, 10, 12, 15, 20, 25][g];
   if (g === 8 && chance(.3)) {
     const a = ri(2, 15), b = ri(2, 15);
-    return { view: () => hz([radEl(a * a), ' + ', radEl(b * b)].reduce((s, x) => (s.append(x), s), h('span'))), ans: numAns(a + b), key: 'r2' + a + b, hint: `Find each square root first (what number times itself makes ${a * a}? and ${b * b}?), then add them.` };
+    return { view: () => hz([radEl(a * a), ' + ', radEl(b * b)].reduce((s, x) => (s.append(x), s), h('span'))), ans: numAns(a + b), key: 'r2' + a + b,
+      text: `√${a * a} + √${b * b} =`, tags: ['sq-sum', ...new Set([sqBand(a), sqBand(b)])], hint: `Find each square root first (what number times itself makes ${a * a}? and ${b * b}?), then add them.` };
   }
   const r = ri(1, max);
-  return { view: () => hz(h('span', null, radEl(r * r), ' =')), ans: numAns(r), key: 'r' + r, hint: `What number times itself makes ${r * r}?` };
+  return { view: () => hz(h('span', null, radEl(r * r), ' =')), ans: numAns(r), key: 'r' + r, text: `√${r * r} =`, tags: [sqBand(r)], hint: `What number times itself makes ${r * r}?` };
 };
 
 /* Rounding: every number is an integer count of 10^-p units, so halfway is
@@ -1262,30 +1459,35 @@ GEN.rounding = g => {
   const x = roundStr(N, p), lo = lbl(N - r), hi = lbl(N - r + S);
   const name = ROUND_TARGETS[e];
   return {
-    view: () => lines(`Round ${x} to the nearest ${name}`, true),
+    view: () => lines(`Round ${x} to the nearest ${name}`, true), text: `Round ${x} to the nearest ${name}`,
+    tags: ['rnd-' + (e === 0 ? 'whole' : name), up ? 'rnd-up' : 'rnd-down', ...(half ? ['rnd-half'] : [])],
     ans: numAns(ansU / 10 ** p), key: 'rd' + N + '.' + p + 'e' + e,
     hint: half ? `${x} is exactly halfway between ${lo} and ${hi}. Halfway rounds up.` : `${x} is nearer to ${up ? hi : lo} than to ${up ? lo : hi}.`,
     hintPic: () => numberLine(x, lo, hi, r / S),
   };
 };
 
+const cntBand = n => n <= 10 ? 'cnt-b10' : n <= 20 ? 'cnt-b20' : n <= 100 ? 'cnt-b100' : n <= 1000 ? 'cnt-b1000' : 'cnt-bbig';
 GEN.counting = g => {
   const key = nextCountKey(), nm = COUNT_SETS[key][0];
   if (g <= 1) {
     const n = g === 0 ? ri(1, 10) : ri(5, 20);
-    return { view: () => h('div', { class: 'vars' }, picGrid(key, n), sub(`How many ${nm}?`)), ans: numAns(n), key: 'k' + key + n,
+    return { view: () => h('div', { class: 'vars' }, picGrid(key, n), sub(`How many ${nm}?`)), ans: numAns(n), key: 'k' + key + n, text: `How many ${nm}? (picture)`, tags: ['cnt-pics', cntBand(n)],
       hint: 'Touch each one as you count it, so you never count the same one twice.' + (n > 5 ? ' They are in rows of 5.' : '') };
   }
   if (g <= 4 || chance(.5)) {
     const [k, m] = g === 2 ? [ri(2, 6), pick([5, 10])] : g === 3 ? [ri(2, 5), ri(2, 6)] : g === 4 ? [ri(3, 6), ri(3, 8)] : [ri(4, 8), ri(4, 9)];
     const extra = g === 2 ? ri(0, 4) : 0, n = k * m + extra;
     return { view: () => h('div', { class: 'vars' }, picGroups(key, k, m, extra), sub(`How many ${nm}?`)), ans: numAns(n), key: 'kg' + key + k + 'x' + m + '+' + extra,
+      text: `How many ${nm}? (${k} groups of ${m}${extra ? ' and ' + extra + ' more' : ''})`, tags: ['cnt-groups', cntBand(n)],
       hint: `There are ${k} groups of ${m}. Count by ${m}s: ${Array.from({ length: Math.min(k, 5) }, (_, i) => m * (i + 1)).join(', ')}${k > 5 ? ', …' : ''}` + (extra ? `, then count on the last ${extra}.` : '.') };
   }
   const step = [0, 0, 0, 0, 0, pick([10, 100, 1000]), pick([100, 1000, 10000]), pick([1000, 10000, 100000]), pick([10000, 100000, 1000000])][g];
   const n = ri(step, step * 99), more = chance(.5), k = ri(0, 2);
-  if (k === 2) { const after = chance(.5), base = ri(1, 99) * step; return { view: () => lines(`What number comes right ${after ? 'after' : 'before'} ${fmtN(base)}?`, true), ans: numAns(after ? base + 1 : base - 1), key: 'kn' + base + after, hint: after ? 'Count on by one. Watch what happens when the digits roll over from 9.' : 'Count back by one. Any 0s at the end become 9s.' }; }
+  if (k === 2) { const after = chance(.5), base = ri(1, 99) * step; return { view: () => lines(`What number comes right ${after ? 'after' : 'before'} ${fmtN(base)}?`, true), ans: numAns(after ? base + 1 : base - 1), key: 'kn' + base + after,
+    text: `What number comes right ${after ? 'after' : 'before'} ${fmtN(base)}?`, tags: ['cnt-nextnum', cntBand(after ? base + 1 : base - 1)], hint: after ? 'Count on by one. Watch what happens when the digits roll over from 9.' : 'Count back by one. Any 0s at the end become 9s.' }; }
   return { view: () => lines(`What number is ${fmtN(step)} ${more ? 'more' : 'less'} than ${fmtN(n)}?`, true), ans: numAns(more ? n + step : n - step), key: 'km' + n + step + more,
+    text: `What number is ${fmtN(step)} ${more ? 'more' : 'less'} than ${fmtN(n)}?`, tags: ['cnt-step', cntBand(more ? n + step : n - step)],
     hint: `Only one place changes: the ${fmtN(step)}s place goes ${more ? 'up' : 'down'} by 1 (watch for a carry).` };
 };
 
@@ -1294,34 +1496,34 @@ const NAMES = ['Sam', 'Maya', 'Leo', 'Ava', 'Noah', 'Zoe', 'Kai', 'Mia', 'Eli', 
 const THINGS = ['apples', 'stickers', 'marbles', 'books', 'cookies', 'crayons', 'toy cars', 'shells', 'blocks', 'pencils', 'cards', 'balloons', 'berries', 'stamps'];
 GEN.word = g => {
   const N = pick(NAMES), M = pick(NAMES.filter(x => x !== N)), T = pick(THINGS);
-  const W = (txt, v, hint, extra) => ({ view: () => lines(txt), ans: numAns(v, extra), hint, key: 'w' + txt });
+  const W = (tags, txt, v, hint, extra) => ({ view: () => lines(txt), ans: numAns(v, extra), hint, key: 'w' + txt, text: txt, tags });
   if (g <= 1) {
     const max = g === 0 ? 5 : 10;
-    if (chance(.5)) { const a = ri(2, max), b = ri(1, max); return W(`${N} has ${a} ${T}. ${N} gets ${b} more. How many ${T} does ${N} have now?`, a + b, `Gets more means add: ${a} + ${b}.`); }
-    const a = ri(2, max * 2 - (g === 0 ? 5 : 0)), b = ri(1, a); return W(`${N} has ${a} ${T}. ${N} gives ${b} to ${M}. How many ${T} are left?`, a - b, `Gives away means take away: ${a} ${MINUS} ${b}.`);
+    if (chance(.5)) { const a = ri(2, max), b = ri(1, max); return W(['wp-add'], `${N} has ${a} ${T}. ${N} gets ${b} more. How many ${T} does ${N} have now?`, a + b, `Gets more means add: ${a} + ${b}.`); }
+    const a = ri(2, max * 2 - (g === 0 ? 5 : 0)), b = ri(1, a); return W(['wp-sub'], `${N} has ${a} ${T}. ${N} gives ${b} to ${M}. How many ${T} are left?`, a - b, `Gives away means take away: ${a} ${MINUS} ${b}.`);
   }
   if (g <= 3) {
     const k = ri(0, g === 2 ? 2 : 4), hi = g === 2 ? 99 : 500;
-    if (k === 0) { const a = ri(10, hi), b = ri(10, hi); return W(`${N} collects ${a} ${T} on Monday and ${b} ${T} on Tuesday. How many ${T} is that altogether?`, a + b, `Altogether means add: ${a} + ${b}.`); }
-    if (k === 1) { const a = ri(20, hi), b = ri(10, a); return W(`A box holds ${a} ${T}. ${N} uses ${b} of them. How many ${T} are still in the box?`, a - b, `Uses means take away: ${a} ${MINUS} ${b}.`); }
-    if (k === 2) { const a = ri(10, hi), b = ri(5, a); return W(`${N} has ${a} ${T}. ${M} has ${b} ${T}. How many more ${T} does ${N} have than ${M}?`, a - b, `How many more means find the difference: ${a} ${MINUS} ${b}.`); }
-    if (k === 3) { const a = ri(2, 9), b = ri(2, 10); return W(`There are ${a} bags with ${b} ${T} in each bag. How many ${T} are there in all?`, a * b, `${a} groups of ${b}: multiply ${a} ${TIMES} ${b}.`); }
-    const kk = ri(2, 6), each = ri(2, 10); return W(`${kk * each} ${T} are shared equally by ${kk} friends. How many ${T} does each friend get?`, each, `Shared equally means divide: ${kk * each} ${DIV} ${kk}.`);
+    if (k === 0) { const a = ri(10, hi), b = ri(10, hi); return W(['wp-add'], `${N} collects ${a} ${T} on Monday and ${b} ${T} on Tuesday. How many ${T} is that altogether?`, a + b, `Altogether means add: ${a} + ${b}.`); }
+    if (k === 1) { const a = ri(20, hi), b = ri(10, a); return W(['wp-sub'], `A box holds ${a} ${T}. ${N} uses ${b} of them. How many ${T} are still in the box?`, a - b, `Uses means take away: ${a} ${MINUS} ${b}.`); }
+    if (k === 2) { const a = ri(10, hi), b = ri(5, a); return W(['wp-compare'], `${N} has ${a} ${T}. ${M} has ${b} ${T}. How many more ${T} does ${N} have than ${M}?`, a - b, `How many more means find the difference: ${a} ${MINUS} ${b}.`); }
+    if (k === 3) { const a = ri(2, 9), b = ri(2, 10); return W(['wp-mul'], `There are ${a} bags with ${b} ${T} in each bag. How many ${T} are there in all?`, a * b, `${a} groups of ${b}: multiply ${a} ${TIMES} ${b}.`); }
+    const kk = ri(2, 6), each = ri(2, 10); return W(['wp-div'], `${kk * each} ${T} are shared equally by ${kk} friends. How many ${T} does each friend get?`, each, `Shared equally means divide: ${kk * each} ${DIV} ${kk}.`);
   }
   if (g <= 5) {
     const k = ri(0, 3);
-    if (k === 0) { const a = ri(3, 12), b = ri(6, 24), c = ri(1, a * b - 1); return W(`${N} buys ${a} packs of ${T} with ${b} in each pack. Then ${N} gives ${c} ${T} to friends. How many ${T} does ${N} have left?`, a * b - c, `Two steps: first ${a} ${TIMES} ${b}, then take away ${c}.`); }
-    if (k === 1) { const each = ri(21, 199) * 5, n = ri(2, 6); return W(`One sandwich costs ${money(each)}. ${N} buys ${n} sandwiches for the family. How much does ${N} spend?`, n * each / 100, `Multiply the price by ${n}: ${money(each)} ${TIMES} ${n}.`, { pre: '$' }); }
-    if (k === 2) { const per = ri(4, 8), kids = ri(per * 3 + 1, per * 12); return W(`${kids} students are going on a trip. Each van holds ${per} students. How many vans are needed so everyone can go?`, Math.ceil(kids / per), `Divide ${kids} ${DIV} ${per}. If anyone is left over, they still need a van!`); }
-    const a = ri(120, 999), b = ri(120, 999), c = ri(50, Math.min(400, a + b - 1)); return W(`A library has ${a} picture books and ${b} chapter books. ${c} books are checked out. How many books are still in the library?`, a + b - c, `Add the books together first (${a} + ${b}), then take away ${c}.`);
+    if (k === 0) { const a = ri(3, 12), b = ri(6, 24), c = ri(1, a * b - 1); return W(['wp-twostep', 'wp-mul', 'wp-sub'], `${N} buys ${a} packs of ${T} with ${b} in each pack. Then ${N} gives ${c} ${T} to friends. How many ${T} does ${N} have left?`, a * b - c, `Two steps: first ${a} ${TIMES} ${b}, then take away ${c}.`); }
+    if (k === 1) { const each = ri(21, 199) * 5, n = ri(2, 6); return W(['wp-money', 'wp-mul'], `One sandwich costs ${money(each)}. ${N} buys ${n} sandwiches for the family. How much does ${N} spend?`, n * each / 100, `Multiply the price by ${n}: ${money(each)} ${TIMES} ${n}.`, { pre: '$' }); }
+    if (k === 2) { const per = ri(4, 8), kids = ri(per * 3 + 1, per * 12); return W(['wp-div', 'wp-roundup'], `${kids} students are going on a trip. Each van holds ${per} students. How many vans are needed so everyone can go?`, Math.ceil(kids / per), `Divide ${kids} ${DIV} ${per}. If anyone is left over, they still need a van!`); }
+    const a = ri(120, 999), b = ri(120, 999), c = ri(50, Math.min(400, a + b - 1)); return W(['wp-twostep', 'wp-add', 'wp-sub'], `A library has ${a} picture books and ${b} chapter books. ${c} books are checked out. How many books are still in the library?`, a + b - c, `Add the books together first (${a} + ${b}), then take away ${c}.`);
   }
   const k = ri(0, 5);
-  if (k === 0) { const rate = ri(40, 120), hh = ri(2, 5), h2 = ri(2, 8); return W(`A train travels ${rate * hh} km in ${hh} hours at a steady speed. How many km does it travel in ${h2} hours?`, rate * h2, `First find the distance for 1 hour: ${rate * hh} ${DIV} ${hh}. Then multiply by ${h2}.`); }
-  if (k === 1) { const pc = pick([10, 20, 25, 30, 40, 50]), p = ri(2, 30) * 20; return W(`A pair of skates costs $${p}. The store takes ${pc}% off. What is the sale price?`, p * (100 - pc) / 100, `${pc}% of $${p} is ${pc}/100 ${TIMES} ${p}. Take that away from $${p}.`, { pre: '$' }); }
-  if (k === 2) { const b = pick([3, 4, 5, 6, 8]), a = ri(1, b - 1), t = b * ri(3, 20); return W(`${N} has ${t} ${T} and gives ${a}/${b} of them to ${M}. How many ${T} does ${M} get?`, t / b * a, `Find 1/${b} first (${t} ${DIV} ${b}), then multiply by ${a}.`); }
-  if (k === 3) { const avg = ri(12, 90), x = avg + ri(-10, 10), y = avg + ri(-10, 10), z = 3 * avg - x - y; return W(`${N} scored ${x}, ${y} and ${z} points in three games. What was the average (mean) score?`, avg, `Add the three scores, then divide by 3.`); }
-  if (k === 4) { const a = ri(2, 7), b = ri(2, 9), m = ri(2, 12); return W(`The ratio of red to blue ${T} is ${a} : ${b}. There are ${a * m} red ${T}. How many blue ${T} are there?`, b * m, `How many times bigger is ${a * m} than ${a}? Multiply ${b} by that same number.`); }
-  const l = ri(4, 30), w = ri(3, 20); return W(`A garden is ${l} m long and ${w} m wide. A path goes all the way around the outside edge. How many metres long is the path?`, 2 * (l + w), `The path is the perimeter: add all four sides (${l} + ${w} + ${l} + ${w}).`);
+  if (k === 0) { const rate = ri(40, 120), hh = ri(2, 5), h2 = ri(2, 8); return W(['wp-rate', 'wp-twostep'], `A train travels ${rate * hh} km in ${hh} hours at a steady speed. How many km does it travel in ${h2} hours?`, rate * h2, `First find the distance for 1 hour: ${rate * hh} ${DIV} ${hh}. Then multiply by ${h2}.`); }
+  if (k === 1) { const pc = pick([10, 20, 25, 30, 40, 50]), p = ri(2, 30) * 20; return W(['wp-percent', 'wp-money'], `A pair of skates costs $${p}. The store takes ${pc}% off. What is the sale price?`, p * (100 - pc) / 100, `${pc}% of $${p} is ${pc}/100 ${TIMES} ${p}. Take that away from $${p}.`, { pre: '$' }); }
+  if (k === 2) { const b = pick([3, 4, 5, 6, 8]), a = ri(1, b - 1), t = b * ri(3, 20); return W(['wp-fracof', 'wp-twostep'], `${N} has ${t} ${T} and gives ${a}/${b} of them to ${M}. How many ${T} does ${M} get?`, t / b * a, `Find 1/${b} first (${t} ${DIV} ${b}), then multiply by ${a}.`); }
+  if (k === 3) { const avg = ri(12, 90), x = avg + ri(-10, 10), y = avg + ri(-10, 10), z = 3 * avg - x - y; return W(['wp-mean', 'wp-twostep'], `${N} scored ${x}, ${y} and ${z} points in three games. What was the average (mean) score?`, avg, `Add the three scores, then divide by 3.`); }
+  if (k === 4) { const a = ri(2, 7), b = ri(2, 9), m = ri(2, 12); return W(['wp-ratio'], `The ratio of red to blue ${T} is ${a} : ${b}. There are ${a * m} red ${T}. How many blue ${T} are there?`, b * m, `How many times bigger is ${a * m} than ${a}? Multiply ${b} by that same number.`); }
+  const l = ri(4, 30), w = ri(3, 20); return W(['wp-perimeter'], `A garden is ${l} m long and ${w} m wide. A path goes all the way around the outside edge. How many metres long is the path?`, 2 * (l + w), `The path is the perimeter: add all four sides (${l} + ${w} + ${l} + ${w}).`);
 };
 
 /* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set. */
@@ -1335,6 +1537,7 @@ function makeQuestion(g, types, seen) {
   }
   seen.add(q.key);
   if (q.reveal == null) q.reveal = (q.ans.pre || '') + fmtN(q.ans.v) + (q.ans.post || '');
+  q.tags = (q.tags || []).filter(id => own(TAGS, id) && TAGS[id].type === q.type); // only registry ids of this type ever leave a generator
   return q;
 }
 
@@ -1782,7 +1985,7 @@ SCREENS.question = () => {
     if (empty >= 0) { const el = (boxes || slots)[empty]; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); if (boxes) setActive(empty); return; }
     const ok = isCorrect();
     if (attempts === 0) { // first attempt is what counts; the place is kept so Back can pick the set up again at the next question
-      record('math', S.grade, ok); if (ok) S.correct++;
+      record('math', S.grade, ok); if (ok) S.correct++; else recordMiss('math', S.grade, q, entered());
       DB.resume = S.n + 1 < S.total ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct, total: S.total } : null; save();
     }
     attempts++;
@@ -1806,13 +2009,20 @@ SCREENS.question = () => {
     state = 'reveal';
     els.forEach(b => { b.classList.remove('bad'); b.classList.add('shown'); });
     if (q.ans.kind === 'cmp') { signVals = q.ans.signs.slice(); paintSlots(); }
-    const wrote = q.ans.kind === 'cmp' ? '' : (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
+    const wrote = q.ans.kind === 'cmp' ? '' : entered();
     if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
     note.replaceChildren('Good try! ', wrote ? 'You wrote ' + wrote + '. ' : '', 'The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; clearAns.hidden = true;
     done.disabled = false;
     done.replaceChildren('Next →');
     fit();
+  }
+  // what the child put in, as text: their signs for comparing, otherwise the boxes with the $ / ¢ / : / slash around them
+  function entered() {
+    if (q.ans.kind === 'cmp') return signVals.join('  ');
+    const [n, d] = values;
+    if (q.ans.frac && d === '') return n;
+    return (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
   }
   function next() {
     S.n++;
@@ -1921,6 +2131,16 @@ function totals(filter) { // filter(day, topic, grade) -> bool
 const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const niceDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: y === new Date().getFullYear() ? undefined : 'numeric' }); };
 
+// the dashboard's date range as [from, to, label]; Trends reads the very same selection
+function dashRange() {
+  const D = UI.dash, today = dayKey();
+  if (D.range === 'week') return [addDays(today, -6), today, 'Past 7 days'];
+  if (D.range === 'month') return [addDays(today, -29), today, 'Past 30 days'];
+  if (D.range === 'pick' && D.from) return [D.from, D.to, D.from === D.to ? niceDay(D.from) : niceDay(D.from) + ' – ' + niceDay(D.to)];
+  return ['0000-00-00', '9999-99-99', 'All time'];
+}
+const dashNote = (label, D) => label + ' · ' + TOPIC_NAMES[D.topic] + ' · ' + (D.grade === 'All' ? 'All grades' : gradeName(D.grade));
+
 SCREENS.dashboard = () => {
   const D = UI.dash;
   const tbl = h('table', { class: 'stat' });
@@ -1934,22 +2154,15 @@ SCREENS.dashboard = () => {
   const topics = frow(TOPICS.map(t => [t, t === 'math' ? 'Math' : TOPIC_NAMES[t]]), 'topics', () => D.topic, k => D.topic = k, k => k !== 'math');
   const grades = frow([['All', 'All'], ...GRADES.map(g => [g, g])], '', () => D.grade, k => D.grade = k);
   const ranges = frow([['week', 'Week'], ['month', 'Month'], ['all', 'All time'], ['pick', 'Pick dates']], '', () => D.range, k => { if (k === 'pick') pickDates(); else D.range = k; });
-  function range() {
-    const today = dayKey();
-    if (D.range === 'week') return [addDays(today, -6), today, 'Past 7 days'];
-    if (D.range === 'month') return [addDays(today, -29), today, 'Past 30 days'];
-    if (D.range === 'pick' && D.from) return [D.from, D.to, D.from === D.to ? niceDay(D.from) : niceDay(D.from) + ' – ' + niceDay(D.to)];
-    return ['0000-00-00', '9999-99-99', 'All time'];
-  }
   function paint() {
-    const [from, to, label] = range();
+    const [from, to, label] = dashRange();
     const [r, w] = totals((day, t, g) => day >= from && day <= to && t === D.topic && (D.grade === 'All' || g === D.grade));
     const p = pctOf(r, w);
     hero.textContent = pctTxt(p); hero.classList.toggle('na', p == null);
     tbl.replaceChildren(h('tbody', null,
       h('tr', null, h('th', { scope: 'row' }, 'Correct'), h('td', null, fmtN(r))),
       h('tr', null, h('th', { scope: 'row' }, 'Incorrect'), h('td', null, fmtN(w)))));
-    note.textContent = label + ' · ' + TOPIC_NAMES[D.topic] + ' · ' + (D.grade === 'All' ? 'All grades' : gradeName(D.grade)) + (r + w ? '' : ' · nothing played yet');
+    note.textContent = dashNote(label, D) + (r + w ? '' : ' · nothing played yet');
     for (const [row, val] of [[topics, D.topic], [grades, D.grade], [ranges, D.range]])
       [...row.children].forEach(b => { const on = b.dataset.k === val; b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
     ranges.lastChild.textContent = D.range === 'pick' && D.from ? label : 'Pick dates';
@@ -1959,10 +2172,47 @@ SCREENS.dashboard = () => {
   }
   paint();
   return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Dashboard'),
-    h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, h('div', { class: 'dtop' }, hero, tbl), note,
+    h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, h('div', { class: 'dtop' }, hero,
+      h('div', { class: 'dstat' }, tbl, h('button', { class: 'btn white trendsbtn', onclick: () => go('trends') }, 'Trends'))), note,
       h('div', null, h('div', { class: 'flabel' }, 'Subject'), topics),
       h('div', null, h('div', { class: 'flabel' }, 'Grade'), grades),
       h('div', null, h('div', { class: 'flabel' }, 'Dates'), ranges))));
+};
+
+/* ============================================================
+   Trends: the dashboard's filtered first-try misses, grouped by pattern tag, most missed first.
+   Every piece of record text goes in through text nodes (h()), never as markup.
+   ============================================================ */
+function trendGroups() {
+  const D = UI.dash, [from, to] = dashRange(), groups = new Map();
+  // newest first, so each group's list (and its tie-break) is already in the right order
+  for (let i = DB.misses.length - 1; i >= 0; i--) {
+    const m = DB.misses[i];
+    if (m.d < from || m.d > to || m.s !== D.topic || (D.grade !== 'All' && m.g !== D.grade)) continue;
+    for (const id of m.k) { if (!groups.has(id)) groups.set(id, []); groups.get(id).push(m); }
+  }
+  // by day, newest first (stable, so misses from the same day stay latest-first even after an import)
+  return [...groups].map(([id, list]) => ({ id, list: list.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0) })).sort((a, b) => b.list.length - a.list.length);
+}
+SCREENS.trends = () => {
+  const D = UI.dash, [, , label] = dashRange(), groups = trendGroups();
+  const list = h('div', { class: 'trends' });
+  groups.forEach(({ id, list: ms }) => {
+    const tag = TAGS[id], n = ms.length;
+    const detail = h('ol', { class: 'tmiss', hidden: true }, ms.map(m => h('li', null,
+      h('div', { class: 'tq' }, m.q),
+      h('div', { class: 'ta' }, 'Answer: ', h('b', null, m.a), m.e ? h('span', { class: 'te' }, ' · You wrote: ', m.e) : null),
+      h('div', { class: 'td' }, niceDay(m.d) + (D.grade === 'All' ? ' · ' + gradeName(m.g) : '')))));
+    const row = h('button', { class: 'btn white trow', 'aria-expanded': 'false', onclick: () => {
+      const open = detail.hidden; detail.hidden = !open; row.setAttribute('aria-expanded', open); row.classList.toggle('open', open);
+    } }, h('span', { class: 'tl' }, h('b', null, tag.label), h('small', null, TYPE_NAME[tag.type])),
+      h('span', { class: 'tn' }, 'missed ' + n + ' ' + plural(n, 'time', 'times')), h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'));
+    list.append(h('div', { class: 'tgroup' }, row, detail));
+  });
+  return h('div', { class: 'screen' }, topBar('dashboard', 'Trends'),
+    h('main', { class: 'body scroll' }, h('div', { class: 'dash' },
+      h('div', { class: 'rangenote' }, dashNote(label, D)),
+      groups.length ? list : h('div', { class: 'tempty' }, h('b', null, 'No misses here yet. Nice work!'), h('span', null, 'Questions missed on the first try show up here, grouped by what tripped them up.')))));
 };
 
 /* ============================================================
@@ -2067,7 +2317,7 @@ SCREENS.settings = () => {
         row('Save code', 'Copy this to move your progress', h('button', { class: 'btn white', onclick: showCode }, 'Show code')),
         row('Import code', 'Bring progress from another device', h('button', { class: 'btn white', onclick: pasteCode }, 'Paste code'))),
       h('section', { class: 'sec danger' }, h('h2', null, 'Danger Zone'),
-        row('Reset all progress', 'Clears every score on this device', h('button', { class: 'btn red', onclick: () => confirmBox('Reset all progress?', 'Every score on this device will be cleared. This cannot be undone.', 'Reset', () => { DB.stats = {}; save(); }, true) }, 'Reset'))))));
+        row('Reset all progress', 'Clears every score on this device', h('button', { class: 'btn red', onclick: () => confirmBox('Reset all progress?', 'Every score on this device will be cleared. This cannot be undone.', 'Reset', () => { DB.stats = {}; DB.misses = []; save(); }, true) }, 'Reset'))))));
 };
 function showCode() {
   let close;
