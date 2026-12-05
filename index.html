@@ -2202,7 +2202,7 @@ const SUBJ = {
 };
 const LIVE_TOPICS = Object.keys(SUBJ);
 // the grade is shared between subjects; each subject keeps its own type picks
-const UI = { gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false } }, returnTo: 'subjects', keypadOn: false, session: null,
+const UI = { gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false } }, keypadOn: false, session: null,
   dash: { topic: 'math', grade: 'All', range: 'week', from: null, to: null } };
 let cur = null, curName = '';
 
@@ -2228,8 +2228,8 @@ const backBtn = to => iconBtn(IC.back, 'Back', () => go(to));
 function topBar(back, title, right) {
   return h('header', { class: 'top' }, h('div', { class: 'l' }, back ? backBtn(back) : null), h('h1', null, title), h('div', { class: 'r' }, right || null));
 }
-function toolbar(from) {
-  const open = n => () => { UI.returnTo = from; go(n); };
+function toolbar() {
+  const open = n => () => go(n);
   return h('nav', { class: 'toolbar', 'aria-label': 'Tools' },
     h('button', { class: 'btn white', onclick: open('dashboard') }, 'Dashboard'),
     h('button', { class: 'btn white', onclick: open('calendar') }, 'Calendar'),
@@ -2258,9 +2258,10 @@ function confirmBox(title, text, okLabel, onOk, danger) {
   close = modal(card);
 }
 
-/* ---------- main menu ---------- */
+/* ---------- title screen: shown once, on first load; its Start leads to subject selection (the "Main Menu")
+   and nothing in the app ever navigates back here (owner ruling 2026-12-04) ---------- */
 const SCREENS = {};
-SCREENS.main = () => {
+SCREENS.title = () => {
   const name = h('input', { class: 'namefield', type: 'text', value: DB.name, placeholder: 'Tap to type your name', maxlength: '24', 'aria-label': 'Your name', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' });
   name.addEventListener('input', () => { DB.name = cleanName(name.value); save(); });
   name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
@@ -2277,9 +2278,9 @@ SCREENS.subjects = () => {
     ? h('button', { class: 'btn subjcard', onclick: () => go(t + 'Menu') }, TOPIC_NAMES[t])
     : h('div', { class: 'subjcard soon', 'aria-disabled': 'true' }, h('span', null, TOPIC_NAMES[t]), h('small', null, 'Coming soon'));
   return h('div', { class: 'screen' },
-    topBar('main', 'Pick a Subject'),
+    topBar(null, 'Pick a Subject'),
     h('main', { class: 'body subjbody' }, h('div', { class: 'subjgrid' }, TOPICS.map(card))),
-    toolbar('subjects'));
+    toolbar());
 };
 
 /* ---------- subject menu (Math and English): grade column | type column | giant start ---------- */
@@ -2828,7 +2829,7 @@ SCREENS.results = () => {
     h('div', { class: 'stampwrap' }, stamp),
     h('div', { class: 'acts' },
       h('button', { class: 'btn', onclick: () => { UI.session = { ...S, n: 0, correct: 0, total: DB.settings.setSize, seen: new Set() }; go('question'); } }, 'Play More'),
-      h('button', { class: 'btn white', onclick: () => go('main') }, 'Main Menu')));
+      h('button', { class: 'btn white', onclick: () => go('subjects') }, 'Main Menu')));
   const scr = h('div', { class: 'screen res' }, h('header', { class: 'top' }, h('span'), h('h1', null, 'Level Up Quest'), h('span')), body);
   let timers = [], stopConfetti = null;
   scr._mount = () => {
@@ -2962,7 +2963,7 @@ SCREENS.dashboard = () => {
     calendarPicker((a, b) => { D.range = 'pick'; D.from = a; D.to = b; paint(); });
   }
   paint();
-  return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Dashboard'),
+  return h('div', { class: 'screen' }, topBar('subjects', 'Dashboard'),
     h('main', { class: 'body scroll' }, h('div', { class: 'dash' }, h('div', { class: 'dtop' }, hero,
       h('div', { class: 'dstat' }, tbl, h('button', { class: 'btn white trendsbtn', onclick: () => go('trends') }, 'Trends'))), note,
       h('div', null, h('div', { class: 'flabel' }, 'Subject'), topics),
@@ -3000,7 +3001,7 @@ SCREENS.trends = () => {
       h('span', { class: 'tn' }, 'missed ' + n + ' ' + plural(n, 'time', 'times')), h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'));
     list.append(h('div', { class: 'tgroup' }, row, detail));
   });
-  return h('div', { class: 'screen' }, topBar('dashboard', 'Trends'),
+  return h('div', { class: 'screen' }, topBar('subjects', 'Trends'),
     h('main', { class: 'body scroll' }, h('div', { class: 'dash' },
       h('div', { class: 'rangenote' }, dashNote(label, D)),
       groups.length ? list : h('div', { class: 'tempty' }, h('b', null, 'No misses here yet. Nice work!'), h('span', null, 'Questions missed on the first try show up here, grouped by what tripped them up.')))));
@@ -3052,7 +3053,7 @@ SCREENS.calendar = () => {
   }
   const scroll = h('div', { class: 'calscroll' }, buildMonths(showDay));
   detail.append(h('div', { class: 'empty' }, 'Tap a day to see how it went.'));
-  const scr = h('div', { class: 'screen' }, topBar(UI.returnTo, 'Calendar'),
+  const scr = h('div', { class: 'screen' }, topBar('subjects', 'Calendar'),
     h('main', { class: 'body' }, h('div', { class: 'cal' }, dowRow(), scroll, legend(), detail)));
   scr._mount = () => { scroll.scrollTop = scroll.scrollHeight; const t = scroll.querySelector('.today'); if (t) showDay(t.dataset.k, t); };
   return scr;
@@ -3096,7 +3097,7 @@ SCREENS.settings = () => {
     paint(); return row;
   };
   const row = (label, sub, ctrl) => h('div', { class: 'srow' }, h('div', { class: 'lbl' }, label, sub ? h('small', null, sub) : null), ctrl);
-  return h('div', { class: 'screen' }, topBar(UI.returnTo, 'Settings'),
+  return h('div', { class: 'screen' }, topBar('subjects', 'Settings'),
     h('main', { class: 'body scroll' }, h('div', { class: 'set' },
       h('section', { class: 'sec' }, h('h2', null, 'Game'),
         row('Music', 'Quiet background music', sw('music', 'Music')),
@@ -3130,7 +3131,7 @@ function pasteCode() {
   close = modal(card);
 }
 
-go('main');
+go('title');
 </script>
 </body>
 </html>
