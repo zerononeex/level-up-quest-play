@@ -3001,7 +3001,7 @@ SCREENS.trends = () => {
       h('span', { class: 'tn' }, 'missed ' + n + ' ' + plural(n, 'time', 'times')), h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'));
     list.append(h('div', { class: 'tgroup' }, row, detail));
   });
-  return h('div', { class: 'screen' }, topBar('subjects', 'Trends'),
+  return h('div', { class: 'screen' }, topBar('dashboard', 'Trends'),
     h('main', { class: 'body scroll' }, h('div', { class: 'dash' },
       h('div', { class: 'rangenote' }, dashNote(label, D)),
       groups.length ? list : h('div', { class: 'tempty' }, h('b', null, 'No misses here yet. Nice work!'), h('span', null, 'Questions missed on the first try show up here, grouped by what tripped them up.')))));
