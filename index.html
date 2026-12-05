@@ -1605,7 +1605,7 @@ function mcAns(answer, wrongs) {
   const choices = shuffle([answer, ...wrongs]);
   return { kind: 'mc', choices, right: choices.indexOf(answer) };
 }
-const enPic = key => asset('images/count-' + key + '.png', COUNT_SETS[key][1], 'Picture', 'enpic');
+const enPic = key => asset('images/count-' + key + '.png', (COUNT_SETS[key] || [0, GENERIC])[1], 'Picture', 'enpic'); // spelling-only pictures are not counting sets
 const gapLine = (txt, cls) => h('div', { class: 'lines c ' + (cls || '') }, txt.split('___').flatMap((part, i) => i ? [h('span', { class: 'gap', 'aria-label': 'blank' }), part] : [part]));
 
 /* ---------- Letter Sounds (K–2): K first sound · 1 last sound, then blends · 2 middle vowel ---------- */
@@ -1759,77 +1759,77 @@ const SPELL_SRC = [
 @dog cvc
 @bus cvc
 @pig cvc
-sun cvc|The ___ is up in the sky.
-hat cvc|I put a ___ on my head.
-bed cvc|I sleep in my ___.
-cup cvc|I drink milk from a ___.
-hen cvc|The ___ sat on her eggs.
-box cvc|The toys go in the ___.
-fox cvc|The red ___ ran into the woods.
-bug cvc|A little ___ sat on the leaf.
-jam cvc|I like ___ on my toast.
-mop cvc|Dad cleans the floor with a ___.
-net cvc|She caught a fish in her ___.
-pen cvc|I write with a ___.
-map cvc|The ___ shows us the way.
-bat cvc|Hit the ball with the ___.
-log cvc|The frog sat on a ___.
-pot cvc|Mom cooks soup in a ___.
-ten cvc|I have ___ fingers.
-six cvc|Five and one make ___.
-red cvc|A stop sign is ___.
-big cvc|An elephant is very ___.
-hot cvc|The fire is ___.
-wet cvc|The rain got me all ___.
-run cvc|I can ___ fast.
-sit cvc|Please ___ on the mat.
-hop cvc|A bunny can ___.
-fan cvc|Turn on the ___ when it is hot.
-van cvc|We rode in a ___.
-mud cvc|The pig rolled in the ___.
-leg cvc|I hurt my ___ when I fell.
-rug cvc|The cat sleeps on the ___.
-web cvc|The spider made a ___.`,
+@sun cvc
+@hat cvc
+@bed cvc
+@cup cvc
+@hen cvc
+@box cvc
+@fox cvc
+@bug cvc
+@jam cvc
+@mop cvc
+@net cvc
+@pen cvc
+@map cvc
+@bat cvc
+@log cvc
+@pot cvc
+@ten cvc
+@six cvc
+@red cvc
+@big cvc
+@hot cvc
+@wet cvc
+@run cvc
+@sit cvc
+@hop cvc
+@fan cvc
+@van cvc
+@mud cvc
+@leg cvc
+@rug cvc
+@web cvc`,
 `@duck ck
 @frog blend
 @block blend ck
 @ball ll
 @fish dig
 @star blend
-clap blend|___ your hands to the music.
-flag blend|The ___ of Canada has a red maple leaf.
-drum blend|Bang on the ___.
-swim blend|Fish can ___.
-crab blend|A ___ walks sideways.
-sled blend|We rode the ___ down the snowy hill.
-stop blend|Cars must ___ at a red light.
-plum blend|A ___ is a purple fruit.
-milk blend|Cows give us ___.
-nest blend|The bird sat in its ___.
-hand blend|Hold my ___ when we cross.
-jump blend|Frogs can ___ high.
-snack blend ck|I eat a ___ after school.
-black blend ck|Crows are ___.
-truck blend ck|The ___ carried the logs.
-sock ck|I lost a ___ in the wash.
-kick ck|___ the ball into the net.
-neck ck|A giraffe has a long ___.
-rock ck|I threw a ___ into the lake.
-bell ll|The school ___ rang.
-doll ll|She has a ___ with long hair.
-hill ll|We ran up the ___.
-shell dig ll|I found a ___ on the beach.
-smell blend ll|Flowers ___ nice.
-miss ll|I ___ my grandma.
-puff ll|The wolf will huff and ___.
-ship dig|The ___ sailed across the sea.
-chin dig|My ___ is below my mouth.
-chop dig|___ the carrots into pieces.
-lunch dig|We eat ___ at noon.
-bath dig|I take a ___ before bed.
-moth dig|A ___ flew to the light.
-then dig|First we eat, ___ we play.
-think dig|I ___ it will rain.`,
+@clap blend
+@flag blend
+@drum blend
+@swim blend
+@crab blend
+@sled blend
+@stop blend
+@plum blend
+@milk blend
+@nest blend
+@hand blend
+@jump blend
+@snack blend ck
+@black blend ck
+@truck blend ck
+@sock ck
+@kick ck
+@neck ck
+@rock ck
+@bell ll
+@doll ll
+@hill ll
+@shell dig ll
+@smell blend ll
+@miss ll
+@puff ll
+@ship dig
+@chin dig
+@chop dig
+@lunch dig
+@bath dig
+@moth dig
+@then dig
+@think dig`,
 `@cake sile
 @train team
 @sheep team
@@ -1837,37 +1837,37 @@ think dig|I ___ it will rain.`,
 @boat team
 @spoon team
 @grapes sile
-bike sile|I ride my ___ to school.
-kite sile|The ___ flew high in the wind.
-home sile|After school I go ___.
-rope sile|We jumped over the ___.
-cube sile|An ice ___ is cold.
-game sile|Let's play a ___.
-lake sile|We swam in the ___.
-nine sile|Five and four make ___.
-smile sile blend|Your ___ makes me happy.
-bone sile|The dog chewed a ___.
-hope sile|I ___ it is sunny tomorrow.
-flute sile blend|She plays the ___ in the band.
-rain team|Take an umbrella in the ___.
-mail team|A letter came in the ___.
-paint team|We ___ pictures in art class.
-snail team|The ___ moves very slowly.
-feet team|I have two ___.
-green team|Grass is ___.
-seed team|Plant a ___ in the dirt.
-sleep team|I ___ in my bed at night.
-team team|Our ___ won the game.
-beach team|We built a sandcastle at the ___.
-coat team|Wear your ___ in the cold.
-road team|Look both ways before you cross the ___.
-soap team|Wash your hands with ___.
-toast team|I had ___ for breakfast.
-snow team|In winter, ___ covers the ground.
-play team|Let's ___ outside.
-moon team|The ___ shines at night.
-food team|We need ___ to grow.
-queen team|The king and ___ live in a castle.`,
+@bike sile
+@kite sile
+@home sile
+@rope sile
+@cube sile
+@game sile
+@lake sile
+@nine sile
+@smile sile blend
+@bone sile
+@hope sile
+@flute sile blend
+@rain team
+@mail team
+@paint team
+@snail team
+@feet team
+@green team
+@seed team
+@sleep team
+@team team
+@beach team
+@coat team
+@road team
+@soap team
+@toast team
+@snow team
+@play team
+@moon team
+@food team
+@queen team`,
 `@rocket syl2
 @candle syl2
 @lemon syl2
@@ -1877,33 +1877,33 @@ queen team|The king and ___ live in a castle.`,
 @cupcake syl2
 @balloon syl2
 @flower syl2
-night ight|Owls hunt at ___.
-light ight|Turn on the ___, please.
-bright ight|The sun is very ___.
-right ight|Raise your ___ hand.
-flight ight|Our ___ to Toronto leaves at noon.
-tight ight|My old shoes are too ___.
-fright ight|The loud thunder gave me a ___.
-sight ight|The rainbow was a pretty ___.
-garden syl2|We grow carrots in our ___.
-basket syl2|Put the eggs in the ___.
-window syl2|Look out the ___.
-happy syl2|A smile means you are ___.
-rabbit syl2|The ___ has long ears.
-kitten syl2|A baby cat is a ___.
-puppy syl2|A baby dog is a ___.
-picnic syl2|We ate lunch on a blanket at the ___.
-winter syl2|___ is the coldest season.
-summer syl2|___ is the hottest season.
-yellow syl2|Bananas are ___.
-monkey syl2|The ___ swung from the tree.
-sister syl2|My brother and my ___ are twins.
-hockey syl2|We play ice ___ at the rink.
-mitten syl2|I lost one ___ in the snow.
-pumpkin syl2|We carved a ___ for Halloween.
-birthday syl2|Happy ___ to you!
-dinner syl2|We eat ___ at six o'clock.
-button syl2|A ___ fell off my coat.`,
+@night ight
+@light ight
+@bright ight
+@right ight
+@flight ight
+@tight ight
+@fright ight
+@sight ight
+@garden syl2
+@basket syl2
+@window syl2
+@happy syl2
+@rabbit syl2
+@kitten syl2
+@puppy syl2
+@picnic syl2
+@winter syl2
+@summer syl2
+@yellow syl2
+@monkey syl2
+@sister syl2
+@hockey syl2
+@mitten syl2
+@pumpkin syl2
+@birthday syl2
+@dinner syl2
+@button syl2`,
 `@dinosaur multi
 @elephant multi
 @octopus multi
@@ -1911,46 +1911,46 @@ button syl2|A ___ fell off my coat.`,
 @strawberry multi
 @watermelon multi
 @banana multi
-city soft|Vancouver is a big ___.
-circle soft|A wheel is shaped like a ___.
-dance soft|We ___ to the music.
-mice soft|The cat chased the ___.
-centre soft ca|Stand in the ___ of the room.
-pencil soft syl2|Sharpen your ___.
-fence soft|The dog jumped over the ___.
-space soft|Astronauts fly into ___.
-juice soft|I drink apple ___ in the morning.
-giant soft|The ___ was taller than a house.
-page soft|Turn to the next ___ of the book.
-cage soft|The bird sang in its ___.
-large soft|An elephant is very ___.
-orange soft|A pumpkin is ___.
-giraffe soft|A ___ has a very long neck.
-huge soft|A whale is ___.
-magic soft|The wizard did a ___ trick.
-gentle soft|Be ___ with the baby.
-danger soft|The sign warned us of ___.
-engine soft|The car's ___ was loud.
-cereal soft|I eat ___ with milk.
-village soft|The ___ had only ten houses.
-bridge soft|We walked across the ___ over the river.
-colour ca|Red is my favourite ___.
-favourite ca multi|Pizza is my ___ food.
-neighbour ca|My ___ lives next door.`,
-`hopping dbl suf|The bunny is ___ across the yard.
-running dbl suf|She is ___ in the race.
-swimming dbl suf|We went ___ in the pool.
+@city soft
+@circle soft
+@dance soft
+@mice soft
+@centre soft ca
+@pencil soft syl2
+@fence soft
+@space soft
+@juice soft
+@giant soft
+@page soft
+@cage soft
+@large soft
+@orange soft
+@giraffe soft
+@huge soft
+@magic soft
+@gentle soft
+@danger soft
+@engine soft
+@cereal soft
+@village soft
+@bridge soft
+@colour ca
+@favourite ca multi
+@neighbour ca`,
+`@hopping dbl suf
+@running dbl suf
+@swimming dbl suf
 stopped dbl suf|The bus ___ at the corner.
 planned dbl suf|We ___ a trip to the mountains.
 biggest dbl suf|That is the ___ pumpkin I have ever seen.
-sitting dbl suf|The cat is ___ on the mat.
-shopping dbl suf|We went ___ for new shoes.
-clapped dbl suf|Everyone ___ at the end of the show.
-dropped dbl suf|He ___ his ice cream cone.
-travelling dbl suf ca|We are ___ to Ottawa this summer.
+@sitting dbl suf
+@shopping dbl suf
+@clapped dbl suf
+@dropped dbl suf
+@travelling dbl suf ca
 cancelled dbl suf ca|The game was ___ because of rain.
 hoping suf|I am ___ for a snow day.
-making suf|We are ___ cookies.
+@making suf
 happiness suf|Her face was full of ___.
 careful suf|Be ___ with the scissors.
 quickly suf|The rabbit ran ___.
