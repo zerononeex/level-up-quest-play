@@ -164,9 +164,10 @@ button{font:inherit;color:inherit}
 @keyframes blink{50%{opacity:0}}
 .donerow{display:flex;gap:10px;justify-content:flex-end;align-items:center}
 .clearbtn{font-size:clamp(20px,3.4vmin,30px);min-height:1.9em;padding:0 .8em;border-radius:16px}
-.donebtn{font-size:clamp(20px,3.4vmin,30px);min-width:5.2em;min-height:1.9em;border-radius:16px}
+.donebtn{font-size:clamp(20px,3.4vmin,30px);min-width:5.2em;min-height:1.9em;border-radius:16px;white-space:nowrap}
 .reveal{font-size:clamp(16px,2.6vmin,22px);font-weight:750;color:var(--ink);background:#fff;border:2px solid var(--rule);border-radius:12px;padding:6px 12px;max-width:16em;text-align:right}
 .reveal b{color:var(--blue)}
+.reveal b.grn{color:var(--green)}
 @keyframes nudge{20%{transform:translateX(-.08em)}40%{transform:translateX(.08em)}60%{transform:translateX(-.05em)}80%{transform:translateX(.04em)}}
 .nudge{animation:nudge 260ms ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(42,154,88,.5)}100%{box-shadow:0 0 0 .5em rgba(42,154,88,0)}}
@@ -178,10 +179,22 @@ button{font:inherit;color:inherit}
 .lines.sent{font-size:.58em;max-width:min(19em,var(--qw,100%))}
 .mword{display:flex;align-items:center;gap:.04em;font-size:1.5em;letter-spacing:.02em}
 .mgap{display:inline-block;width:.62em;height:.95em;margin:0 .04em;border:.05em dashed var(--blue);border-radius:.1em;background:rgba(230,239,253,.7)}
-/* multiple choice: big raised tap targets in the answer corner */
-.choices{display:grid;grid-template-columns:repeat(2,auto);gap:.24em;justify-content:end}
-.choice{font-size:1em;min-width:2.3em;min-height:1.6em;padding:0 .35em;border-radius:.26em;font-weight:850}
-.choices.words .choice{font-size:.7em;min-width:5.4em;min-height:1.9em}
+/* multiple choice = the STACKED LIST (owner pick 2026-12-05): one full-width raised button per choice, top to bottom.
+   sizeChoices() sets the list's width (--chw) and the choice size (--chf) so the longest choice fits without clipping. */
+.choices{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:var(--chw,auto);font-size:var(--chf,1em)}
+.choice{font-size:inherit;width:100%;min-height:1.34em;padding:.06em .5em;border-radius:.22em;font-weight:850;line-height:1.15;gap:.35em}
+.choices.words .choice{min-height:1.75em}
+.choices.long .choice{min-height:2.3em;padding:.4em .8em;justify-content:flex-start;text-align:left;font-weight:750;white-space:normal;line-height:1.25}
+.choices.measure{width:auto}
+.choices.measure .choice{white-space:nowrap;width:auto}
+.choice .asset{width:2.4em;height:2.4em}
+.choices.withpic .choice{justify-content:flex-start;padding:.15em .6em .15em .25em;min-height:2.7em}
+.picword{display:flex;flex-direction:column;align-items:center;gap:.05em}
+.picword>span:last-child{font-size:.7em;font-weight:850;letter-spacing:.02em}
+.famrow{display:flex;align-items:baseline;gap:.4em;font-size:.8em}
+.famrow span:not(.fam){font-size:.7em;color:var(--ink-soft);font-weight:750}
+.fam{display:inline-block;padding:.02em .3em;border-radius:.2em;background:var(--blue-pale);color:var(--blue);font-weight:900}
+.lines b.kw{color:var(--blue)}
 .btn.white.choice.bad{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge);cursor:default}
 .btn.white.choice.bad.pressed{transform:none}
 .btn.white.choice.good{background:var(--green);color:#fff;box-shadow:0 4px 0 #1d7442;animation:flash 450ms ease-out}
@@ -189,15 +202,19 @@ button{font:inherit;color:inherit}
 /* letter tiles */
 .tilewrap{display:flex;flex-direction:column;align-items:flex-end;gap:.4em}
 .tboxes,.tray{display:flex;gap:.14em;flex-wrap:wrap;justify-content:flex-end}
-.tbox{appearance:none;font:inherit;font-weight:850;width:1.2em;height:1.36em;padding:0;margin:0;border-radius:.16em;background:#fff;border:.06em solid var(--blue);color:var(--ink);
+.tbox{appearance:none;font:inherit;font-weight:850;line-height:1;width:1.2em;height:1.36em;padding:0;margin:0;border-radius:.16em;background:#fff;border:.06em solid var(--blue);color:var(--ink);
   display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 .04em 0 var(--rule);transition:border-color 120ms ease-out,background-color 200ms ease-out,transform 120ms ease-out}
 .tbox.pressed{transform:scale(.94)}
 .tbox.given{background:var(--blue-pale);color:var(--blue);cursor:default}
 .tbox.bad{border-color:var(--red)}
 .tbox.good{background:var(--green-pale);border-color:var(--green);animation:flash 450ms ease-out}
 .tbox.shown{background:#eef5ff}
-.tile{font-size:1em;width:1.2em;height:1.2em;min-height:0;padding:0;border-radius:.2em;font-weight:850}
+.tile{font-size:1em;width:1.2em;height:1.2em;min-height:0;padding:0;border-radius:.2em;font-weight:850;line-height:1}
 .tile.used{visibility:hidden}
+.tile,.tbox:not(.given){touch-action:none} /* a drag that starts on a letter never scrolls or zooms the page */
+.tbox.over{transform:scale(1.1);background:var(--blue-pale);border-color:var(--blue);box-shadow:0 0 0 .07em rgba(44,107,220,.3)}
+.dragsrc{opacity:.35}
+.tileghost{display:grid;place-items:center;border-radius:.2em;background:#fff;color:var(--ink);font-weight:850;border:2px solid var(--card-edge)}
 
 /* pencil canvas */
 /* covers everything below the header, question included; answers, Done and the pad sit above it */
@@ -464,7 +481,7 @@ const EN_FAMILIES = [
   ['Punctuation', [['capitals', 'Capital Letters'], ['commas', 'Commas'], ['apostrophes', 'Apostrophes & Quotes'], ['semicolons', 'Semicolons & Colons']]],
   ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
 ];
-const EN_BUILT = ['lettersounds', 'sightwords', 'spelling'];
+const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
@@ -532,6 +549,13 @@ defTags('spelling', [['sp-cvc', 'Short words (cat, sun)'], ['sp-blend', 'Blends 
   ['sp-syl2', 'Two-syllable words'], ['sp-multi', 'Three or more syllables'], ['sp-ight', '-ight words'], ['sp-soft', 'Soft c and g (city, giant)'],
   ['sp-pre', 'Prefixes (un-, re-, dis-…)'], ['sp-suf', 'Suffixes (-ful, -ly, -tion…)'], ['sp-dbl', 'Doubling (hop → hopping)'],
   ['sp-silent', 'Silent letters (kn-, -mb)'], ['sp-long', 'Long, tricky words'], ['sp-ca', 'Canadian spellings (colour, centre)']]);
+defTags('rhyming', [['rh-pic', 'Rhyming with pictures'], ['rh-word', 'Rhyming words (no pictures)'], ['rh-trap', "Look-alikes that don't rhyme (home, come)"],
+  ['rh-short', 'Short-vowel rhymes (cat, hat)'], ['rh-long', 'Long-vowel rhymes (cake, lake)'], ['rh-other', 'Other rhymes (car, ball, flower)']]);
+defTags('wordfamilies', [...'at an ig ight ake ock ain ell ink ump est ing ash ack ick ill unk ail ay ide ine op'.split(' ').map(f => ['wf-' + f, '-' + f + ' family']),
+  ['wf-belong', 'Which word belongs'], ['wf-which', 'Which family a word is in'], ['wf-odd', 'Which word does NOT belong']]);
+defTags('vocabulary', [['vo-picture', 'Picture words'], ['vo-opposite', 'Opposites'], ['vo-synonym', 'Same meaning (synonyms)'],
+  ['vo-context', 'Meaning from the sentence (context clues)'], ['vo-shades', 'Shades of meaning (big, huge, enormous)'], ['vo-order', 'Putting words in order of strength'],
+  ['vo-idiom', 'Idioms (sayings)'], ['vo-precise', 'Choosing the precise word'], ['vo-connotation', 'Connotation (positive or negative feeling)']]);
 const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
 const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
@@ -601,7 +625,7 @@ function cleanMisses(raw) {
   const out = [];
   for (const m of raw.slice(-MISS_CAP * 2)) {
     if (!m || typeof m !== 'object') continue;
-    const d = m.d, q = cleanText(m.q, 400), a = cleanText(m.a, 60), e = cleanText(m.e, 60);
+    const d = m.d, q = cleanText(m.q, 400), a = cleanText(m.a, 160), e = cleanText(m.e, 160); // a Vocabulary choice can be a whole sentence
     if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !TOPICS.includes(m.s) || !GRADES.includes(m.g)) continue;
     if (typeof m.t !== 'string' || !own(TYPE_NAME, m.t) || TYPE_SUBJ[m.t] !== m.s || !q || a == null || e == null || !Array.isArray(m.k)) continue;
     const k = [...new Set(m.k.filter(id => typeof id === 'string' && own(TAGS, id) && TAGS[id].type === m.t))].slice(0, 12);
@@ -861,7 +885,7 @@ for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener
    The viewport meta and touch-action stop double-tap and pinch zoom; iOS Safari also needs its own
    gesture events cancelled, and a quick second tap on plain paper must not count as a double-tap. */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1) || e.target.closest?.('.tile, .tbox')) e.preventDefault(); }, { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
@@ -895,9 +919,10 @@ const DEFAULT_TYPES = [
   ['division', 'decimals', 'fractions', 'variables', 'sqrt'],
 ];
 
-/* English defaults from the ladders (only built types; later batches join these lists). */
-const DEFAULT_EN = [['lettersounds', 'sightwords'], ['lettersounds', 'sightwords', 'spelling'], ['sightwords', 'spelling'], ['sightwords', 'spelling'],
-  ['spelling'], ['spelling'], ['spelling'], ['spelling'], ['spelling']];
+/* English defaults from the ladders: each grade starts on the types aimed at it (any type can still be picked). */
+const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords'], ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling'],
+  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary'], ['sightwords', 'wordfamilies', 'spelling', 'vocabulary'],
+  ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -2085,6 +2110,479 @@ GEN.spelling = (g, pos) => {
     hint: (tip ? tip[1] + ' ' : '') + (given ? `It ends with "${w[w.length - 1]}".` : `It starts with "${w[0]}".`) };
 };
 
+/* ---------- Rhyming (K–2): K picture choices, short words · 1 word choices · 2 longer words plus one look-alike
+   that does NOT rhyme. One line per rhyme sound: "id kind coda|words". kind: s short vowel, l long vowel, r other.
+   coda is the last sound ("-" for none). @ = the word has its own picture in images/ (count-word.png).
+   A plain wrong choice never has the target's rhyme OR its last sound, so the only near miss is the grade 2 trap. ---------- */
+const RH_SRC = `at s t|@cat @hat @bat mat rat sat flat chat that
+an s n|@fan @van can man pan ran plan tan
+en s n|@pen @hen men then when
+et s t|@net jet pet get let vet
+og s g|@dog @log @frog fog jog
+op s p|@mop top pop stop shop drop
+ot s t|@pot dot got not spot
+ug s g|@rug hug mug jug plug
+ap s p|@map cap nap tap snap
+ed s d|@bed @sled fed led
+un s n|@sun bun fun
+ig s g|@pig dig wig twig
+ox s ks|@box @fox
+ell s l|@bell @shell well yell spell
+ock s k|@sock @block @rock clock lock
+uck s k|@duck @truck luck stuck
+ar r r|@car @star far jar guitar
+ake l k|@cake @lake bake make snake shake
+oat l t|@boat @coat goat float
+eep l p|@sheep jeep deep keep
+ain l n|@train @rain brain chain
+ail l l|@mail @snail tail nail pail
+oon l n|@moon @spoon @balloon soon noon
+ite l t|@kite @light bite white right
+ope l p|@rope @soap slope
+ee l -|@tree bee see three free
+all r l|@ball tall wall small fall call
+and s nd|@hand sand band land stand
+ork r k|@fork cork stork pork
+ome l m|@home dome foam roam
+one l n|@bone cone stone phone zone
+ood l d|@food mood
+oth s th|@moth cloth
+ower r r|@flower tower shower power`;
+const RH = RH_SRC.split('\n').map(line => {
+  const [head, ws] = line.split('|'), [id, kind, coda] = head.split(' ');
+  const words = ws.split(' '), pics = words.filter(w => w[0] === '@').map(w => w.slice(1));
+  return { id, kind, coda, words: words.map(w => w.replace('@', '')), pics };
+});
+const RH_OF = Object.fromEntries(RH.flatMap(r => r.words.map(w => [w, r])));
+// grade 2: each target's look-alike that does not rhyme (same spelling at the end, different sound)
+const RH_TRAP = { bat: 'what', hat: 'what', fan: 'swan', van: 'swan', car: 'war', star: 'war', ball: 'shall', hand: 'wand',
+  fork: 'work', home: 'come some', bone: 'gone done', food: 'good wood hood', moth: 'both', flower: 'lower slower' };
+const RH_KIND_TAG = { s: 'rh-short', l: 'rh-long', r: 'rh-other' };
+// plain wrong choices: another rhyme AND another last sound than the target's
+const rhOthers = (r, pool) => pool.filter(w => RH_OF[w].id !== r.id && RH_OF[w].coda !== r.coda);
+GEN.rhyming = (g, pos) => {
+  g = Math.min(g, 2);
+  let r, target, right, wrong, trap = null;
+  if (g === 0) { // pictures for every choice: the target's rhyme needs two pictures
+    r = pick(RH.filter(x => x.pics.length >= 2));
+    [target, right] = take(r.pics, 2);
+    const used = new Set();
+    wrong = [];
+    for (const w of shuffle(rhOthers(r, RH.flatMap(x => x.pics)))) { if (wrong.length < 2 && !used.has(RH_OF[w].id)) { used.add(RH_OF[w].id); wrong.push(w); } }
+  } else {
+    const targets = g === 2 ? Object.keys(RH_TRAP) : RH.flatMap(x => x.pics);
+    target = pick(targets); r = RH_OF[target];
+    const rest = r.words.filter(w => w !== target), longer = rest.filter(w => w.length > 3);
+    right = pick(g === 2 && longer.length ? longer : rest);
+    const used = new Set();
+    wrong = [];
+    if (g === 2) { trap = pick(RH_TRAP[target].split(' ')); wrong.push(trap); }
+    const all = RH.flatMap(x => x.words).filter(w => g === 1 ? w.length <= 5 : true);
+    for (const w of shuffle(rhOthers(r, all))) { if (wrong.length < 3 && !used.has(RH_OF[w].id)) { used.add(RH_OF[w].id); wrong.push(w); } }
+  }
+  const ans = mcAns(right, wrong);
+  if (g === 0) ans.pics = ans.choices; // every K choice is a picture with its word under it
+  const tags = [g === 0 ? 'rh-pic' : 'rh-word', RH_KIND_TAG[r.kind], ...(trap ? ['rh-trap'] : [])];
+  return { view: () => h('div', { class: 'vars' }, h('div', { class: 'picword' }, enPic(target), h('span', null, target)), sub(`Which one rhymes with ${target}?`)),
+    ans, reveal: right, key: 'rh' + target + right, text: `Which rhymes with ${target}? ` + ans.choices.join(' / '), tags,
+    hint: `Rhyming words sound the same at the end, like "${r.id === 'at' ? 'pig' : 'cat'}" and "${r.id === 'at' ? 'wig' : 'hat'}". Say "${target}", then say each choice. Listen to the end.`
+      + (trap ? ' Careful: two words can look alike at the end and still sound different.' : '') };
+};
+
+/* ---------- Word Families (K–3): K -at, -an, -ig · 1–2 -ight, -ake, -ock, two families mixed · 3 which word does NOT belong.
+   A family is its spelling chunk; a wrong choice never ends in the family's chunk. ---------- */
+const WF_SRC = `at|cat hat bat mat rat sat pat
+an|can fan man pan ran van tan
+ig|big dig pig wig fig jig
+ight|light night right sight fight tight might bright flight
+ake|bake cake lake make rake take wake snake shake
+ock|dock lock rock sock clock block knock flock shock
+ain|rain train brain chain main pain plain stain grain
+ell|bell sell tell well yell shell smell spell
+ink|pink sink wink think drink blink link rink
+ump|bump jump lump pump stump thump plump
+est|best nest rest test vest west chest
+ing|king ring sing wing thing spring string swing bring
+ash|cash dash mash rash crash flash splash trash
+ack|back pack sack rack black snack track stack quack
+ick|kick lick pick sick brick quick stick trick chick
+ill|fill hill mill pill will grill spill chill still
+unk|bunk junk skunk trunk chunk sunk
+ail|mail nail pail sail tail snail trail rail
+ay|day hay may pay play say stay tray clay spray
+ide|hide ride side wide slide bride glide
+ine|fine line mine nine pine vine shine spine
+op|hop mop pop top shop stop drop chop crop`;
+const WF = Object.fromEntries(WF_SRC.split('\n').map(l => { const [f, ws] = l.split('|'); return [f, ws.split(' ')]; }));
+const WF_GRADE = [['at', 'an', 'ig'], ['ight', 'ake', 'ock'], ['ight', 'ake', 'ock'], Object.keys(WF)];
+const WF_REVIEW = ['at', 'an', 'ig']; // grades 1–2 mix the Kindergarten families back in now and then
+const wfNot = (fam, list) => list.filter(w => !w.endsWith(fam));
+const wfShow = fam => h('span', { class: 'fam' }, '-' + fam);
+GEN.wordfamilies = (g, pos) => {
+  g = Math.min(g, 3);
+  const fams = WF_GRADE[g];
+  let fam = pick(g && g < 3 && chance(0.2) ? WF_REVIEW : fams), form;
+  if (g === 0) form = 'belong';
+  else if (g < 3) form = pos < 0.5 ? 'belong' : chance(0.5) ? 'belong' : 'which'; // the second half mixes two families in every question
+  else form = chance(0.75) ? 'odd' : 'belong';
+  const others = Object.keys(WF).filter(f => f !== fam), n = g === 0 ? 3 : 4;
+  const tags = ['wf-' + fam];
+  let view, ans, text, hint, right;
+  const two = take(WF[fam], 2);
+  if (form === 'belong') {
+    // the wrong words come from a partner family (two families mixed), plus the other families of the grade
+    const mates = fams.filter(f => f !== fam), partner = pick(mates.length ? mates : others);
+    right = pick(WF[fam].filter(w => !two.includes(w)));
+    const pool = wfNot(fam, [...WF[partner], ...(g === 3 ? others : fams).filter(f => f !== fam).flatMap(f => WF[f])]);
+    const wrong = [pick(wfNot(fam, WF[partner])), ...take(pool, n)].filter((w, i, a) => a.indexOf(w) === i).slice(0, n - 1);
+    ans = mcAns(right, wrong);
+    tags.push('wf-belong');
+    view = () => h('div', { class: 'vars' }, h('div', { class: 'famrow' }, wfShow(fam), h('span', null, two.join(', ') + ', …')), sub(`Which word belongs in the -${fam} family?`));
+    text = `Which word belongs in the -${fam} family (${two.join(', ')})? ` + ans.choices.join(' / ');
+    hint = `Words in the -${fam} family all end with the same letters: ${fam.split('').join('-')}. Look at the END of each word.`;
+  } else if (form === 'which') {
+    const word = pick(WF[fam]), wrongF = take(fams.filter(f => f !== fam && !word.endsWith(f)), 2);
+    while (wrongF.length < 3) { const f = pick(others); if (!wrongF.includes(f) && !word.endsWith(f)) wrongF.push(f); }
+    ans = mcAns('-' + fam, wrongF.map(f => '-' + f));
+    right = '-' + fam;
+    tags.push('wf-which');
+    view = () => h('div', { class: 'vars' }, h('div', { class: 'mword' }, word), sub('Which family is this word in?'));
+    text = `Which family is "${word}" in? ` + ans.choices.join(' / ');
+    hint = `Cover the first letter of "${word}" with your finger. What chunk is left at the end?`;
+  } else {
+    // which does NOT belong: three family words and one look-alike that starts like one of them or shares its vowel
+    const three = take(WF[fam], 3), v = fam.match(/[aeiouy]+/)[0];
+    const cands = others.flatMap(f => WF[f]).filter(w => !w.endsWith(fam) && !WF[fam].includes(w));
+    const score = w => (three.some(t => t.slice(0, 2) === w.slice(0, 2)) ? 2 : three.some(t => t[0] === w[0]) ? 1 : 0) + (w.includes(v) ? 1 : 0);
+    const best = Math.max(...cands.map(score));
+    right = pick(cands.filter(w => score(w) === best));
+    ans = mcAns(right, three);
+    tags.push('wf-odd');
+    view = () => h('div', { class: 'vars' }, h('div', { class: 'famrow' }, wfShow(fam)), sub(`Which word does NOT belong in the -${fam} family?`));
+    text = `Which word does NOT belong in the -${fam} family? ` + ans.choices.join(' / ');
+    hint = `Three of these words end with ${fam.split('').join('-')}. Look at the end of each word to find the one that does not.`;
+  }
+  return { view, ans, reveal: right, key: 'wf' + form + fam + right + (form === 'belong' ? two.join('') : ''), text, tags, hint };
+};
+
+/* ---------- Vocabulary (1–8): 1–2 picture-word meaning, opposites · 3–4 synonyms, context clues ·
+   5–6 shades of meaning, idioms · 7–8 precise word choice, connotation. Every item is hand-written:
+   "prompt|right|wrong;wrong;wrong;wrong" (the first wrong is the trap the upper grade always gets).
+   A + in front marks an item for the upper grade of the pair only. Canadian spelling. ---------- */
+const VO_PIC = { // picture words by kind: the wrong names are other pictures of the same kind, never a second name for this one
+  animal: 'cat dog pig duck frog fox hen sheep fish bat +elephant +giraffe +monkey +rabbit +octopus +crab +snail +butterfly +dinosaur',
+  food: 'apple banana lemon orange grapes cake cookie milk plum +strawberry +cupcake +pumpkin +watermelon +cereal',
+  thing: 'ball hat bed box cup pen fork spoon sock coat bell kite drum rope soap +pencil +mitten +flute +balloon +crayon +candle +basket +window +fence +cage',
+  ride: 'car bus truck train boat +bike +rocket +sled',
+  sky: 'sun moon star tree flower rock +shell +nest',
+};
+const VO_OPP = `hot|cold|warm;sunny;soft;loud
+big|small|huge;tall;round;happy
+fast|slow|quick;loud;hard;tall
+happy|sad|glad;funny;tired;cold
+open|closed|unlocked;empty;wet;loud
+wet|dry|damp;cold;soft;dirty
+day|night|morning;week;sun;today
+full|empty|stuffed;heavy;open;round
+up|down|over;high;fast;loud
+heavy|light|big;full;hard;thick
+young|old|little;small;kind;fast
+tall|short|high;big;thin;wet
+loud|quiet|noisy;fast;happy;high
+clean|dirty|neat;wet;new;tidy
+push|pull|press;shove;lift;throw
+win|lose|beat;play;try;score
+laugh|cry|giggle;smile;talk;sing
+first|last|front;start;one;early
+under|over|below;beside;near;behind
+float|sink|drift;swim;fly;bob
+near|far|close;next;by;around
+before|after|earlier;during;soon;now
++early|late|soon;first;fast;quick
++asleep|awake|sleepy;tired;quiet;calm
++strong|weak|tough;big;tall;brave
++narrow|wide|thin;small;long;tight
++smooth|rough|soft;flat;shiny;slippery
++rich|poor|wealthy;happy;kind;old
++sweet|sour|sugary;hot;soft;sticky
++thick|thin|wide;heavy;long;round
++give|take|hand;share;send;make
++top|bottom|peak;side;middle;front
++safe|dangerous|careful;quiet;slow;happy
++noisy|quiet|loud;busy;happy;fast
++begin|end|start;open;try;play
++polite|rude|kind;quiet;shy;neat`;
+const VO_SYN = `happy|glad|sad;hungry;loud;hard
+big|large|small;loud;round;slow
+small|tiny|large;quiet;soft;round
+fast|quick|slow;loud;late;tall
+begin|start|finish;stay;break;borrow
+shut|close|open;show;shout;sit
+scared|afraid|brave;angry;tired;bored
+shout|yell|whisper;sing;sigh;smile
+angry|mad|calm;sleepy;shy;hungry
+easy|simple|difficult;early;lazy;quick
+rock|stone|feather;stick;leaf;sand
+friend|pal|enemy;cousin;neighbour;teacher
+wet|damp|dry;cold;dirty;sticky
+throw|toss|catch;kick;drop;roll
+fix|repair|break;clean;paint;wash
+nice|kind|mean;quiet;proud;shy
+choose|pick|refuse;carry;share;wait
+sick|ill|healthy;tired;sad;bored
+cold|chilly|warm;wet;windy;dark
+story|tale|fact;song;game;picture
++smart|clever|foolish;tidy;quiet;tall
++gift|present|chore;party;letter;card
++tired|sleepy|lively;hungry;grumpy;bored
++quiet|silent|noisy;sleepy;lonely;slow
++jump|leap|sit;crawl;swim;drop
++wealthy|rich|poor;famous;greedy;busy
++correct|right|wrong;neat;early;loud
++shiny|bright|dull;sharp;smooth;wet
++huge|enormous|tiny;heavy;round;loud
++autumn|fall|spring;winter;summer;holiday
++mistake|error|success;lesson;guess;reason
++hurry|rush|wait;stroll;rest;follow
++unhappy|sad|cheerful;angry;lonely;sorry
++journey|trip|stay;ticket;map;road
++build|construct|destroy;design;paint;measure
++odd|strange|normal;round;sharp;quiet
++brave|bold|timid;proud;tall;loud`;
+const VO_CTX = `The puppy was so *drowsy* that it fell asleep in my lap.|sleepy|excited;hungry;muddy
+Mia was *famished* after the long hike, so she ate two sandwiches.|very hungry|very cold;very lost;very happy
+The old bridge was *fragile*, so only one person could cross at a time.|easy to break|very long;brand new;painted red
+Ben was *furious* when his little brother broke his favourite toy.|very angry|very tired;very proud;very quiet
+The *enormous* whale was longer than our school bus.|very big|very fast;very old;very shy
+The kitten was *timid* and hid under the bed when visitors came.|shy and easily scared|playful and loud;hungry and thirsty;brave and strong
+After the rain, the trail was *slippery*, and Dad almost fell.|easy to slide on|very dusty;very steep;easy to see
+The soup was *scalding*, so we waited for it to cool down.|very hot|very salty;very thick;very cold
+The *ancient* castle was built more than a thousand years ago.|very old|very tall;very new;very small
+The *gigantic* pumpkin was too heavy for one person to lift.|huge|orange;rotten;tiny
+Leah felt *anxious* before her piano recital, and her hands were shaking.|worried|bored;sleepy;proud
+The parking lot was *vacant* on the holiday, with not one car in it.|empty|crowded;dirty;noisy
+Grandpa likes to *recline* in his big chair after dinner.|lean back and relax|stand up straight;wash the dishes;go for a walk
+My sister was *elated* when she won the spelling contest.|very happy|very nervous;very upset;very tired
+The hikers were *weary* after walking for six hours.|tired|lost;angry;cheerful
+Please *discard* the empty juice boxes in the recycling bin.|throw away|fill up;open;wash
+The puppy *devoured* its dinner in three seconds.|ate quickly|spilled;ignored;shared
+The thunder was so *deafening* that we covered our ears.|very loud|very bright;very far;very quiet
+Jamal *peered* through the foggy window to see who was outside.|looked closely|knocked;shouted;painted
+The baby was *content* after her bottle and fell asleep smiling.|happy and satisfied|hungry and cranky;loud and wiggly;scared and sad
+The *frigid* wind made our cheeks sting and our toes go numb.|very cold|very warm;very gentle;very wet
+The cookies were *scrumptious*, so everyone asked for another one.|delicious|burnt;tiny;stale
++Sam was *reluctant* to jump into the cold lake, so he stood on the dock for a long time.|not wanting to|very excited to;in a hurry to;not able to
++The desert is so *arid* that it hardly ever rains there.|very dry|very busy;very green;very wet
++The *nimble* squirrel leapt from branch to branch without slipping.|quick and light on its feet|big and heavy;sleepy and slow;loud and noisy
++Our teacher asked us to *conclude* our stories with a happy ending.|finish|start;draw;read aloud
++The *dense* fog made it hard to see the other side of the street.|thick|bright;warm;quiet
++Our neighbour's garden is *immaculate*; there isn't a single weed or leaf out of place.|perfectly clean and neat|very big;full of weeds;very colourful
++The library has a *vast* collection of books, more than you could read in a lifetime.|very large|very small;very old;very quiet
++Ava was *puzzled* by the riddle and read it three more times.|confused|angry;sleepy;thrilled
++The tiny *seedling* had only two leaves poking out of the soil.|a very young plant|an old tree;a small bug;a garden tool
++The path was *steep*, so we had to climb slowly and rest often.|going up sharply|flat and smooth;very muddy;very short`;
+// shades of meaning: three words from mild to strong | the word the question is about (@size: things by size) | its group.
+// A fourth choice comes from another group, so it can never also be a fair answer.
+const VO_SHADE = `warm hot scorching|hot|temp
+cool cold freezing|cold|temp
+big huge enormous|big|size
+small tiny microscopic|small|size
+like love adore|like|feel
+nibble eat devour|eat|food
+jog run sprint|run|move
+whisper talk shout|talk|sound
+drizzle rain downpour|rain|weather
+breeze wind gale|wind|weather
+pleased delighted overjoyed|happy|feel
+upset angry furious|angry|feel
+sad miserable devastated|sad|feel
+nervous scared terrified|scared|feel
+damp wet soaked|wet|weather
+okay good excellent|good|quality
+dislike hate loathe|not like|feel
+tap knock pound|hit|move
+sip drink gulp|drink|food
+pebble rock boulder|@size|size
+puddle pond lake|@size|size
+village town city|@size|size`;
+const VO_IDIOM = `It's raining cats and dogs.|It is raining very hard.|Pets are falling from the sky.;It is a little cloudy.;The animals are playing outside.
+That test was a piece of cake.|It was very easy.|It was about baking.;It was very hard.;It was a little messy.
+Break a leg!|Good luck!|Be careful not to fall.;Hurry up!;Go see the doctor.
+Hold your horses.|Wait and be patient.|Ride carefully.;Hold on tight.;Feed the animals.
+I'm feeling under the weather.|I feel a bit sick.|I am standing in the rain.;I feel very happy.;I am hiding from a storm.
+Don't let the cat out of the bag.|Don't tell the secret.|Don't let the pet outside.;Don't pack for the trip.;Don't lose your bag.
+That bike costs an arm and a leg.|It is very expensive.|It is very cheap.;It is dangerous to ride.;It is a bit broken.
+Time to hit the books.|Time to study hard.|Time to throw books on the floor.;Time to play at the library.;Time to stop reading.
+We go camping once in a blue moon.|Very rarely.|Every night.;When the sky is blue.;Right now.
+Raj got cold feet before the race.|Raj got nervous and wanted to back out.|Raj's feet were freezing.;Raj ran very fast.;Raj forgot his shoes.
+Time flies when you're having fun.|Time seems to go by quickly.|Clocks can fly.;Time goes very slowly.;It is time for a plane trip.
+Priya was on cloud nine after the game.|Priya was very happy.|Priya was in an airplane.;Priya was very sleepy.;Priya was very confused.
+Leo is in hot water for breaking the window.|Leo is in trouble.|Leo is taking a bath.;Leo is very warm.;Leo is swimming in a lake.
+Keep an eye on your little brother.|Watch him carefully.|Close one eye.;Look away from him.;Draw a picture of him.
+Let's call it a day.|Let's stop working for now.|Let's give the day a name.;Let's start early.;Let's phone someone.
+That name rings a bell.|That name sounds familiar.|Someone is at the door.;That name is very loud.;It is time for school.
+Zip your lip!|Stop talking.|Close your jacket.;Lick your lips.;Smile wide.
+My mom has eyes in the back of her head.|My mom notices everything.|My mom has a strange face.;My mom wears glasses.;My mom cannot see well.
+Grandpa has a heart of gold.|Grandpa is very kind.|Grandpa is very rich.;Grandpa is sick.;Grandpa is very strong.
+Don't cry over spilled milk.|Don't be upset about something that can't be changed.|Clean up your mess.;Drink all your milk.;Only cry when you are hurt.
+Mila was over the moon about her new puppy.|Mila was very happy.|Mila was very tired.;Mila jumped very high.;Mila was far away.
++Are you pulling my leg?|Are you joking with me?|Are you helping me stand up?;Are you trying to trip me?;Are you hurting me?
++Missing the bus was a blessing in disguise.|It was a good thing that seemed bad at first.|It was a present in a box.;It was a costume party.;It was very bad luck.
++Let's get the ball rolling.|Let's get started.|Let's kick a ball.;Let's stop the game.;Let's play outside.
++The plan failed, so we're back to square one.|We have to start over from the beginning.|We have to go back home.;We have to draw a square.;We won the game.
++It's late; time to hit the hay.|Time to go to bed.|Time to feed the horses.;Time to play on a farm.;Time to get angry.
++He's been feeling blue since his friend moved away.|He has been feeling sad.|He has been feeling cold.;He has been feeling excited.;He has been painting.
++I'll clean my room when pigs fly.|I will never clean my room.|I will clean it at the farm.;I will clean it very soon.;I will clean it in the spring.
++You bit off more than you can chew.|You tried to do too much.|You ate too fast.;You took a big bite.;You shared your food.
++The ball is in your court now.|It is your turn to decide.|You are holding the ball.;The game is over.;You are on the team.
++We're all in the same boat.|We all have the same problem.|We are all on a ship.;We are on different teams.;We all like fishing.
++Stop beating around the bush and tell me.|Stop avoiding the point.|Stop hitting the plants.;Stop running in the garden.;Stop telling the truth.`;
+const VO_PRECISE = `The marathon runner ___ across the finish line, too tired to lift her feet.|staggered|sprinted;skipped;pranced
+Trying not to wake the baby, Leo ___ past the nursery door.|tiptoed|stomped;marched;thundered
+Angry about the new rule, Maya ___ up the stairs and slammed her door.|stomped|tiptoed;glided;strolled
+We ___ through the park on a lazy Sunday afternoon.|strolled|sprinted;stomped;marched
+The tired hikers ___ through the deep, wet snow.|trudged|skipped;pranced;darted
+The cat ___ at the bird for ten minutes without blinking.|stared|glanced;peeked;winked
+Kim ___ at the clock for just a second before answering.|glanced|stared;gazed;studied
+The scientist carefully ___ the sample under the microscope.|examined|glanced at;peeked at;skimmed
+He ___ an excuse under his breath so no one could hear it.|muttered|announced;bellowed;declared
+The coach ___ across the noisy arena so the whole team could hear.|bellowed|murmured;whispered;muttered
+The hungry wolf ___ its meal in seconds.|devoured|nibbled;sampled;tasted
+The mouse ___ at the corner of the cheese, taking tiny bites.|nibbled|devoured;gobbled;gulped
+The pitcher ___ the ball toward home plate as hard as she could.|hurled|tossed;dropped;lobbed
+She gently ___ the eggs into the basket so none would crack.|placed|hurled;flung;dumped
+The ___ bread was too hard to eat.|stale|elderly;antique;ancient
+My ___ neighbour is ninety-two and still walks to the store every day.|elderly|stale;antique;expired
+Grandma's ___ clock has been in the family for two hundred years.|antique|stale;elderly;expired
+The ___ suitcase was so heavy that two people had to lift it.|hefty|spacious;vast;roomy
++The ___ prairie stretched to the horizon in every direction.|vast|hefty;bulky;plump
++The cabin was ___, with plenty of room for all eight of us.|spacious|hefty;bulky;plump
++After the long drought, the ___ fields cracked in the sun.|parched|soggy;drenched;damp
++The sudden storm left our tent completely ___.|drenched|parched;arid;dusty
++The ___ of the garbage bin made everyone hold their noses.|stench|fragrance;aroma;perfume
++Lightning ___ across the sky for just an instant.|flashed|glowed;smouldered;lingered
++The campfire's embers ___ softly long after the flames died down.|glowed|flashed;exploded;blazed
++The old rope was ___, and it snapped as soon as we pulled on it.|frayed|sturdy;solid;tough
++Her answer was ___: she explained it in just five words.|concise|lengthy;rambling;wordy
++The speech was so ___ that half the audience fell asleep.|tedious|thrilling;gripping;riveting
++The soldiers ___ in perfect step during the parade.|marched|tiptoed;wandered;staggered`;
+// connotation: the word with the feeling asked for, then words with the opposite feeling
+const VO_POS = `thrifty|cheap;stingy
+slender|scrawny;bony
+confident|arrogant;cocky
+curious|nosy;snoopy
+determined|stubborn;obstinate
+youthful|childish;immature
+unique|weird;bizarre
+relaxed|lazy;sluggish
+assertive|pushy;bossy
+aroma|stench;reek
+famous|notorious;infamous
+adventurous|reckless;foolhardy
+cautious|cowardly;spineless
+chat|gossip;blab
+dedicated|obsessed;fanatical`;
+const VO_NEG = `stench|aroma;scent;fragrance
+stingy|thrifty;frugal;careful
+scrawny|slim;slender;lean
+nosy|curious;interested;inquisitive
+arrogant|confident;self-assured;secure
+stubborn|determined;persistent;dedicated
+childish|youthful;young;playful
+lazy|relaxed;calm;easygoing
+bossy|assertive;confident;decisive
+notorious|famous;well-known;celebrated
+reckless|adventurous;daring;brave
+smirk|smile;grin;beam
+mob|crowd;group;audience
+scheme|plan;idea;strategy`;
+const voItems = src => src.split('\n').map(l => {
+  const up = l[0] === '+', [p, right, wr] = (up ? l.slice(1) : l).split('|');
+  return { p, right, wrong: wr.split(';'), up };
+});
+const voConn = src => src.split('\n').map(l => { const [right, wr] = l.split('|'); return { p: right, right, wrong: wr.split(';'), up: false }; });
+const VO = { opp: voItems(VO_OPP), syn: voItems(VO_SYN), ctx: voItems(VO_CTX), idiom: voItems(VO_IDIOM), precise: voItems(VO_PRECISE), pos: voConn(VO_POS), neg: voConn(VO_NEG) };
+const VO_SH = VO_SHADE.split('\n').map(l => { const [ws, about, grp] = l.split('|'); return { words: ws.split(' '), about, grp }; });
+const VO_PICS = Object.fromEntries(Object.entries(VO_PIC).map(([k, s]) => [k, s.split(' ').map(w => ({ w: w.replace('+', ''), up: w[0] === '+' }))]));
+// the two forms of each grade pair; the lower grade climbs from the first to the second, the upper grade mixes both
+const VO_FORMS = [['pic', 'opp'], ['syn', 'ctx'], ['shade', 'idiom'], ['precise', 'conn']];
+const VO_TAG = { pic: 'vo-picture', opp: 'vo-opposite', syn: 'vo-synonym', ctx: 'vo-context', shade: 'vo-shades', order: 'vo-order', idiom: 'vo-idiom', precise: 'vo-precise', conn: 'vo-connotation' };
+const voPool = (list, upper) => list.filter(it => upper || !it.up);
+// three wrongs: the upper grade always gets the trap (the first wrong), the lower grade three at random
+const voWrong = (it, upper) => upper ? [it.wrong[0], ...take(it.wrong.slice(1), 2)] : take(it.wrong, 3);
+const quoteEl = (s, cls) => h('div', { class: 'lines c ' + (cls || '') }, s.split('*').map((part, i) => i % 2 ? h('b', { class: 'kw' }, part) : part));
+GEN.vocabulary = (g, pos) => {
+  const band = Math.min(3, Math.max(0, Math.floor((Math.max(g, 1) - 1) / 2))), upper = g >= 2 && g % 2 === 0;
+  const [f1, f2] = VO_FORMS[band];
+  let form = upper ? pick([f1, f2]) : pos < 0.5 ? f1 : f2;
+  let it, ans, view, text, hint, key, right;
+  if (form === 'pic') {
+    const kind = pick(Object.keys(VO_PICS)), list = voPool(VO_PICS[kind], upper);
+    const p = pick(list); right = p.w;
+    ans = mcAns(right, take(VO_PICS[kind].filter(x => x.w !== right && (upper || !x.up)).map(x => x.w), 3));
+    view = () => h('div', { class: 'vars' }, enPic(right), sub('Which word names the picture?'));
+    text = 'Which word names the picture? (picture: ' + right + ') ' + ans.choices.join(' / ');
+    hint = `Say the name of the picture. Which word starts with "${right[0]}" and has ${right.length} letters?`;
+    key = 'vop' + right;
+  } else if (form === 'shade') {
+    const s = pick(VO_SH), size = s.about[0] === '@', strong = chance(0.5);
+    if (g >= 6 && chance(0.4)) { // the upper grade also puts a whole scale in order
+      form = 'order';
+      const order = s.words.join(' → '), perms = [[0, 2, 1], [1, 0, 2], [2, 1, 0], [1, 2, 0], [2, 0, 1]].map(p => p.map(i => s.words[i]).join(' → '));
+      right = order; ans = mcAns(order, take(perms, 3));
+      const what = size ? 'smallest to biggest' : 'mildest to strongest';
+      view = () => h('div', { class: 'vars' }, lines(`Which list goes from ${what}?`, true));
+      text = `Which list goes from ${what}? ` + ans.choices.join(' / ');
+      hint = `Find the ${size ? 'smallest' : 'mildest'} word first: it must come first in the list.`;
+      key = 'voo' + s.words[0];
+    } else {
+      right = strong ? s.words[2] : s.words[0];
+      const other = pick(VO_SH.filter(x => x.grp !== s.grp && x.grp !== 'size'));
+      ans = mcAns(right, [...s.words.filter(w => w !== right), ...(size ? [] : [strong ? other.words[2] : other.words[0]])]); // sizes: three only
+      const q = size ? `Which is the ${strong ? 'biggest' : 'smallest'}?` : `Which word is the ${strong ? 'strongest' : 'mildest'} way to say "${s.about}"?`;
+      view = () => h('div', { class: 'vars' }, lines(q, true));
+      text = q + ' ' + ans.choices.join(' / ');
+      hint = size ? 'Picture each one. Which would be the ' + (strong ? 'biggest?' : 'smallest?')
+        : `Three of these words are about being ${s.about}. Line them up from a little to a lot. ` + (strong ? 'Which is the most?' : 'Which is the least?');
+      key = 'vos' + right;
+    }
+  } else if (form === 'conn') {
+    const neg = chance(0.5);
+    it = pick(neg ? VO.neg : VO.pos); right = it.right;
+    ans = mcAns(right, it.wrong.slice(0, 3));
+    const q = `Which word has the most ${neg ? 'negative' : 'positive'} feeling?`;
+    view = () => h('div', { class: 'vars' }, lines(q, true));
+    text = q + ' ' + ans.choices.join(' / ');
+    hint = `These words mean almost the same thing, but they feel different. Which one would you ${neg ? 'NOT want said about you or your things' : 'want said about you'}?`;
+    key = 'voc' + right;
+  } else {
+    it = pick(voPool(VO[form], upper)); right = it.right;
+    ans = mcAns(right, voWrong(it, upper));
+    key = 'vo' + form + it.p;
+    if (form === 'opp' || form === 'syn') {
+      const q = form === 'opp' ? `Which word means the opposite of "${it.p}"?` : `Which word means the same as "${it.p}"?`;
+      view = () => h('div', { class: 'vars' }, h('div', { class: 'mword' }, it.p), sub(form === 'opp' ? 'Which word means the opposite?' : 'Which word means the same?'));
+      text = q + ' ' + ans.choices.join(' / ');
+      hint = form === 'opp' ? 'Opposites are as different as can be, like up and down. Careful: one choice means almost the SAME.'
+        : 'Look for the word you could swap in without changing the meaning. Careful: one choice means the opposite.';
+    } else if (form === 'ctx') {
+      const word = it.p.match(/\*([^*]+)\*/)[1];
+      view = () => h('div', { class: 'vars' }, quoteEl(it.p, 'sent'), sub(`What does "${word}" mean?`));
+      text = `What does "${word}" mean? ` + it.p.replace(/\*/g, '') + ' ' + ans.choices.join(' / ');
+      hint = `Read the whole sentence again. Try each choice in place of "${word}": which one makes the sentence make sense?`;
+    } else if (form === 'idiom') {
+      view = () => h('div', { class: 'vars' }, quoteEl('“' + it.p + '”', 'sent'), sub('What does it really mean?'));
+      text = `What does it mean? "${it.p}" ` + ans.choices.join(' / ');
+      hint = 'This is an idiom: a saying that does not mean exactly what its words say. Think about when a person would say it.';
+    } else {
+      view = () => h('div', { class: 'vars' }, gapLine(it.p, 'sent'), sub('Which word fits best?'));
+      text = 'Which word fits best? ' + it.p + ' ' + ans.choices.join(' / ');
+      hint = 'All of these words are close in meaning. Read every clue in the sentence: which word matches all of them?';
+    }
+  }
+  return { view, ans, reveal: right, key, text, tags: [VO_TAG[form]], hint };
+};
+
 /* Every word the banks use is real; EN_REAL adds the other real words the distractor rules could produce. */
 const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
 const EN_REAL = new Set(`
@@ -2095,7 +2593,7 @@ banger bap bar barden barge barry bas bash basked basset bast bate bats batt bat
 beef beep beer bees beet beg being bel bela belch belg bellow belo belt bely ben bench bent bere berl bern bert bes bess bet beth bets bette betted bettor bey bf bfs bi
 bib bic bid bide bight biko bile bilk bill bim bin bind bine bing bio bis bit bite bitten bitter bitton bix biz bk bl blag blank blat blean bled bleep blight bling bloch
 blocs blower blown blu blub blum blur bo boa boar boas boast bob bock bod bode bog boing bold bole boll bolt bona bond bong bonk bonn bono bony boo book bookie boon boot
-bop bopping bore bork bose bosh bot bots bott bound bout bow boy bps bq br brain brat brawn bree bren bridle brig brigg brine brink briny brock brow browne brows brum bs
+bop bopping bore bork bose bosh bot bots bott bound bout bow boy bps bq br brain brat brawn bree bride bren bridle brig brigg brine brink briny brock brow browne brows brum bs
 btu bu bub buch buck bud buff buj bull bum bummer bump bumpkin bun bunch bunny bur burt burton bust bute butt butter buxton bx bxs bye bys byth ca cab cad cafe cagy cain
 caking cal calc calender calf cali calk calm caln calx cam camp camry cams canceller cane cann cant cantle caol cap cape car carden cardle care carey carl carly carm
 carny carr carrie cartful cary casale case cash casket cast cattle cave caw cay ce cell cent centra centro cep cerebration cf chan chap chapped chat che cheep chem chen
@@ -2154,7 +2652,7 @@ rove row rowe royd rs rt rte ru rub rube ruck rude rue ruff rui ruin ruining rum
 sake sal salk sam same san sand sang sanger sant sap sappier sappiness sappy sarge sash sat save sax saye sb sc scar scart scow se sea seam sear seb sec seek seem seen
 seep seer sees sell semen sen send sent sep seq sere set setter setting sever sew sex sf sg sgt sh shack shale shalt shaly shank shap shat shaw shawl shed sheen sheer
 sheet shelf shem sheol shere shew shh shi shia shill shim shimming shin shipping shit shite shiv shod shoe shoo shop shopped shor shot shy si siar sib sic sice sick sid
-side sieg sifter sifting sig sighs sign silk sill sillage silting sim simmer sin sina sine singe sinh sink sinn sinner sins sinter sion sip sir sis site sith sitter skid
+side sieg sifter sifting sig sigh sighs sign silk sill sillage silting sim simmer sin sina sine singe sinh sink sinn sinner sins sinter sion sip sir sis site sith sitter skid
 skim skimming skip sky slack slag slap slapped slay sleek sleet slew sley slid slight slim slimming slip slop slopped slopping slow slower slue slum slumber sly sm smack
 smale smalt smart smelt smily smite sn snap snark snarl sneck snell snick snip snob snog snot soak soar soay socket soke sold sole soma somme son sone song sool soot sop
 sopping sore sorn sot sou souk sound soup sour sow sowe sown soy sp spade spake spall spar spare spate sped spell spice spile spn spoof spook spool spoor spy sq sr st
@@ -2375,7 +2873,7 @@ SCREENS.question = () => {
     h('div', { class: 'pillrow' }, pill), qmain, ink);
 
   let q, attempts, state, boxes, values, active, done, clearAns, note, signVals, selSign, selSlot, slots, signBtns;
-  let choiceBtns, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
+  let choiceBtns, choicesEl, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -2481,7 +2979,7 @@ SCREENS.question = () => {
     for (const row of tileWrap.children) row.style.maxWidth = (n * 1.36 * f + 2) + 'px';
   }
   function fit() {
-    sizeTiles();
+    sizeTiles(); sizeChoices();
     // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
     // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
     let f;
@@ -2489,6 +2987,8 @@ SCREENS.question = () => {
       const side = `0 ${anscol.offsetWidth + 20}px`, below = `0 0 ${anscol.offsetHeight + 12}px`;
       f = fitIn(side);
       if (fitIn(below) <= f + 0.5) fitIn(side); else f = parseFloat(qin.style.fontSize);
+      // a list of sentence choices is wide: the question may then also sit to its left, if that lets it be bigger
+      if (choicesEl && choicesEl.kind === 'long') { const best = qin.style.padding || qarea.style.padding, fb = fitIn(`0 ${anscol.offsetWidth + 20}px 0 0`); if (fb > f + 0.5) f = fb; else { qarea.style.padding = best; f = fitIn(best); } }
     } else f = fitIn('0');
     qmain.style.setProperty('--qf', f + 'px');
     // the number pad never covers the answer boxes or Done: if they would collide, it sits above them
@@ -2502,7 +3002,7 @@ SCREENS.question = () => {
   function render() {
     q = makeQuestion(S.g, S.types, S.seen, S.n / S.total);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
-    boxes = slots = choiceBtns = tboxes = tileBtns = tileWrap = null;
+    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
     pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
@@ -2587,8 +3087,33 @@ SCREENS.question = () => {
   /* ---- multiple choice: the tap is the answer. A wrong pick turns red and stays out; pick again under the retry rule ---- */
   function buildChoices() {
     const a = q.ans;
-    choiceBtns = a.choices.map((c, i) => h('button', { class: 'btn white choice', onclick: () => choose(i) }, c));
-    return h('div', { class: 'choices' + (a.choices.some(c => c.length > 2) ? ' words' : ''), role: 'group', 'aria-label': 'Choices' }, choiceBtns);
+    choiceBtns = a.choices.map((c, i) => h('button', { class: 'btn white choice', onclick: () => choose(i) }, a.pics ? [enPic(a.pics[i]), h('span', null, c)] : c));
+    const kind = a.choices.every(c => c.length <= 2) ? 'short' : a.choices.every(c => c.length <= 16 && !c.includes(' ')) ? 'words' : 'long';
+    choicesEl = h('div', { class: 'choices ' + kind + (a.pics ? ' withpic' : ''), role: 'group', 'aria-label': 'Choices' }, choiceBtns);
+    choicesEl.kind = kind;
+    return choicesEl;
+  }
+  // the stacked list: as wide as its longest choice (sentences get a fixed column and wrap), never taller than its share of the screen
+  function sizeChoices() {
+    if (!choicesEl) return;
+    const c = choicesEl, kind = c.kind, base = parseFloat(getComputedStyle(anscol).fontSize), land = innerWidth > innerHeight;
+    const qs = getComputedStyle(qmain), W = qmain.clientWidth - parseFloat(qs.paddingLeft) - parseFloat(qs.paddingRight), Hq = qmain.clientHeight - parseFloat(qs.paddingTop) - parseFloat(qs.paddingBottom);
+    // landscape: sentences may use the full height (the question moves to their left); a short phone screen also gets a wider column
+    const Hmax = (land ? (kind === 'long' ? Hq - 4 : Hq * 0.8) : Hq * 0.56) - (note.hidden || note.parentNode !== anscol ? 0 : note.offsetHeight + 12) - (done.hidden ? 0 : Math.max(done.offsetHeight, note.parentNode === anscol ? 0 : note.offsetHeight) + 12);
+    const wMax = land ? W * (kind === 'long' ? (Hq < 420 ? 0.62 : 0.5) : 0.38) : W, full = !land; // portrait: every list spans the width
+    let f = kind === 'short' ? base : kind === 'words' ? base * 0.62 : Math.max(18, Math.min(30, base * 0.5));
+    const minF = kind === 'long' ? 15 : 14;
+    for (let i = 0; i < 30; i++) {
+      c.style.setProperty('--chf', f + 'px');
+      let w;
+      if (kind === 'long' || full) w = wMax;
+      else { c.classList.add('measure'); c.style.removeProperty('--chw'); w = Math.max(c.offsetWidth + 2, f * (kind === 'short' ? 3.4 : 5.6)); c.classList.remove('measure'); }
+      c.style.setProperty('--chw', Math.min(w, wMax) + 'px');
+      if (full && kind !== 'long') { c.classList.add('measure'); c.style.removeProperty('--chw'); const nat = c.offsetWidth; c.classList.remove('measure'); c.style.setProperty('--chw', wMax + 'px'); w = nat; }
+      const tooWide = kind !== 'long' && w > wMax, tooTall = c.offsetHeight > Hmax;
+      if ((!tooWide && !tooTall) || f <= minF) break;
+      f = Math.max(minF, f * 0.92);
+    }
   }
   function choose(i) {
     const b = choiceBtns[i];
@@ -2601,12 +3126,16 @@ SCREENS.question = () => {
     if (attempts <= triesAllowed()) return;
     state = 'reveal'; // out of tries: the right choice is shown, and Next moves on when they are ready
     choiceBtns[q.ans.right].classList.add('shown');
-    note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
+    // a sentence answer is already lit up in green right there: the note does not repeat it
+    if (choicesEl.kind === 'long') { note.replaceChildren('Good try! The answer is the ', h('b', { class: 'grn' }, 'green'), ' one.'); done.parentNode.prepend(note); } // beside Next, so the list keeps its height
+    else note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; done.hidden = false; done.disabled = false; done.replaceChildren('Next →');
     fit();
   }
 
-  /* ---- letter tiles: tap a tile to fill the next empty box, tap a placed letter to send it back ---- */
+  /* ---- letter tiles: tap a tile to fill the next empty box, tap a placed letter to send it back.
+     Dragging is also OK (owner 2026-12-05): drop a tile (or a placed letter) on a box and it goes in THAT box; a letter
+     already there goes back to the tray. A drag that ends anywhere else changes nothing. ---- */
   function buildTiles() {
     const a = q.ans;
     boxTile = [...a.word].map(() => -1); tileAt = a.tiles.map(() => -1);
@@ -2614,6 +3143,8 @@ SCREENS.question = () => {
       ? h('div', { class: 'tbox given', role: 'img', 'aria-label': 'First letter ' + c }, c)
       : h('button', { class: 'tbox', 'aria-label': 'Box ' + (i + 1), onclick: () => unplace(i) }));
     tileBtns = a.tiles.map((c, j) => h('button', { class: 'btn white tile', onclick: () => placeTile(j) }, c));
+    tileBtns.forEach((b, j) => dragLetter(b, () => tileAt[j] < 0 ? { j, from: -1 } : null));
+    tboxes.forEach((b, i) => { if (i >= a.given) dragLetter(b, () => boxTile[i] >= 0 ? { j: boxTile[i], from: i } : null); });
     tileWrap = h('div', { class: 'tilewrap' }, h('div', { class: 'tboxes' }, tboxes), h('div', { class: 'tray', role: 'group', 'aria-label': 'Letter tiles' }, tileBtns));
     return tileWrap;
   }
@@ -2626,6 +3157,66 @@ SCREENS.question = () => {
   function unplace(i) {
     if (state === 'done' || state === 'reveal' || boxTile[i] < 0) return;
     tileAt[boxTile[i]] = -1; boxTile[i] = -1; edited(); paintTiles();
+  }
+  // tile j into box i: whatever box i held goes back to the tray; a letter dragged from another box leaves that box empty
+  function dropTile(j, i) {
+    if (state === 'done' || state === 'reveal' || i < q.ans.given || tileAt[j] === i) return;
+    const old = boxTile[i];
+    if (old >= 0) tileAt[old] = -1;
+    if (tileAt[j] >= 0) boxTile[tileAt[j]] = -1;
+    boxTile[i] = j; tileAt[j] = i; edited(); paintTiles();
+  }
+  /* A press only becomes a drag once the finger leaves the tap zone (the button plus the 24px tap tolerance), so every
+     lift that counts as a tap still is one. From then on the page cannot scroll or zoom under the finger, and the tap is cancelled. */
+  let drag = null;
+  function dragLetter(el, what) {
+    el.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || drag || state === 'done' || state === 'reveal' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const src = what();
+      if (!src) return;
+      const r = el.getBoundingClientRect();
+      drag = { el, src, id: e.pointerId, r, off: [e.clientX - r.left, e.clientY - r.top], ghost: null, over: null };
+      try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    });
+    el.addEventListener('pointermove', e => {
+      const d = drag;
+      if (!d || d.el !== el || e.pointerId !== d.id) return;
+      const x = e.clientX, y = e.clientY;
+      if (!d.ghost) {
+        if (x >= d.r.left - TAP_SLOP && x <= d.r.right + TAP_SLOP && y >= d.r.top - TAP_SLOP && y <= d.r.bottom + TAP_SLOP) return;
+        tap = null; // the finger left the tap zone: this is a drag now, never a tap
+        el.classList.remove('pressed');
+        const g = h('div', { class: 'dragghost tileghost', 'aria-hidden': 'true' }, q.ans.tiles[d.src.j]);
+        g.style.width = d.r.width + 'px'; g.style.height = d.r.height + 'px'; g.style.fontSize = getComputedStyle(tileBtns[d.src.j]).fontSize;
+        document.body.append(g); d.ghost = g;
+        el.classList.add('dragsrc');
+      }
+      d.ghost.style.left = (x - d.off[0]) + 'px'; d.ghost.style.top = (y - d.off[1]) + 'px';
+      const t = boxAt(x, y);
+      if (t !== d.over) { if (d.over) d.over.classList.remove('over'); d.over = t; if (t) t.classList.add('over'); }
+    });
+    const end = e => {
+      const d = drag;
+      if (!d || d.el !== el || e.pointerId !== d.id) return;
+      drag = null;
+      if (!d.ghost) return; // never left the tap zone: the tap rules handle it
+      d.ghost.remove(); el.classList.remove('dragsrc');
+      if (d.over) d.over.classList.remove('over');
+      el.fastAt = performance.now(); // the browser's own click after a drag is not a tap
+      if (e.type === 'pointerup' && d.over) dropTile(d.src.j, tboxes.indexOf(d.over));
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+  // the answer box under the finger, with a little give so a child does not have to hit it exactly
+  function boxAt(x, y) {
+    let best = null, bd = 14;
+    tboxes.forEach((b, i) => {
+      if (i < q.ans.given) return;
+      const r = b.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), dd = Math.hypot(dx, dy);
+      if (dd < bd) { bd = dd; best = b; }
+    });
+    return best;
   }
   const tilesWord = () => [...q.ans.word].map((c, i) => i < q.ans.given ? c : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : '').join('');
   function paintTiles() {
