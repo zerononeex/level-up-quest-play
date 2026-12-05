@@ -96,13 +96,12 @@ button{font:inherit;color:inherit}
   box-shadow:0 8px 0 var(--blue-edge),0 16px 30px rgba(24,44,96,.28)}
 .btn.giant.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
 
-/* ---------- subjects (layout 5) ---------- */
-.subjects{display:flex;flex-direction:column;gap:14px;max-width:980px;width:100%;margin:auto}
-.subj-math{width:100%;min-height:clamp(120px,26vh,230px);border-radius:24px;font-size:clamp(34px,7vmin,64px);font-weight:900;letter-spacing:-.02em}
-.soon{display:flex;flex-direction:column;gap:10px}
-.soonrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-radius:16px;background:rgba(255,255,255,.85);
-  border:2px dashed #b7c6de;color:#8a96ad;font-weight:800;font-size:clamp(20px,3.4vmin,28px)}
-.soonrow span:last-child{font-size:clamp(14px,2.2vmin,18px);font-weight:750;color:#9aa6bb}
+/* ---------- subjects (spec layout 1: 2×2 grid) ---------- */
+.subjbody{justify-content:center}
+.subjgrid{flex:1;min-height:0;width:100%;max-width:1040px;max-height:640px;margin:auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,2.6vmin,26px)}
+.subjcard{width:100%;height:100%;min-width:0;min-height:90px;border-radius:24px;font-size:clamp(20px,min(5.4vmin,5.6vw),56px);padding:.3em;font-weight:900;letter-spacing:-.02em;flex-direction:column;gap:.15em;text-align:center}
+.subjcard.soon{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);border:3px dashed #b7c6de;color:#8a96ad}
+.subjcard small{font-size:.38em;font-weight:750;color:#9aa6bb;letter-spacing:0}
 @media (max-width:460px){ .srow{flex-wrap:wrap} .dtab td{font-size:14px;padding:6px 8px} }
 
 /* ---------- math menu (3 columns) ---------- */
@@ -123,7 +122,14 @@ button{font:inherit;color:inherit}
 .mm .start.pressed{transform:translateY(3px) scale(.97);box-shadow:inset 0 6px 14px rgba(0,0,0,.34)}
 .mm .start small{font-size:.3em;font-weight:700;opacity:.95;letter-spacing:0;text-align:center;padding:0 .6em;line-height:1.3;margin-top:.5em}
 .mm .start small span{display:block}
-@media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm{grid-template-columns:minmax(110px,.8fr) 1.6fr 1.1fr} }
+/* English: one type list grouped under family headings; not-yet-built types faded as coming soon */
+.mm .types.fam{grid-auto-rows:auto;align-content:start;gap:6px 7px}
+.mm .types.fam .btn{min-height:40px;line-height:1.1;padding:.25em .4em}
+.famh{grid-column:1/-1;margin:8px 0 0 2px;font-size:clamp(12px,1.8vmin,14px);font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.famh:first-child{margin-top:0}
+.btn.soonbtn,.btn.soonbtn:disabled{background:rgba(255,255,255,.75);color:#97a3b8;box-shadow:none;border:2px dashed #c3cfe2;flex-direction:column;gap:0;cursor:default}
+.btn.soonbtn small{font-size:.66em;font-weight:700;letter-spacing:.02em}
+@media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm .types.fam{grid-template-columns:1fr 1fr} .mm{grid-template-columns:minmax(110px,.8fr) 1.6fr 1.1fr} }
 @media (max-width:520px){ .mm{grid-template-columns:minmax(96px,.9fr) 1.4fr 1fr;gap:8px} .mm .types .btn,.mm .grades .btn{font-size:13px} .mm .start{font-size:28px} }
 
 /* ---------- question screen ---------- */
@@ -165,6 +171,33 @@ button{font:inherit;color:inherit}
 .nudge{animation:nudge 260ms ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(42,154,88,.5)}100%{box-shadow:0 0 0 .5em rgba(42,154,88,0)}}
 .abox.good,.cslot.good{animation:flash 450ms ease-out}
+
+/* English question visuals */
+.asset.enpic{width:3.6em;height:3.6em}
+.lines .gap{display:inline-block;width:2.6em;height:.9em;border-bottom:.08em solid var(--blue);margin:0 .12em;vertical-align:baseline}
+.lines.sent{font-size:.58em;max-width:min(19em,var(--qw,100%))}
+.mword{display:flex;align-items:center;gap:.04em;font-size:1.5em;letter-spacing:.02em}
+.mgap{display:inline-block;width:.62em;height:.95em;margin:0 .04em;border:.05em dashed var(--blue);border-radius:.1em;background:rgba(230,239,253,.7)}
+/* multiple choice: big raised tap targets in the answer corner */
+.choices{display:grid;grid-template-columns:repeat(2,auto);gap:.24em;justify-content:end}
+.choice{font-size:1em;min-width:2.3em;min-height:1.6em;padding:0 .35em;border-radius:.26em;font-weight:850}
+.choices.words .choice{font-size:.7em;min-width:5.4em;min-height:1.9em}
+.btn.white.choice.bad{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge);cursor:default}
+.btn.white.choice.bad.pressed{transform:none}
+.btn.white.choice.good{background:var(--green);color:#fff;box-shadow:0 4px 0 #1d7442;animation:flash 450ms ease-out}
+.btn.white.choice.shown{background:var(--green-pale);color:var(--ink);box-shadow:0 0 0 3px var(--green) inset,0 4px 0 var(--green)}
+/* letter tiles */
+.tilewrap{display:flex;flex-direction:column;align-items:flex-end;gap:.4em}
+.tboxes,.tray{display:flex;gap:.14em;flex-wrap:wrap;justify-content:flex-end}
+.tbox{appearance:none;font:inherit;font-weight:850;width:1.2em;height:1.36em;padding:0;margin:0;border-radius:.16em;background:#fff;border:.06em solid var(--blue);color:var(--ink);
+  display:inline-grid;place-items:center;cursor:pointer;box-shadow:0 .04em 0 var(--rule);transition:border-color 120ms ease-out,background-color 200ms ease-out,transform 120ms ease-out}
+.tbox.pressed{transform:scale(.94)}
+.tbox.given{background:var(--blue-pale);color:var(--blue);cursor:default}
+.tbox.bad{border-color:var(--red)}
+.tbox.good{background:var(--green-pale);border-color:var(--green);animation:flash 450ms ease-out}
+.tbox.shown{background:#eef5ff}
+.tile{font-size:1em;width:1.2em;height:1.2em;min-height:0;padding:0;border-radius:.2em;font-weight:850}
+.tile.used{visibility:hidden}
 
 /* pencil canvas */
 /* covers everything below the header, question included; answers, Done and the pad sit above it */
@@ -422,7 +455,19 @@ const TYPES = [
   ['fractions', 'Fractions'], ['decimals', 'Decimals'], ['variables', 'Variables'],
   ['sqrt', 'Square Roots'], ['word', 'Word Problems'], ['rounding', 'Rounding'],
 ];
-const TYPE_NAME = Object.fromEntries(TYPES);
+/* English: 19 types in 5 families. The families are only headings on the English menu. Types not built yet
+   show there faded as coming soon; only built types can be picked, recorded or carried in a save code. */
+const EN_FAMILIES = [
+  ['Sounds & First Words', [['lettersounds', 'Letter Sounds'], ['rhyming', 'Rhyming'], ['sightwords', 'Sight Words'], ['wordfamilies', 'Word Families']]],
+  ['Building Words', [['spelling', 'Spelling'], ['scramble', 'Word Scramble'], ['wordparts', 'Word Parts'], ['homophones', 'Homophones']]],
+  ['Grammar', [['nouns', 'Nouns'], ['verbs', 'Verbs & Tenses'], ['adjectives', 'Adjectives & Adverbs'], ['wordjobs', 'Word Jobs'], ['sentences', 'Sentence Sense']]],
+  ['Punctuation', [['capitals', 'Capital Letters'], ['commas', 'Commas'], ['apostrophes', 'Apostrophes & Quotes'], ['semicolons', 'Semicolons & Colons']]],
+  ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
+];
+const EN_BUILT = ['lettersounds', 'sightwords', 'spelling'];
+const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
+const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
+const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
 
 /* ---------- Trends tags: the ONE registry (id -> kid-readable label + the type it belongs to).
    Generators only ever emit ids from here, so a label is written once and never drifts. ---------- */
@@ -477,6 +522,16 @@ defTags('word', [['wp-add', 'Adding stories'], ['wp-sub', 'Taking-away stories']
 defTags('rounding', [['rnd-whole', 'Nearest whole number'], ['rnd-ten', 'Nearest ten'], ['rnd-hundred', 'Nearest hundred'], ['rnd-thousand', 'Nearest thousand'],
   ['rnd-tenth', 'Nearest tenth'], ['rnd-hundredth', 'Nearest hundredth'], ['rnd-thousandth', 'Nearest thousandth'], ['rnd-half', 'Exactly halfway (rounds up)'],
   ['rnd-up', 'Rounding up'], ['rnd-down', 'Rounding down']]);
+defTags('lettersounds', [['ls-first', 'First sound'], ['ls-vowelstart', 'Words that start with a vowel'], ['ls-last', 'Last sound'],
+  ['ls-blend', 'Blends and sh (st, fr, sh…)'], ['ls-short', 'Short vowel in the middle'], ['ls-team', 'Vowel teams (ee, oa, ai, oo)']]);
+defTags('sightwords', [['sw-pp', 'Pre-primer words'], ['sw-pr', 'Primer words'], ['sw-g1', 'Grade 1 words'], ['sw-g2', 'Grade 2 words'],
+  ['sw-g3', 'Grade 3 words'], ['sw-missing', 'Finding the missing letter'], ['sw-pick', 'Picking the right spelling'],
+  ['sw-vowel', 'Missing vowels'], ['sw-tricky', 'Tricky words (said, was, of…)']]);
+defTags('spelling', [['sp-cvc', 'Short words (cat, sun)'], ['sp-blend', 'Blends (fr, st, cl…)'], ['sp-ck', 'Ending in -ck'],
+  ['sp-ll', 'Double endings (-ll, -ss, -ff)'], ['sp-dig', 'sh, ch and th'], ['sp-sile', 'Silent e (cake, bike)'], ['sp-team', 'Vowel teams (ai, ee, oa…)'],
+  ['sp-syl2', 'Two-syllable words'], ['sp-multi', 'Three or more syllables'], ['sp-ight', '-ight words'], ['sp-soft', 'Soft c and g (city, giant)'],
+  ['sp-pre', 'Prefixes (un-, re-, dis-…)'], ['sp-suf', 'Suffixes (-ful, -ly, -tion…)'], ['sp-dbl', 'Doubling (hop → hopping)'],
+  ['sp-silent', 'Silent letters (kn-, -mb)'], ['sp-long', 'Long, tricky words'], ['sp-ca', 'Canadian spellings (colour, centre)']]);
 const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
 const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
@@ -512,13 +567,19 @@ function cleanStats(raw) {
 }
 // an unfinished set: grade index, chosen types, next question number, first-try correct so far, and the set's own
 // total (it keeps the size it started with; sets saved before set size was a setting were all 20)
-function cleanResume(raw) {
+function cleanResume(raw, subj) {
   if (!raw || typeof raw !== 'object') return null;
   const g = raw.g, n = raw.n, c = raw.correct, t = raw.types, total = raw.total === undefined ? 20 : raw.total;
   if (!SET_SIZES.includes(total)) return null;
   if (!Number.isInteger(g) || g < 0 || g >= GRADES.length || !Number.isInteger(n) || n < 1 || n >= total || !Number.isInteger(c) || c < 0 || c > n) return null;
   if (!Array.isArray(t) || !t.length || t.length > 30 || !t.every(x => typeof x === 'string' && /^[a-z]{1,20}$/.test(x))) return null;
-  return { g, n, correct: c, types: t.slice(), total };
+  const types = t.filter(x => TYPE_SUBJ[x] === subj);
+  return types.length ? { g, n, correct: c, types, total } : null;
+}
+// one unfinished set per subject; a save from before English had a single maths set
+function cleanResumes(raw) {
+  if (raw && typeof raw === 'object' && 'g' in raw) return { math: cleanResume(raw, 'math'), english: null };
+  return { math: cleanResume(raw && raw.math, 'math'), english: cleanResume(raw && raw.english, 'english') };
 }
 function cleanSettings(raw) {
   const s = { ...DEFAULT_SETTINGS };
@@ -542,7 +603,7 @@ function cleanMisses(raw) {
     if (!m || typeof m !== 'object') continue;
     const d = m.d, q = cleanText(m.q, 400), a = cleanText(m.a, 60), e = cleanText(m.e, 60);
     if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !TOPICS.includes(m.s) || !GRADES.includes(m.g)) continue;
-    if (typeof m.t !== 'string' || !own(TYPE_NAME, m.t) || !q || a == null || e == null || !Array.isArray(m.k)) continue;
+    if (typeof m.t !== 'string' || !own(TYPE_NAME, m.t) || TYPE_SUBJ[m.t] !== m.s || !q || a == null || e == null || !Array.isArray(m.k)) continue;
     const k = [...new Set(m.k.filter(id => typeof id === 'string' && own(TAGS, id) && TAGS[id].type === m.t))].slice(0, 12);
     if (!k.length) continue; // every miss belongs to at least one trend, or it is not a real record
     out.push({ d, s: m.s, g: m.g, t: m.t, q, a, e, k });
@@ -552,7 +613,7 @@ function cleanMisses(raw) {
 const DB = (() => {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResume(raw && raw.resume), misses: cleanMisses(raw && raw.misses) };
+  return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResumes(raw && raw.resume), misses: cleanMisses(raw && raw.misses) };
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -756,10 +817,10 @@ const Sound = {
 /* Every raised button squishes on pointer-down and clicks once. */
 document.addEventListener('pointerdown', e => {
   Sound.unlock();
-  const b = e.target.closest('.btn, .day');
+  const b = e.target.closest('.btn, .day, button.tbox');
   if (!b || b.disabled) return;
   b.classList.add('pressed');
-  if (b.classList.contains('btn') && !(b.classList.contains('spk') && !DB.settings.muted)) Sound.click(); // the tap that mutes stays silent
+  if (!b.classList.contains('day') && !(b.classList.contains('spk') && !DB.settings.muted)) Sound.click(); // the tap that mutes stays silent
   const up = () => { b.classList.remove('pressed'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }, true);
@@ -833,6 +894,10 @@ const DEFAULT_TYPES = [
   ['multiplication', 'division', 'decimals', 'fractions', 'variables'],
   ['division', 'decimals', 'fractions', 'variables', 'sqrt'],
 ];
+
+/* English defaults from the ladders (only built types; later batches join these lists). */
+const DEFAULT_EN = [['lettersounds', 'sightwords'], ['lettersounds', 'sightwords', 'spelling'], ['sightwords', 'spelling'], ['sightwords', 'spelling'],
+  ['spelling'], ['spelling'], ['spelling'], ['spelling'], ['spelling']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -1526,12 +1591,598 @@ GEN.word = g => {
   const l = ri(4, 30), w = ri(3, 20); return W(['wp-perimeter'], `A garden is ${l} m long and ${w} m wide. A path goes all the way around the outside edge. How many metres long is the path?`, 2 * (l + w), `The path is the perimeter: add all four sides (${l} + ${w} + ${l} + ${w}).`);
 };
 
-/* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set. */
-function makeQuestion(g, types, seen) {
+/* ============================================================
+   English generators (SPEC: English). Picture-only, no voice: the phonics questions are carried by the
+   counting pictures in images/. Canadian spelling throughout. Every distractor is rule-made (look-alike
+   letters, sound-alike spellings, swapped or dropped letters), then any that would spell a real word is
+   thrown out: EN_REAL lists the real words those rules can produce (checked against Canadian, US and
+   British dictionaries when the banks were written), so a wrong choice is never secretly right.
+   ============================================================ */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const take = (a, n) => shuffle(a).slice(0, n);
+// multiple choice: the right answer plus distractors, shuffled. `right` is its place in `choices`.
+function mcAns(answer, wrongs) {
+  const choices = shuffle([answer, ...wrongs]);
+  return { kind: 'mc', choices, right: choices.indexOf(answer) };
+}
+const enPic = key => asset('images/count-' + key + '.png', COUNT_SETS[key][1], 'Picture', 'enpic');
+const gapLine = (txt, cls) => h('div', { class: 'lines c ' + (cls || '') }, txt.split('___').flatMap((part, i) => i ? [h('span', { class: 'gap', 'aria-label': 'blank' }), part] : [part]));
+
+/* ---------- Letter Sounds (K–2): K first sound · 1 last sound, then blends · 2 middle vowel ---------- */
+const LS = ([k, a, at]) => ({ key: k, a, at });
+const lsList = (s, at) => s.split(',').map(x => { const [k, a] = x.trim().split(' '); return LS([k, a, at]); });
+const LS_FIRST = lsList('apple a,ball b,balloon b,banana b,basketball b,block b,boat b,bus b,butterfly b,cake c,candle c,car c,cat c,cookie c,crayon c,cupcake c,dinosaur d,dog d,duck d,elephant e,elf e,fish f,flower f,fork f,frog f,grapes g,heart h,lemon l,octopus o,pig p,rocket r,spoon s,star s,strawberry s,train t,tree t,watermelon w', 'start');
+const LS_LAST = lsList('cat t,dog g,bus s,pig g,duck ck,fish sh,frog g,star r,boat t,car r,heart t,fork k,block ck,sheep p,train n,balloon n,spoon n,lemon n,crayon n,elf f,rocket t,flower r,dinosaur r,octopus s,grapes s,elephant t,watermelon n', 'end');
+const LS_BLEND = [...lsList('sheep sh,star st,spoon sp,flower fl,frog fr,train tr,tree tr,grapes gr,block bl,crayon cr', 'start'), LS(['fish', 'sh', 'end'])];
+const LS_MID = lsList('cat a,dog o,bus u,pig i,duck u,fish i,frog o,block o,sheep ee,boat oa,train ai,spoon oo', 'mid');
+// letters a child genuinely mixes up by shape, and sounds that are spelled more than one way (never offered: they would also be right)
+const LOOKALIKE = { b: 'dp', d: 'bp', p: 'bq', q: 'pg', m: 'nw', n: 'mhu', u: 'nv', v: 'uw', h: 'nb', f: 't', t: 'fl', l: 'ti', i: 'lj', j: 'i', a: 'oe', e: 'ac', o: 'ae', c: 'oe', g: 'qy', r: 'n', s: 'z', w: 'mv', k: 'h', y: 'g', x: 'k', z: 's' };
+const VOICING = { b: 'p', p: 'b', d: 't', t: 'd', g: 'k', k: 'g', f: 'v', v: 'f', s: 'z', z: 's' };
+const SAME_SOUND = { c: ['k', 'q', 'ck'], k: ['c', 'q', 'ck'], ck: ['k', 'c', 'q'], s: ['c'] };
+const GROUP_ALTS = { ck: ['t', 'g', 'p'], k: ['t', 'p', 'g'], sh: ['ch', 'th', 's'], st: ['sp', 'sn', 'sl'], sp: ['st', 'sn', 'sw'], fl: ['fr', 'bl', 'sl'],
+  fr: ['fl', 'br', 'tr'], tr: ['dr', 'fr', 'pr'], gr: ['cr', 'br', 'dr'], bl: ['br', 'pl', 'fl'], cr: ['cl', 'gr', 'br'],
+  ee: ['oa', 'ai', 'oo'], oa: ['ee', 'ai', 'oo'], ai: ['ee', 'oa', 'oo'], oo: ['ee', 'oa', 'ai'] };
+const COMMON = 'tnrslmdhpbfgw';
+function letterChoices(a, n) {
+  if (GROUP_ALTS[a]) return take(GROUP_ALTS[a], n - 1);
+  if ('aeiou'.includes(a)) return take([...'aeiou'].filter(c => c !== a), n - 1);
+  const bad = new Set([a, ...(SAME_SOUND[a] || [])]);
+  const near = shuffle([...(LOOKALIKE[a] || '') + (VOICING[a] || '')]).filter(c => !bad.has(c) && 'aeiou'.indexOf(c) < 0);
+  const out = [...new Set(near)].slice(0, 2);
+  for (const c of shuffle([...COMMON])) { if (out.length >= n - 1) break; if (!bad.has(c) && !out.includes(c)) out.push(c); }
+  return out;
+}
+const CUE = {
+  a: 'Open wide and drop your jaw.', b: 'Press your lips together, then pop them open while your voice hums.',
+  c: 'The back of your tongue bumps the roof of your mouth: a little click, no voice.', d: 'The tip of your tongue taps behind your top teeth, voice on.',
+  e: 'Your mouth is a little open, with a small smile.', f: 'Your top teeth touch your bottom lip, and you blow.',
+  g: 'The back of your tongue pushes up, voice on, like a gulp.', h: 'Just a puff of breath, like fogging up a window.',
+  i: 'Your mouth is barely open: a quick little sound.', k: 'The back of your tongue bumps the roof of your mouth: a little click, no voice.',
+  l: 'The tip of your tongue stays up behind your top teeth while your voice hums.', n: 'The tip of your tongue goes up, and you hum through your nose.',
+  o: 'Your mouth makes a round, open shape, like when the doctor checks your throat.', p: 'Press your lips together, then pop them open with a puff of air, no voice.',
+  r: 'Your tongue pulls back, like a growling dog.', s: 'Keep your teeth close together and hiss like a snake.',
+  t: 'The tip of your tongue taps behind your top teeth, just air.', u: 'A short sound from your tummy, mouth relaxed, like you are thinking.',
+  w: 'Make your lips into a small circle, then open them.', ck: 'A little click at the back of your mouth. Two letters make this one sound.',
+  sh: 'Put a finger to your lips, like asking for quiet.', st: 'A snake hiss, then a quick tongue tap.', sp: 'A snake hiss, then your lips pop.',
+  fl: 'Blow with your teeth on your lip, then your tongue goes up.', fr: 'Blow with your teeth on your lip, then growl.', tr: 'A tongue tap, then a growl.',
+  gr: 'A gulp, then a growl.', bl: 'Your lips pop, then your tongue goes up.', cr: 'A click at the back, then a growl.',
+  ee: 'A big smile, and the sound is long.', oa: 'Your lips make a round shape, and the vowel says its own name.',
+  ai: 'The vowel says its own name, then ends in a smile.', oo: 'Your lips push into a small circle, like blowing out a candle.',
+};
+GEN.lettersounds = (g, pos) => {
+  let it, tags;
+  if (g === 0) { const L = pick([...new Set(LS_FIRST.map(x => x.a))]); it = pick(LS_FIRST.filter(x => x.a === L)); }
+  else if (g === 1) it = pick(pos < 0.5 ? LS_LAST : LS_BLEND); // the ladder climbs through the set: last sounds, then blends
+  else it = chance(0.7) ? pick(LS_MID) : pick(chance(0.5) ? LS_BLEND : LS_LAST); // middle vowels, with blends and endings mixed back in
+  const { key, a, at } = it, one = a.length === 1;
+  if (at === 'mid') tags = [a.length === 1 ? 'ls-short' : 'ls-team'];
+  else if (at === 'end') tags = [a.length === 2 && a !== 'ck' ? 'ls-blend' : 'ls-last'];
+  else tags = [a.length > 1 ? 'ls-blend' : 'ls-first', ...('aeiou'.includes(a) ? ['ls-vowelstart'] : [])];
+  const prompt = at === 'mid' ? 'What vowel sound is in the middle?' : `What ${one ? 'letter' : 'sound'} does it ${at === 'end' ? 'end' : 'start'} with?`;
+  const word = key.replace(/-/g, ' ');
+  return { view: () => h('div', { class: 'vars' }, enPic(key), sub(prompt)), ans: mcAns(a, letterChoices(a, 4)), reveal: a, key: 'ls' + key + at,
+    text: `${prompt} (picture: ${word})`, tags,
+    hint: `Say the picture's name slowly and listen to the ${at === 'mid' ? 'middle' : at === 'end' ? 'last' : 'first'} sound. ${CUE[a]}` };
+};
+
+/* ---------- Sight Words (K–3): the Dolch 220 by band. Missing letter first, then pick the right spelling ---------- */
+const SW_BANDS = {
+  pp: 'a and away big blue can come down find for funny go help here I in is it jump little look make me my not one play red run said see the three to two up we where yellow you',
+  pr: 'all am are at ate be black brown but came did do eat four get good have he into like must new no now on our out please pretty ran ride saw say she so soon that there they this too under want was well went what white who will with yes',
+  g1: 'after again an any as ask by could every fly from give going had has her him his how just know let live may of old once open over put round some stop take thank them then think walk were when',
+  g2: "always around because been before best both buy call cold does don't fast first five found gave goes green its made many off or pull read right sing sit sleep tell their these those upon us use very wash which why wish work would write your",
+  g3: 'about better bring carry clean cut done draw drink eight fall far full got grow hold hot hurt if keep kind laugh light long much myself never only own pick seven shall show six small start ten today together try warm',
+};
+const SW = Object.fromEntries(Object.entries(SW_BANDS).map(([b, s]) => [b, s.split(' ').filter(w => w.length > 1)])); // "a" and "I" are one letter: nothing to miss or misspell
+const SW_GRADE = [['pp', 'pp', 'pr'], ['pr', 'g1', 'g1'], ['g2'], ['g3']]; // K: pre-primer, then primer · 1: primer, then Grade 1 list
+const SW_TRICKY = new Set('said was of the one two once could would were where there their they what who does done many any again because laugh buy eight very come some do to you your are have give live put pretty says eat four want'.split(' '));
+const VOWELS = 'aeiou';
+// every rule-made misspelling of a word, most plausible kinds first (sound-alike spellings, swapped letters, dropped letters)
+const PHONETIC = [['ai', 'e'], ['ay', 'a'], ['ea', 'ee'], ['ee', 'ea'], ['ou', 'ow'], ['ow', 'ou'], ['oo', 'u'], ['ck', 'k'], ['c', 'k'], ['k', 'c'], ['wh', 'w'],
+  ['ph', 'f'], ['y', 'ie'], ['er', 'ur'], ['ir', 'ur'], ['ur', 'er'], ['ould', 'ud'], ['s', 'z'], ['igh', 'i'], ['au', 'o'], ['aw', 'or'], ['al', 'ol'],
+  ['wa', 'wo'], ['tch', 'ch'], ['kn', 'n'], ['wr', 'r'], ['augh', 'af'], ['ey', 'ay'], ['ew', 'oo'], ['ue', 'oo'], ['ea', 'e'], ['o', 'u'], ['u', 'o'], ['ie', 'ei'], ['ei', 'ie']];
+function misspellings(w) {
+  const out = [], add = (s, kind) => { if (s !== w && s.length >= 2) out.push([s, kind]); };
+  for (const [a, b] of PHONETIC) for (let i = w.indexOf(a); i >= 0; i = w.indexOf(a, i + 1)) add(w.slice(0, i) + b + w.slice(i + a.length), 'sound');
+  if (/[^aeiou]e$/.test(w) && w.length > 3) add(w.slice(0, -1), 'sound'); // dropped silent e
+  if (!w.endsWith('e')) add(w + 'e', 'sound'); // an added silent e (noe, mee)
+  if (VOWELS.includes(w[w.length - 1])) add(w + w[w.length - 1], 'double'); // a doubled last vowel (doo)
+  for (let i = 0; i < w.length - 1; i++) if (w[i] !== w[i + 1]) add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2), 'swap');
+  for (let i = 1; i < w.length; i++) add(w.slice(0, i) + w.slice(i + 1), 'drop');
+  for (let i = 0; i < w.length; i++) {
+    if (VOWELS.includes(w[i])) for (const v of VOWELS) if (v !== w[i]) add(w.slice(0, i) + v + w.slice(i + 1), 'vowel');
+    if (/[bdfglmnprst]/.test(w[i]) && w[i] !== w[i + 1] && w[i] !== w[i - 1] && i) add(w.slice(0, i + 1) + w[i] + w.slice(i + 1), 'double');
+    if (i && w[i] === w[i - 1]) add(w.slice(0, i) + w.slice(i + 1), 'double');
+  }
+  const seen = new Set();
+  return out.filter(([s]) => !seen.has(s) && seen.add(s));
+}
+// a made-up spelling must never look rude or like slang (sux, assk): those are dropped too
+const RUDE = /sux|suk|ass|hore|nig|cum|tit|dik|dic?k|fuk|fuc|sh[iy]t|sex|piss|poo|pee|fag|crap|butt|bum|dam|hel+$|kil|ded|die|gun|fat|dum|stup|hate|ugl/;
+const MISS_WEIGHT = { sound: 4, swap: 3, drop: 2, double: 2, vowel: 1 };
+function pickWeighted(list, n) { // [[item, weight]], without repeats
+  const out = [], l = list.slice();
+  while (out.length < n && l.length) {
+    let r = Math.random() * l.reduce((t, x) => t + x[1], 0), i = 0;
+    while ((r -= l[i][1]) > 0 && i < l.length - 1) i++;
+    out.push(l.splice(i, 1)[0][0]);
+  }
+  return out;
+}
+// letters a child could plausibly write in that spot: same shape, same sound, the other vowels
+function letterCands(ch) {
+  if (VOWELS.includes(ch)) return [...VOWELS].filter(v => v !== ch);
+  return [...new Set([...(LOOKALIKE[ch] || ''), ...(VOICING[ch] || ''), ...(SAME_SOUND[ch] || []).filter(x => x.length === 1)])].filter(c => c !== ch);
+}
+function swMissing(w, n) {
+  for (const i of shuffle(range1(w.length).map(i => i - 1))) {
+    if (!/[a-z]/.test(w[i])) continue;
+    const fill = c => w.slice(0, i) + c + w.slice(i + 1);
+    const ok = c => !isReal(fill(c));
+    let wrong = take(letterCands(w[i]).filter(ok), n - 1);
+    if (wrong.length < n - 1) wrong = [...wrong, ...take([...COMMON].filter(c => c !== w[i] && !wrong.includes(c) && ok(c)), n - 1 - wrong.length)];
+    if (wrong.length === n - 1) return { i, right: w[i], wrong };
+  }
+  return null;
+}
+GEN.sightwords = (g, pos) => {
+  const bands = SW_GRADE[Math.min(g, 3)], band = bands[Math.min(bands.length - 1, Math.floor(pos * bands.length))];
+  const n = g === 0 ? 3 : 4;
+  // a very short word may have too few honest distractors for one form: try the other form, then another word
+  let w, m, wrong;
+  for (let tries = 0; tries < 30; tries++) {
+    w = pick(SW[band]);
+    const miss = () => (m = swMissing(w, n)), spell = () => (wrong = pickWeighted(misspellings(w).filter(([s]) => !isReal(s) && !RUDE.test(s)).map(([s, k]) => [s, MISS_WEIGHT[k]]), n - 1)).length === n - 1;
+    m = null; wrong = null;
+    if (pos < 0.5 ? miss() || spell() : spell() || miss()) break;
+  }
+  const tags = ['sw-' + band];
+  if (SW_TRICKY.has(w)) tags.push('sw-tricky');
+  if (m && (pos < 0.5 || !wrong || wrong.length < n - 1)) {
+    tags.push('sw-missing'); if (VOWELS.includes(m.right)) tags.push('sw-vowel');
+    const shown = w.slice(0, m.i) + '_' + w.slice(m.i + 1);
+    return { view: () => h('div', { class: 'vars' }, h('div', { class: 'mword', 'aria-label': shown.replace('_', ' blank ') }, [...w].map((c, i) => i === m.i ? h('span', { class: 'mgap' }) : h('span', null, c))), sub('Which letter is missing?')),
+      ans: mcAns(m.right, m.wrong), reveal: m.right + ' (' + w + ')', key: 'swm' + w, text: `Missing letter: ${shown}`, tags,
+      hint: `Read it out loud with each letter. Which one makes the word "${shown}" look right?` + (SW_TRICKY.has(w) ? ' This is a tricky word: it does not sound the way it looks, so you learn it by sight.' : '') };
+  }
+  tags.push('sw-pick');
+  return { view: () => h('div', { class: 'vars' }, lines('Which word is spelled right?', true)),
+    ans: mcAns(w, wrong), reveal: w, key: 'swp' + w, text: 'Which is spelled right? ' + shuffle([w, ...wrong]).join(' / '), tags,
+    hint: `It has ${w.replace(/'/g, '').length} letters and starts with "${w[0]}".` + (SW_TRICKY.has(w) ? ' It is a tricky word: picture how it looks in a book.' : ' Sound out each one slowly.') };
+};
+
+/* ---------- Spelling (K–8, letter tiles). One line per word: "word tags|sentence", or "@word tags" for a word
+   whose picture is in images/ (count-word.png). Picture words start with empty boxes; a sentence word shows its
+   first letter and the sentence with the word blanked. Canadian spelling. ---------- */
+const SPELL_SRC = [
+`@cat cvc
+@dog cvc
+@bus cvc
+@pig cvc
+sun cvc|The ___ is up in the sky.
+hat cvc|I put a ___ on my head.
+bed cvc|I sleep in my ___.
+cup cvc|I drink milk from a ___.
+hen cvc|The ___ sat on her eggs.
+box cvc|The toys go in the ___.
+fox cvc|The red ___ ran into the woods.
+bug cvc|A little ___ sat on the leaf.
+jam cvc|I like ___ on my toast.
+mop cvc|Dad cleans the floor with a ___.
+net cvc|She caught a fish in her ___.
+pen cvc|I write with a ___.
+map cvc|The ___ shows us the way.
+bat cvc|Hit the ball with the ___.
+log cvc|The frog sat on a ___.
+pot cvc|Mom cooks soup in a ___.
+ten cvc|I have ___ fingers.
+six cvc|Five and one make ___.
+red cvc|A stop sign is ___.
+big cvc|An elephant is very ___.
+hot cvc|The fire is ___.
+wet cvc|The rain got me all ___.
+run cvc|I can ___ fast.
+sit cvc|Please ___ on the mat.
+hop cvc|A bunny can ___.
+fan cvc|Turn on the ___ when it is hot.
+van cvc|We rode in a ___.
+mud cvc|The pig rolled in the ___.
+leg cvc|I hurt my ___ when I fell.
+rug cvc|The cat sleeps on the ___.
+web cvc|The spider made a ___.`,
+`@duck ck
+@frog blend
+@block blend ck
+@ball ll
+@fish dig
+@star blend
+clap blend|___ your hands to the music.
+flag blend|The ___ of Canada has a red maple leaf.
+drum blend|Bang on the ___.
+swim blend|Fish can ___.
+crab blend|A ___ walks sideways.
+sled blend|We rode the ___ down the snowy hill.
+stop blend|Cars must ___ at a red light.
+plum blend|A ___ is a purple fruit.
+milk blend|Cows give us ___.
+nest blend|The bird sat in its ___.
+hand blend|Hold my ___ when we cross.
+jump blend|Frogs can ___ high.
+snack blend ck|I eat a ___ after school.
+black blend ck|Crows are ___.
+truck blend ck|The ___ carried the logs.
+sock ck|I lost a ___ in the wash.
+kick ck|___ the ball into the net.
+neck ck|A giraffe has a long ___.
+rock ck|I threw a ___ into the lake.
+bell ll|The school ___ rang.
+doll ll|She has a ___ with long hair.
+hill ll|We ran up the ___.
+shell dig ll|I found a ___ on the beach.
+smell blend ll|Flowers ___ nice.
+miss ll|I ___ my grandma.
+puff ll|The wolf will huff and ___.
+ship dig|The ___ sailed across the sea.
+chin dig|My ___ is below my mouth.
+chop dig|___ the carrots into pieces.
+lunch dig|We eat ___ at noon.
+bath dig|I take a ___ before bed.
+moth dig|A ___ flew to the light.
+then dig|First we eat, ___ we play.
+think dig|I ___ it will rain.`,
+`@cake sile
+@train team
+@sheep team
+@tree team
+@boat team
+@spoon team
+@grapes sile
+bike sile|I ride my ___ to school.
+kite sile|The ___ flew high in the wind.
+home sile|After school I go ___.
+rope sile|We jumped over the ___.
+cube sile|An ice ___ is cold.
+game sile|Let's play a ___.
+lake sile|We swam in the ___.
+nine sile|Five and four make ___.
+smile sile blend|Your ___ makes me happy.
+bone sile|The dog chewed a ___.
+hope sile|I ___ it is sunny tomorrow.
+flute sile blend|She plays the ___ in the band.
+rain team|Take an umbrella in the ___.
+mail team|A letter came in the ___.
+paint team|We ___ pictures in art class.
+snail team|The ___ moves very slowly.
+feet team|I have two ___.
+green team|Grass is ___.
+seed team|Plant a ___ in the dirt.
+sleep team|I ___ in my bed at night.
+team team|Our ___ won the game.
+beach team|We built a sandcastle at the ___.
+coat team|Wear your ___ in the cold.
+road team|Look both ways before you cross the ___.
+soap team|Wash your hands with ___.
+toast team|I had ___ for breakfast.
+snow team|In winter, ___ covers the ground.
+play team|Let's ___ outside.
+moon team|The ___ shines at night.
+food team|We need ___ to grow.
+queen team|The king and ___ live in a castle.`,
+`@rocket syl2
+@candle syl2
+@lemon syl2
+@apple syl2
+@cookie syl2
+@crayon syl2
+@cupcake syl2
+@balloon syl2
+@flower syl2
+night ight|Owls hunt at ___.
+light ight|Turn on the ___, please.
+bright ight|The sun is very ___.
+right ight|Raise your ___ hand.
+flight ight|Our ___ to Toronto leaves at noon.
+tight ight|My old shoes are too ___.
+fright ight|The loud thunder gave me a ___.
+sight ight|The rainbow was a pretty ___.
+garden syl2|We grow carrots in our ___.
+basket syl2|Put the eggs in the ___.
+window syl2|Look out the ___.
+happy syl2|A smile means you are ___.
+rabbit syl2|The ___ has long ears.
+kitten syl2|A baby cat is a ___.
+puppy syl2|A baby dog is a ___.
+picnic syl2|We ate lunch on a blanket at the ___.
+winter syl2|___ is the coldest season.
+summer syl2|___ is the hottest season.
+yellow syl2|Bananas are ___.
+monkey syl2|The ___ swung from the tree.
+sister syl2|My brother and my ___ are twins.
+hockey syl2|We play ice ___ at the rink.
+mitten syl2|I lost one ___ in the snow.
+pumpkin syl2|We carved a ___ for Halloween.
+birthday syl2|Happy ___ to you!
+dinner syl2|We eat ___ at six o'clock.
+button syl2|A ___ fell off my coat.`,
+`@dinosaur multi
+@elephant multi
+@octopus multi
+@butterfly multi
+@strawberry multi
+@watermelon multi
+@banana multi
+city soft|Vancouver is a big ___.
+circle soft|A wheel is shaped like a ___.
+dance soft|We ___ to the music.
+mice soft|The cat chased the ___.
+centre soft ca|Stand in the ___ of the room.
+pencil soft syl2|Sharpen your ___.
+fence soft|The dog jumped over the ___.
+space soft|Astronauts fly into ___.
+juice soft|I drink apple ___ in the morning.
+giant soft|The ___ was taller than a house.
+page soft|Turn to the next ___ of the book.
+cage soft|The bird sang in its ___.
+large soft|An elephant is very ___.
+orange soft|A pumpkin is ___.
+giraffe soft|A ___ has a very long neck.
+huge soft|A whale is ___.
+magic soft|The wizard did a ___ trick.
+gentle soft|Be ___ with the baby.
+danger soft|The sign warned us of ___.
+engine soft|The car's ___ was loud.
+cereal soft|I eat ___ with milk.
+village soft|The ___ had only ten houses.
+bridge soft|We walked across the ___ over the river.
+colour ca|Red is my favourite ___.
+favourite ca multi|Pizza is my ___ food.
+neighbour ca|My ___ lives next door.`,
+`hopping dbl suf|The bunny is ___ across the yard.
+running dbl suf|She is ___ in the race.
+swimming dbl suf|We went ___ in the pool.
+stopped dbl suf|The bus ___ at the corner.
+planned dbl suf|We ___ a trip to the mountains.
+biggest dbl suf|That is the ___ pumpkin I have ever seen.
+sitting dbl suf|The cat is ___ on the mat.
+shopping dbl suf|We went ___ for new shoes.
+clapped dbl suf|Everyone ___ at the end of the show.
+dropped dbl suf|He ___ his ice cream cone.
+travelling dbl suf ca|We are ___ to Ottawa this summer.
+cancelled dbl suf ca|The game was ___ because of rain.
+hoping suf|I am ___ for a snow day.
+making suf|We are ___ cookies.
+happiness suf|Her face was full of ___.
+careful suf|Be ___ with the scissors.
+quickly suf|The rabbit ran ___.
+sadness suf|Tears showed his ___.
+helpful suf|Thank you for being so ___.
+colourful suf ca|The rainbow is very ___.
+beautiful suf|What a ___ sunset!
+happier suf|I feel ___ today than yesterday.
+unhappy pre|The lost puppy looked ___.
+unlock pre|Use the key to ___ the door.
+rewrite pre|Please ___ your messy sentence.
+preview pre|We watched a ___ of the movie.
+dislike pre|I ___ cold soup.
+disagree pre|We ___ about which team is best.
+misspell pre|Check your work so you don't ___ words.
+untidy pre|My room is messy and ___.`,
+`behaviour ca|The class had great ___ on the field trip.
+honour ca|It is an ___ to meet you.
+labelled dbl suf ca|She ___ every jar in the kitchen.
+jewellery ca|She keeps her rings in a ___ box.
+theatre ca|We saw a play at the ___.
+metre ca|A ___ is one hundred centimetres.
+litre ca|We bought a ___ of milk.
+cheque ca|Grandma paid with a ___.
+defence ca|Our team has a strong ___.
+practise ca|I ___ piano every day.
+grey ca|The sky was dark and ___.
+impossible pre suf|It is ___ to lick your own elbow.
+incorrect pre|That answer is ___.
+unusual pre|It is ___ to see snow in June.
+disappear pre|The magician made the rabbit ___.
+mistake pre|Everyone makes a ___ sometimes.
+preheat pre|___ the oven before baking.
+invisible pre suf|The ghost was ___.
+comfortable suf|This chair is very ___.
+excitement suf|The crowd buzzed with ___.
+education suf|School gives you an ___.
+celebration suf|We had a big ___ for Canada Day.
+information suf|The website had lots of ___.
+dangerous suf|Thin ice is ___.
+famous suf|The singer is ___ all over the world.
+beginning dbl suf|This is the ___ of the story.
+forgotten dbl suf|I have ___ my lunch at home.`,
+`necessary long|Water is ___ for life.
+environment long|We must protect the ___.
+government long|The ___ makes the laws.
+separate long|Keep the eggs ___ from the flour.
+definitely long|I will ___ come to your party.
+knowledge silent long|Reading gives you ___.
+knife silent|Cut the bread with a ___.
+knock silent|___ on the door before you go in.
+knee silent|I scraped my ___ when I fell.
+thumb silent|I hurt my ___ in the door.
+climb silent|We will ___ the mountain.
+lamb silent|A baby sheep is a ___.
+plumber silent|The ___ fixed the leaky pipe.
+doubt silent|I ___ it will snow in July.
+island silent|An ___ has water all around it.
+wrist silent|She wears a watch on her ___.
+answer silent|Raise your hand to ___ the question.
+listen silent|___ carefully to the teacher.
+castle silent|The king lived in a ___.
+column silent|Add the numbers in each ___.
+autumn silent|Leaves fall in ___.
+gnome silent|A garden ___ stood by the flowers.
+rhythm long|Clap to the ___ of the song.
+calendar long|Mark the date on the ___.
+temperature long|The ___ dropped below zero.
+vegetable long|A carrot is a ___.
+library long|Borrow a book from the ___.
+dictionary long|Look up the word in the ___.`,
+`accommodate long dbl|The hotel can ___ fifty guests.
+embarrass long dbl|Please don't ___ me in front of my friends.
+occurrence long dbl|Snow in May is a rare ___.
+conscience long|My ___ told me to tell the truth.
+millennium long dbl|A ___ is one thousand years.
+recommend long|I ___ this book to everyone.
+achievement long|Finishing the marathon was a huge ___.
+mischievous long|The ___ kitten knocked over the vase.
+restaurant long|We ate dinner at a ___.
+vacuum long|___ the carpet before the guests arrive.
+privilege long|Voting is a ___ and a responsibility.
+guarantee long silent|I ___ you will love it.
+conscious long|He was ___ of everyone watching him.
+pronunciation long|Check the ___ of the word in the dictionary.
+questionnaire long dbl|Please fill out this ___.
+manoeuvre long ca|The pilot made a tricky ___.
+neighbourhood long ca|Our ___ has a big park.
+licence ca|You need a ___ to drive a car.
+catalogue ca|We ordered a coat from the ___.
+humorous long|The ___ story made us laugh.
+psychology silent long|___ is the study of the mind.
+pneumonia silent long|He was sick with ___ for weeks.
+solemn silent|The ceremony was quiet and ___.
+foreign silent|She speaks a ___ language.
+exaggerate long dbl|Don't ___: it wasn't a hundred dogs!
+committee long dbl|The ___ voted on the plan.
+independent long|A cat is a very ___ pet.`];
+const SPELL = SPELL_SRC.map(src => src.split('\n').map(line => {
+  const [head, sentence] = line.split('|'), [w0, ...tags] = head.trim().split(' ');
+  const pic = w0[0] === '@', word = pic ? w0.slice(1) : w0;
+  return { word, pic, sentence: sentence || null, tags: tags.map(t => 'sp-' + t) };
+}));
+const SP_TIP = [['sp-ca', 'Canadian spelling! Watch for -our (colour), -re (centre) and a double l (travelling).'],
+  ['sp-dbl', 'Short vowel and one consonant at the end? Double the consonant before adding the ending (hop → hopping).'],
+  ['sp-silent', "This word has a letter you can't hear."], ['sp-ight', 'In -ight, the g and h are silent.'],
+  ['sp-soft', 'A c or g before e, i or y usually makes its soft sound (city, giant).'], ['sp-sile', 'A silent e at the end makes the vowel say its own name.'],
+  ['sp-team', 'Two letters team up to make one vowel sound.'], ['sp-pre', 'Find the base word, then add the part at the front.'],
+  ['sp-suf', 'Find the base word, then add the ending.'], ['sp-ck', 'After a short vowel, the k sound at the end is spelled with two letters.'],
+  ['sp-ll', 'After a short vowel, an l, s or f at the end is often doubled.'], ['sp-dig', 'Two letters work together to make one new sound.'],
+  ['sp-blend', 'Two consonants sit side by side, and you can hear both of them.'], ['sp-multi', 'Clap it out and spell one beat at a time.'],
+  ['sp-syl2', 'Clap it out: two beats. Spell one beat at a time.'], ['sp-long', 'Break it into chunks and spell one chunk at a time.'],
+  ['sp-cvc', 'Say it slowly: three sounds. The middle one is a vowel (a, e, i, o, u).']];
+// decoy tiles: letters a child might reach for instead of one in the word, never one that would spell another real word in the boxes
+function decoys(w, n) {
+  const c = new Set();
+  for (const ch of w) { letterCands(ch).forEach(x => c.add(x)); if (VOWELS.includes(ch)) [...VOWELS].forEach(x => c.add(x)); }
+  const ok = [...c].filter(d => !w.includes(d) && /^[a-z]$/.test(d) && ![...w].some((_, i) => isReal(w.slice(0, i) + d + w.slice(i + 1))));
+  return take(ok, n);
+}
+GEN.spelling = (g, pos) => {
+  const bank = SPELL[g], from = g && chance(0.25) ? SPELL[g - 1] : bank; // a quarter of each set reviews the grade below
+  const pics = from.filter(e => e.pic), e = pics.length && chance(0.5) ? pick(pics) : pick(from);
+  const w = e.word, given = e.pic ? 0 : 1;
+  const extra = decoys(w, g === 0 ? ri(0, 1) : g <= 2 ? 1 : 2);
+  let tiles;
+  do tiles = shuffle([...w.slice(given), ...extra]); while (tiles.join('') === w.slice(given) && w.length - given > 1);
+  const tip = SP_TIP.find(([t]) => e.tags.includes(t));
+  return { view: () => h('div', { class: 'vars' }, e.pic ? enPic(w) : gapLine(e.sentence, 'sent'), sub(e.pic ? 'Spell the word.' : 'Spell the missing word.')),
+    ans: { kind: 'tiles', word: w, given, tiles }, reveal: w, key: 'sp' + w,
+    text: e.pic ? `Spell the picture word (${w})` : 'Spell the missing word: ' + e.sentence, tags: e.tags,
+    hint: (tip ? tip[1] + ' ' : '') + (given ? `It ends with "${w[w.length - 1]}".` : `It starts with "${w[0]}".`) };
+};
+
+/* Every word the banks use is real; EN_REAL adds the other real words the distractor rules could produce. */
+const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
+const EN_REAL = new Set(`
+ab abe abort abound abut aby ac ace ack acme ad add ade aery afr ag age ah ahem aid aide ail aim ait al ala alack alain alb ale alf ali alight allays alp alt alter alum
+alway ample amy ana ang ann ans ant ap apace ape apply apter ar ara arab arc aright ark arm aro arr art arum asa ash aske asp ass aster atm atop ats au aug auk aust av
+ave aver avery aw awe awk awl awn awry ax axe aye ba baa baal bach back bad bade badness bag bagh bah bail bain bake baking bala bald bale bali balk balm ban band bane
+banger bap bar barden barge barry bas bash basked basset bast bate bats batt batter batu bawl bay bc bea bead beal beam bean beat beater beath bec beck bee beeb beech
+beef beep beer bees beet beg being bel bela belch belg bellow belo belt bely ben bench bent bere berl bern bert bes bess bet beth bets bette betted bettor bey bf bfs bi
+bib bic bid bide bight biko bile bilk bill bim bin bind bine bing bio bis bit bite bitten bitter bitton bix biz bk bl blag blank blat blean bled bleep blight bling bloch
+blocs blower blown blu blub blum blur bo boa boar boas boast bob bock bod bode bog boing bold bole boll bolt bona bond bong bonk bonn bono bony boo book bookie boon boot
+bop bopping bore bork bose bosh bot bots bott bound bout bow boy bps bq br brain brat brawn bree bren bridle brig brigg brine brink briny brock brow browne brows brum bs
+btu bu bub buch buck bud buff buj bull bum bummer bump bumpkin bun bunch bunny bur burt burton bust bute butt butter buxton bx bxs bye bys byth ca cab cad cafe cagy cain
+caking cal calc calender calf cali calk calm caln calx cam camp camry cams canceller cane cann cant cantle caol cap cape car carden cardle care carey carl carly carm
+carny carr carrie cartful cary casale case cash casket cast cattle cave caw cay ce cell cent centra centro cep cerebration cf chan chap chapped chat che cheep chem chen
+chge chia chic chink chip chis chit chiu choc choe choi chol chopping chose chou chow cid cig cine cis cit cite clack clad clam clamped clan clapper clasped claw clay
+clear cleat clime clip clipped clock clod clop clopped clue clumber clute cm co coal coast coax cock cod codd code coe coed cog coin coke col cola cole coli coll coln
+colo cols colt columb com coma comb comfortably comm committed committer como comp con cone cong cont coo cook coolie coon coop coot cootie cop cope coping copping copt
+cor cord core cork cost cot cote coull cound cove cow cox coxe cr crag cram crap crapes crapped craton craw cray cree crib crop cropped crow crown cry cs ct ctn cu cub
+cuba cubs cuby cud cue cuff cul cull cum cunning cunny cur cure curry curt cust cute cuz cwt cyme da dad dade dag dagger dam dame dan danae dancer dander dandle dane
+danged danker danse dante dap darger dash dave dawn day db dc dd de dead deb deck dee deed deep dees defense deg dell demon den dent der des deum dew dhow di dice dick
+die dies dig dike dill dim din dinder dine ding dink dinker dinned dinnet dio dip dir dis dish diss diu div dive dix dmg dob dobs doc dock docket docs doe doek doel doer
+doge dogs doh doing dole dolour dolt dom dome don don's dona donat donee dong donkey donn donne donner dons doo dope doping dore dork dorn dos dose doss dot dote doth
+dots dour dove dow downe dox doz doze dr drab drag drain dram drank drapes drat drax dray drew drey dripped drooped dropper drown drub drug drunk dry ds du duct dud dues
+duff dug dull dummer dump dun dunce dune dunk dunner dunning dunny duppy dusk dust dutton dy dyck dyes dyne dz ea ear eas east eau eave eben eery eff eh eid eike eld ell
+elute ely em emery emile en end ender er ere es esk est et eta eur ever evers evert ext fa fab fac fact fad fade fag fah fail fain faint fake faking fala falk fame fanny
+fare farl farm farr fart fas fash faso fass fat fats fav fave fax fay fe feat feb fed fee feed feel fees fell fellow felt fen fend fenny fer fest fetter fever few fey ff
+fi fide fie fife fig fight file fill fin fine fink finn finny fino fins fir fire firs fis fisc fisk fist fit fitting fix fl fla flab flack flak flan flap flapped flat
+flaw flax flay fled flo flock flog flowed flt flu flue fluke flume fluty fm fob foe foes fog fol fold foll fond foo fool foos foot fop fopping ford fore fork form foul
+fount foy fr fra frag free fret frey fridge frig fring frink fro frome fromm fros frow frown fry fs ft fuck fuel fug fun fund fundy funky fur furl fut fwy ga gad gage
+gail gain gale gall galloon gama gamy ganger gap gape gappier gappy gar gardin garry garten gas gash gasket gate gauden gay gaye gaze gb gd ge gee geed gees gel gem gen
+gent gently geo geos ger gere getter gever ghat gibe gide gig gill gish git gite gk glack glean gled gley glow glower glue glum gm goa goad goat gob gobs god gods goer
+gog gold gone gong goo goode goof gook goon goop goss goth gould gov gown goy goys gr grab graces grades grain grange grant grapey graphs grates gravelling graves gray
+grazes greed greek greene greer greet greg grene grep grew gripes grist grog grok gropes grot ground grown gs gt guff gull gump gun gunning gunny guppy gus gust gut guy
+gy gyve ha hade hag hail haj hake hal hald hale hall ham hame han hana handle hang hanger hank hann hans hap haply happiless happing hard harden hare harm harpy harry
+hart hash hast hate hath haugh haw hay haze hb head heap heb hebe heck heed heep heh hei held hell helm hem heme hemp hence hep hera herb herd herl herm hero herr hers
+hes hever hew hex hey hf hg hgt hi hick hickey hid hide hie hike hila hilt hind hine hing hinter hip hippier hipping hippy hire hirst hiss hit hitting hive hix hm hmm ho
+hob hoc hock hocked hod hoe hoed hoeing hoes hog hoke hoking hole holing holm hols holt holy homing homo hon hone hong honing hoo hood hooe hook hookey hoon hooping hopf
+hopi hops hos hose hosing hotkey hound hour hove howe hoy hp hr hrs hs ht hts huck huff hug hugh hugo hugs hull hum hume hummer hump hun hunch hunt hurd hurl hurn hus hut
+hutt hutton hwy hype hyping hz ia iain iamb ian id ids ifs ii ill impassible impossibly ince ind info ingo inland inly inn ins int intl intu invisibly inyo io ir ire
+iring ise ito iv iver iwo ix jab jade jag jah jail jain jake jamb jame jan jap jar jat jaw jay jed jeep jell jen jest jet jew jewellers jig jill jim jive jo jock jockey
+jog jong jot jr jug juicy jun jut juts kail kalendar kame kan kant kate kath kay keck kee keef keek keel keen keg kelp kemp ken kent keven kew kibe kid kidd kike kill kim
+kin kine king kink kino kins kirk kiss kit kith kits kitt kitted kittel kitting kittle klay klee km kn knack knew knick knob knook knop knot knowe knox ko kong kook kr
+krum ks kt kummer kurt kus ky labeller lace lad lade lag laid laigh lain lam lama lame lamp lams lance land lane lang lange langer lap lapelled largo largs largy larne
+larry larue las lase lash last lat late lath laue lave law lay laze le lea leach lead leck led lee leet leh lei leman len lench lent leo les lest lett letter lev leven
+lever lew lex ley lez libelled libre lice license lick lid lie life limb lime linch lind line ling linter lire liss listed lister liston lit lite lithe livy lix llay ln
+lo load lob lock locket loe loll lomb lome lon lone longe loo looe loom loon loop loos loot lop lope loping lopping los lot loth lou lough lound lour love low lox loy lr
+ls lt lube luck luff lug luge luke lull lump lumpkin lung lurch lust lutton lynch lyng ma mabe mac mace mach macing macy mad madness mads mae mafic mag mage mah mai maia
+maid maik maim main maj maki mako male malic mall mam man mana manana mane manger mani manic mank mann manny mans manu manx mao mar marden mare marge marl marry mary mas
+mash mass mast mat mate math mating maty mau maul maw mawe mawing max maxing maying maze mazing mazy mb mc md mead meare mech med mede mee meed meet meg mellow men meon
+mere mery mes mess met meth metro mew mg mi mica mich mick mics mid might mike miking mila mild mile milf mill millage milo mils milt mime mind mine ming mink mins minter
+mire mirk misc mise mislike mismake misspelt mist mister mite mitre mitton mix mk ml mm mn mo moan moat mob mock mod mode moe moen mog moi moil moke mold moll mom mon
+monken moo mood moog moor moos moot mope moping mopping morn mos mosh moss most mot mota mote moto mots mott mould mound mow mown mox moy mp mr ms mt mu muck muff mug
+mull mum mummer mun munch muon mus muse mush musk muss mutt mutton mux myst myth na nail nam name nan nance nant nap nappier nappiness nappy nar nash nat nave nay nb nd
+ne neat neb ned nee need neen neep neg nei nek nell nene neo neot nerk nery ness nett netter neut nev newer newt next nez ng ni nice nick nighy nike nile nina nit nitre
+niue nix nm nob nock nod noe noes nok noll nome non none nook nookie noon nope nor nos note noth nov np ns nu nuder nuff null nump nun nus nut oa oaf oake oar oast oat
+oath ob oct odd ode oden oder odes odt oft oh oher oho oi oily ola ole olean olen olum om omen oner onn ono ont onto oof op ope oped opel opes opt oranga orangs ord ore
+oren orly orr os ouch oud ouen oust oven overy ow owe owen owl ox oxen oxer oxt oy oz pace pack pad pago paid pail pain paine pains pale pall pam pan pane pant pap pape
+pappy par pare parry pas pash past pat pate path pave paw pay pct pea peach pease peck pee peed peen peep peg pei pell pence pent pentre pep peppy per pere pest pet
+petter petty pew pf phat phis pho pic pica pico picric pics pict pie pike pill pillage pin pine ping pink pinner pinter pio pionic pip pirk pis pish piss pit pith pitting
+pity pix pkg pkt plained plan planked planner planted plat plean pleas plight ploy plug plumbed plumier plummer plumper plus ply pm pneumonic po pock pocket pod poe poi
+point pol poll pom pone pong poo poon pop pope popping poppy pork pound pour pow pox pp pr practice pray pre preen prey prink print prog prom propped prow pry pt pu pub
+puck pud pug pule pulp pulpy pump pun punch punning pup purl pus putt puy pvt pwn qing qis qr qt qts quean queer quern ra rab rabbet rabbis rack racket rad rae rag rage
+rah rai raid rail raj rake raking ram rand randle ranger rann rant rao rap rape rash rat rath rave raw ray rd re rea reach readd real ream reap rear reay rec recd reck
+recommand rede reed ref reg reid rein rel rem ren rend rent rep res rest ret rev rewrote rex rey rf rho rhumb ribbit rice rick rid rids rife rig rile rill rim rime rind
+ring ripe rise rite rive rm rn roam roan roar roast robe roch rocked rocker rod rodd rode roes role roll rome ron rood rook rookie roping ropy rose rot rote roth roue
+rove row rowe royd rs rt rte ru rub rube ruck rude rue ruff rui ruin ruining rum rummer rump rune runny rust rut rux ry ryde sa saar sac sack sad sade sag sage sail saint
+sake sal salk sam same san sand sang sanger sant sap sappier sappiness sappy sarge sash sat save sax saye sb sc scar scart scow se sea seam sear seb sec seek seem seen
+seep seer sees sell semen sen send sent sep seq sere set setter setting sever sew sex sf sg sgt sh shack shale shalt shaly shank shap shat shaw shawl shed sheen sheer
+sheet shelf shem sheol shere shew shh shi shia shill shim shimming shin shipping shit shite shiv shod shoe shoo shop shopped shor shot shy si siar sib sic sice sick sid
+side sieg sifter sifting sig sighs sign silk sill sillage silting sim simmer sin sina sine singe sinh sink sinn sinner sins sinter sion sip sir sis site sith sitter skid
+skim skimming skip sky slack slag slap slapped slay sleek sleet slew sley slid slight slim slimming slip slop slopped slopping slow slower slue slum slumber sly sm smack
+smale smalt smart smelt smily smite sn snap snark snarl sneck snell snick snip snob snog snot soak soar soay socket soke sold sole soma somme son sone song sool soot sop
+sopping sore sorn sot sou souk sound soup sour sow sowe sown soy sp spade spake spall spar spare spate sped spell spice spile spn spoof spook spool spoor spy sq sr st
+stab stack stag stall stan stara stare stark starr stars stat stay ste steep step stepped stert stile stir stoa stomped ston stooped stopper stopping stow sty su sub such
+suck sue sued sui sum summed sumner sump sumter sung sunning sunny sup sutton sven svn swam swap swart sway swed sweep swell swig swiz swoon swum syed syn ta tad tail
+tain taint taking tale talk tall tam tame tan tank tao tap tape tar tare taree tarry tash tat tate taw tawe tay tb tc te tea teach teak teal tear teas teat tec teck ted
+tee teed teem teen tel tenn tent term test tet tetter tew tex tey th thad thai thain than thane thanh thant thar thaw thea thebe thee thees theia theme theo therm thew
+thick thin thine thing thins tho thole thom thore threw throe thu thump thunk thus thy ti tick tide tie tike till tillage tim tin tine ting tiree tit titre tittle tl tm
+tn toad toady tock tod toddy toe toes tog toi toing tokay toke told toll tom tome ton tone tong took toon top tope toping topping tor tos tot tour tov tow town tox toy tr
+track trail trait tram trank treen tref trek trey trick tring trite trow truce true trunk ts tu tuam tube tuck tue tuff tug tull tumorous tun tunny tur tut twain twat
+twee twink twp ty tyke tyree udder uh uig um undock unto ur urey urn usk usu ut ute uwe vac vail vain val valk vance var varden vary vast vat vax veep veg vegetably ven
+vent ventre veny vera verb vere vern vero vert vest vet vetter vice vick vid vig vim vine vis von vow vs vt vug wabbit wac wack wad wade waen waft wag wage wai wail wain
+waist wait waite wake waking wald wale wall walloon walt walz wan wand wane wang wank wann war ward warden ware wark warn warp warr wars wart wary wasp wass wast wath
+watt waugh wav wave wax way wea weal wed wee weed ween weep weer weft wei weld wellow welt wem wen wend wenn wens wept wert west wetter weyl wham whau whee whet whew whey
+while whine whip whist whit whits whoo whop whopping whore whose whyte wick wide wig wight wil wild wile wilf wilt wily wincer wind winder wine wing winger winier winker
+winner winnow wire wis wisc wise wisp wist wit withe wits witt witten witter witting wive wix wk wm woad woes wog wok wold won won't wong wonk wont woo wood wop word wore
+worf world worm worn wort wot wound wow wren wrest wright wring writ writs wrote wry wt wu wyo wyre xe xes xis xix xor yam yan yap yarm yaw yay yb ye yea yee yell yelp
+yen yep yer yest yet yew yid yo yob yockey yom yon yong york yous yow yr yrs ys yuck yup yurt zany zap zappier zappy zed zen zest zine zing zit zn zone zoo zr zs zug
+`.split(/\s+/).filter(Boolean));
+function isReal(s) { return EN_KNOWN.has(s) || EN_REAL.has(s); }
+
+/* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set.
+   pos (0 to just under 1) is how far through the set this question is: English ladders climb within a set. */
+function makeQuestion(g, types, seen, pos = 0) {
   let q;
   for (let i = 0; i < 25; i++) {
     const type = pick(types);
-    q = GEN[type](g);
+    q = GEN[type](g, pos);
     q.type = type;
     if (!seen.has(q.key)) break;
   }
@@ -1545,7 +2196,13 @@ function makeQuestion(g, types, seen) {
    Screens
    ============================================================ */
 const app = $('#app');
-const UI = { gi: 0, types: null, typesTouched: false, returnTo: 'subjects', keypadOn: false, session: null,
+const SUBJ = {
+  math: { title: 'Mathematics', typeLabel: 'Type of Math', types: TYPES, defaults: DEFAULT_TYPES },
+  english: { title: 'English', typeLabel: 'Type of English', types: EN_TYPES, defaults: DEFAULT_EN, families: EN_FAMILIES },
+};
+const LIVE_TOPICS = Object.keys(SUBJ);
+// the grade is shared between subjects; each subject keeps its own type picks
+const UI = { gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false } }, returnTo: 'subjects', keypadOn: false, session: null,
   dash: { topic: 'math', grade: 'All', range: 'week', from: null, to: null } };
 let cur = null, curName = '';
 
@@ -1614,59 +2271,69 @@ SCREENS.main = () => {
       h('button', { class: 'btn giant', onclick: () => { Sound.startMusic(); go('subjects'); } }, 'Start')));
 };
 
-/* ---------- subject select (spec layout 5: Math banner + coming soon group) ---------- */
+/* ---------- subject select: spec Layout 1, the final 2×2 grid (live subjects raised, the rest faded as coming soon) ---------- */
 SCREENS.subjects = () => {
-  const soon = t => h('div', { class: 'soonrow', 'aria-disabled': 'true' }, h('span', null, t), h('span', null, 'Coming soon'));
+  const card = t => LIVE_TOPICS.includes(t)
+    ? h('button', { class: 'btn subjcard', onclick: () => go(t + 'Menu') }, TOPIC_NAMES[t])
+    : h('div', { class: 'subjcard soon', 'aria-disabled': 'true' }, h('span', null, TOPIC_NAMES[t]), h('small', null, 'Coming soon'));
   return h('div', { class: 'screen' },
     topBar('main', 'Pick a Subject'),
-    h('main', { class: 'body scroll' },
-      h('div', { class: 'subjects' },
-        h('button', { class: 'btn subj-math', onclick: () => go('mathMenu') }, 'Mathematics'),
-        h('section', { class: 'soon', 'aria-label': 'Coming soon' }, soon('English'), soon('Science'), soon('Coding')))),
+    h('main', { class: 'body subjbody' }, h('div', { class: 'subjgrid' }, TOPICS.map(card))),
     toolbar('subjects'));
 };
 
-/* ---------- math menu: grade column | type column | giant start ---------- */
-SCREENS.mathMenu = () => {
-  if (!UI.types) UI.types = new Set(DEFAULT_TYPES[UI.gi]);
+/* ---------- subject menu (Math and English): grade column | type column | giant start ---------- */
+SCREENS.mathMenu = () => subjectMenu('math');
+SCREENS.englishMenu = () => subjectMenu('english');
+function subjectMenu(subj) {
+  const C = SUBJ[subj], P = UI.pick[subj], names = Object.fromEntries(C.types);
+  if (!P.types || !P.touched) P.types = new Set(C.defaults[UI.gi]);
   const gradeCol = h('div', { class: 'grades', role: 'radiogroup', 'aria-label': 'Grade' });
-  const typeCol = h('div', { class: 'types', role: 'group', 'aria-label': 'Type of Math' });
+  const typeCol = h('div', { class: 'types' + (C.families ? ' fam' : ''), role: 'group', 'aria-label': C.typeLabel });
   const startSub = h('small');
+  const typeBtns = [];
   const paint = () => {
     [...gradeCol.children].forEach((b, i) => { b.classList.toggle('on', i === UI.gi); b.classList.toggle('white', i !== UI.gi); b.setAttribute('aria-checked', i === UI.gi); });
-    [...typeCol.children].forEach(b => { const on = UI.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
-    const names = TYPES.filter(([k]) => UI.types.has(k)).map(([, n]) => n);
-    startSub.replaceChildren(h('span', null, gradeName(GRADES[UI.gi])), h('span', null, typesSummary(names)));
+    typeBtns.forEach(b => { const on = P.types.has(b.dataset.t); b.classList.toggle('on', on); b.classList.toggle('white', !on); b.setAttribute('aria-pressed', on); });
+    startSub.replaceChildren(h('span', null, gradeName(GRADES[UI.gi])), h('span', null, typesSummary(C.types.filter(([k]) => P.types.has(k)).map(([, n]) => n))));
   };
-  GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!UI.typesTouched) UI.types = new Set(DEFAULT_TYPES[i]); paint(); } }, gradeName(g))));
-  TYPES.forEach(([k, label]) => typeCol.append(h('button', { class: 'btn white', 'data-t': k, onclick: e => {
-    UI.typesTouched = true;
-    if (UI.types.has(k)) { if (UI.types.size > 1) UI.types.delete(k); else { e.currentTarget.classList.remove('nudge'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('nudge'); } }
-    else UI.types.add(k);
-    paint();
-  } }, label)));
+  GRADES.forEach((g, i) => gradeCol.append(h('button', { class: 'btn white', role: 'radio', onclick: () => { UI.gi = i; if (!P.touched) P.types = new Set(C.defaults[i]); paint(); } }, gradeName(g))));
+  const typeBtn = (k, label) => {
+    if (!names[k]) return h('button', { class: 'btn soonbtn', disabled: true, 'aria-label': label + ', coming soon' }, h('span', null, label), h('small', null, 'coming soon'));
+    const b = h('button', { class: 'btn white', 'data-t': k, onclick: e => {
+      P.touched = true;
+      if (P.types.has(k)) { if (P.types.size > 1) P.types.delete(k); else { e.currentTarget.classList.remove('nudge'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('nudge'); } }
+      else P.types.add(k);
+      paint();
+    } }, label);
+    typeBtns.push(b);
+    return b;
+  };
+  // English: the five families are headings inside the one type list, not a menu level of their own
+  if (C.families) C.families.forEach(([fam, list]) => typeCol.append(h('h3', { class: 'famh' }, fam), ...list.map(([k, l]) => typeBtn(k, l))));
+  else C.types.forEach(([k, l]) => typeCol.append(typeBtn(k, l)));
   paint();
   return h('div', { class: 'screen' },
-    topBar('subjects', 'Mathematics'),
-    h('main', { class: 'body mmbody' }, resumeBar(), h('div', { class: 'mm' },
+    topBar('subjects', C.title),
+    h('main', { class: 'body mmbody' }, resumeBar(subj), h('div', { class: 'mm' + (C.families ? ' en' : '') },
       h('div', { class: 'col' }, h('h2', null, 'Grade'), gradeCol),
-      h('div', { class: 'col' }, h('h2', null, 'Type of Math'), typeCol),
-      h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: startSession }, 'Start', startSub)))));
-};
+      h('div', { class: 'col' }, h('h2', null, C.typeLabel), typeCol),
+      h('div', { class: 'col startcol' }, h('h2', { 'aria-hidden': 'true' }, ' '), h('button', { class: 'btn start', onclick: () => startSession(subj) }, 'Start', startSub)))));
+}
 function typesSummary(names) { return names.length <= 3 ? names.join(', ') : names.slice(0, 2).join(', ') + ' + ' + (names.length - 2) + ' more'; }
-function resumeBar() {
-  const R = DB.resume;
+function resumeBar(subj) {
+  const R = DB.resume[subj];
   const types = R ? R.types.filter(k => TYPE_NAME[k]) : [];
   if (!R || !types.length) return null;
   return h('button', { class: 'btn resume', onclick: () => {
-    UI.gi = R.g; UI.types = new Set(types); UI.typesTouched = true;
-    UI.session = { g: R.g, grade: GRADES[R.g], types, n: R.n, correct: R.correct, total: R.total, seen: new Set() };
+    UI.gi = R.g; UI.pick[subj] = { types: new Set(types), touched: true };
+    UI.session = { s: subj, g: R.g, grade: GRADES[R.g], types, n: R.n, correct: R.correct, total: R.total, seen: new Set() };
     go('question');
   } }, h('b', null, 'Continue'), h('span', null, gradeName(GRADES[R.g]) + ' \u00b7 ' + typesSummary(types.map(k => TYPE_NAME[k]))), h('span', { class: 'rq' }, 'Question ' + (R.n + 1) + ' of ' + R.total));
 }
-function startSession() {
-  DB.resume = null; save();
-  UI.session = { g: UI.gi, grade: GRADES[UI.gi], types: [...UI.types], n: 0, correct: 0, total: DB.settings.setSize, seen: new Set() };
+function startSession(subj) {
+  DB.resume[subj] = null; save();
+  UI.session = { s: subj, g: UI.gi, grade: GRADES[UI.gi], types: SUBJ[subj].types.map(([k]) => k).filter(k => UI.pick[subj].types.has(k)), n: 0, correct: 0, total: DB.settings.setSize, seen: new Set() };
   go('question');
 }
 
@@ -1703,10 +2370,11 @@ SCREENS.question = () => {
   const ink = h('canvas', { class: 'ink', 'aria-hidden': 'true' });
   const keypad = h('div', { class: 'keypad off', 'aria-label': 'Number pad' });
   const qmain = h('main', { class: 'qmain' }, qarea, anscol, keypad);
-  scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn('mathMenu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
+  scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn(S.s + 'Menu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
     h('div', { class: 'pillrow' }, pill), qmain, ink);
 
   let q, attempts, state, boxes, values, active, done, clearAns, note, signVals, selSign, selSlot, slots, signBtns;
+  let choiceBtns, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -1799,7 +2467,20 @@ SCREENS.question = () => {
     while ((qin.scrollWidth > availW || qin.offsetHeight > availH) && f > 7) { f = Math.max(7, f * 0.92); qin.style.fontSize = f + 'px'; }
     return f;
   }
+  // letter tiles: one row of boxes (and at most two rows of tiles) that always fits the answer corner
+  function sizeTiles() {
+    if (!tileWrap) return;
+    tileWrap.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(anscol).fontSize), land = innerWidth > innerHeight;
+    const W = qmain.clientWidth * (land ? 0.62 : 0.94) - 30, nt = tileBtns.length;
+    // one row each for boxes and tiles; on a narrow screen a long word wraps to two even rows so tiles stay finger-sized
+    const most = Math.max(tboxes.length, nt), rows = W / (most * 1.36) < 30 ? 2 : 1, n = Math.ceil(most / rows);
+    const f = Math.min(base, W / (n * 1.36));
+    tileWrap.style.fontSize = f + 'px';
+    for (const row of tileWrap.children) row.style.maxWidth = (n * 1.36 * f + 2) + 'px';
+  }
   function fit() {
+    sizeTiles();
     // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
     // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
     let f;
@@ -1818,19 +2499,27 @@ SCREENS.question = () => {
 
   /* ---- build one question ---- */
   function render() {
-    q = makeQuestion(S.g, S.types, S.seen);
+    q = makeQuestion(S.g, S.types, S.seen, S.n / S.total);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
+    boxes = slots = choiceBtns = tboxes = tileBtns = tileWrap = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
     pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
     pen.strokes = []; drawInk();
     note = h('div', { class: 'reveal', role: 'status', hidden: true });
     done = h('button', { class: 'btn donebtn', onclick: () => submit() }, 'Done ', svgSpan(IC.check));
-    if (q.ans.kind === 'cmp') buildSigns(); else buildBoxes();
     clearAns = h('button', { class: 'btn white clearbtn', hidden: true, onclick: clearAll }, 'Clear');
-    anscol.replaceChildren(note, ...(q.ans.kind === 'cmp' ? [h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset'))] : [ansRow()]), h('div', { class: 'donerow' }, clearAns, done));
-    keypad.hidden = q.ans.kind === 'cmp';
+    const kind = q.ans.kind;
+    let answerEl;
+    if (kind === 'mc') { answerEl = buildChoices(); done.hidden = true; } // tapping a choice is the answer: no Done
+    else if (kind === 'tiles') answerEl = buildTiles();
+    else if (kind === 'cmp') { buildSigns(); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
+    else { buildBoxes(); answerEl = ansRow(); }
+    anscol.className = 'anscol ' + kind;
+    anscol.replaceChildren(note, answerEl, h('div', { class: 'donerow' }, clearAns, done));
+    keypad.hidden = kbBtn.hidden = !boxes; // the number pad is only for typed answers
     nextKey.disabled = !(boxes && boxes.length > 1);
+    if (tboxes) paintTiles();
     fit();
   }
   function buildBoxes() {
@@ -1880,15 +2569,70 @@ SCREENS.question = () => {
   function moveBox(d) { if (boxes && boxes.length > 1) setActive((active + d + boxes.length) % boxes.length); }
   /* any change after a wrong answer: outline back to blue, Done back on */
   function clearAll() {
-    if (!boxes || state === 'done' || state === 'reveal') return;
-    values = values.map(() => ''); active = 0; edited(); paintBoxes();
+    if (state === 'done' || state === 'reveal') return;
+    if (tboxes) { boxTile = boxTile.map(() => -1); tileAt = tileAt.map(() => -1); edited(); paintTiles(); }
+    else if (boxes) { values = values.map(() => ''); active = 0; edited(); paintBoxes(); }
+    else return;
     clearAns.hidden = true;
   }
+  const marks = () => boxes || slots || tboxes; // what turns red, green or "shown"
   function edited() {
     if (state !== 'wrong') return;
     state = 'answer';
-    (boxes || slots).forEach(b => b.classList.remove('bad'));
+    marks().forEach(b => b.classList.remove('bad'));
     done.disabled = false;
+  }
+
+  /* ---- multiple choice: the tap is the answer. A wrong pick turns red and stays out; pick again under the retry rule ---- */
+  function buildChoices() {
+    const a = q.ans;
+    choiceBtns = a.choices.map((c, i) => h('button', { class: 'btn white choice', onclick: () => choose(i) }, c));
+    return h('div', { class: 'choices' + (a.choices.some(c => c.length > 2) ? ' words' : ''), role: 'group', 'aria-label': 'Choices' }, choiceBtns);
+  }
+  function choose(i) {
+    const b = choiceBtns[i];
+    if (state !== 'answer' || b.classList.contains('bad')) return;
+    const ok = i === q.ans.right;
+    scoreFirst(ok, q.ans.choices[i]);
+    attempts++;
+    if (ok) { state = 'done'; b.classList.add('good'); setTimeout(next, REDUCED.matches ? 350 : 650); return; }
+    b.classList.add('bad'); b.setAttribute('aria-disabled', 'true');
+    if (attempts <= triesAllowed()) return;
+    state = 'reveal'; // out of tries: the right choice is shown, and Next moves on when they are ready
+    choiceBtns[q.ans.right].classList.add('shown');
+    note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
+    note.hidden = false; done.hidden = false; done.disabled = false; done.replaceChildren('Next →');
+    fit();
+  }
+
+  /* ---- letter tiles: tap a tile to fill the next empty box, tap a placed letter to send it back ---- */
+  function buildTiles() {
+    const a = q.ans;
+    boxTile = [...a.word].map(() => -1); tileAt = a.tiles.map(() => -1);
+    tboxes = [...a.word].map((c, i) => i < a.given
+      ? h('div', { class: 'tbox given', role: 'img', 'aria-label': 'First letter ' + c }, c)
+      : h('button', { class: 'tbox', 'aria-label': 'Box ' + (i + 1), onclick: () => unplace(i) }));
+    tileBtns = a.tiles.map((c, j) => h('button', { class: 'btn white tile', onclick: () => placeTile(j) }, c));
+    tileWrap = h('div', { class: 'tilewrap' }, h('div', { class: 'tboxes' }, tboxes), h('div', { class: 'tray', role: 'group', 'aria-label': 'Letter tiles' }, tileBtns));
+    return tileWrap;
+  }
+  function placeTile(j) {
+    if (state === 'done' || state === 'reveal' || tileAt[j] >= 0) return;
+    const i = boxTile.findIndex((t, k) => k >= q.ans.given && t < 0);
+    if (i < 0) return;
+    boxTile[i] = j; tileAt[j] = i; edited(); paintTiles();
+  }
+  function unplace(i) {
+    if (state === 'done' || state === 'reveal' || boxTile[i] < 0) return;
+    tileAt[boxTile[i]] = -1; boxTile[i] = -1; edited(); paintTiles();
+  }
+  const tilesWord = () => [...q.ans.word].map((c, i) => i < q.ans.given ? c : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : '').join('');
+  function paintTiles() {
+    const shown = state === 'reveal';
+    tboxes.forEach((b, i) => { if (i >= q.ans.given) b.textContent = shown ? q.ans.word[i] : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : ''; });
+    tileBtns.forEach((b, j) => { const used = tileAt[j] >= 0 || shown; b.classList.toggle('used', used); b.tabIndex = used ? -1 : 0; b.setAttribute('aria-hidden', used); });
+    // Done appears once every box is full (its place is kept, so nothing jumps)
+    done.style.visibility = shown || boxTile.every((t, i) => i < q.ans.given || t >= 0) ? '' : 'hidden';
   }
 
   /* ---- comparing: tap sign→box, tap box→sign, or drag a sign into a box ---- */
@@ -1959,8 +2703,16 @@ SCREENS.question = () => {
   }
 
   /* ---- checking ---- */
+  const triesAllowed = () => DB.settings.retries === -1 ? Infinity : DB.settings.retries;
+  // the first attempt is the one that counts; the place is kept so Back can pick the set up again at the next question
+  function scoreFirst(ok, what) {
+    if (attempts) return;
+    record(S.s, S.grade, ok); if (ok) S.correct++; else recordMiss(S.s, S.grade, q, what);
+    DB.resume[S.s] = S.n + 1 < S.total ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct, total: S.total } : null; save();
+  }
   function isCorrect() {
     const a = q.ans;
+    if (a.kind === 'tiles') return tilesWord() === a.word;
     if (a.kind === 'cmp') return signVals.every((s, i) => s === a.signs[i]);
     if (a.kind === 'num') return sameNum(values[0], a.v);
     if (a.frac) {
@@ -1971,6 +2723,7 @@ SCREENS.question = () => {
     return values.every((v, i) => /^\d+$/.test(v) && +v === a.parts[i]);
   }
   function firstEmpty() {
+    if (q.ans.kind === 'tiles') return boxTile.findIndex((t, i) => i >= q.ans.given && t < 0);
     if (q.ans.kind === 'cmp') return signVals.findIndex(v => !v);
     if (q.ans.frac) { // the bottom box may stay empty when a decimal equivalent is typed
       const [n, d] = values, [fn, fd] = q.ans.frac;
@@ -1982,14 +2735,11 @@ SCREENS.question = () => {
     if (state === 'reveal') return next();
     if (state !== 'answer') return;
     const empty = firstEmpty();
-    if (empty >= 0) { const el = (boxes || slots)[empty]; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); if (boxes) setActive(empty); return; }
+    if (empty >= 0) { const el = marks()[empty]; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); if (boxes) setActive(empty); return; }
     const ok = isCorrect();
-    if (attempts === 0) { // first attempt is what counts; the place is kept so Back can pick the set up again at the next question
-      record('math', S.grade, ok); if (ok) S.correct++; else recordMiss('math', S.grade, q, entered());
-      DB.resume = S.n + 1 < S.total ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct, total: S.total } : null; save();
-    }
+    scoreFirst(ok, ok ? '' : entered());
     attempts++;
-    const els = boxes || slots;
+    const els = marks();
     if (ok) {
       state = 'done'; paintBoxes();
       els.forEach(b => b.classList.add('good'));
@@ -1997,12 +2747,11 @@ SCREENS.question = () => {
       setTimeout(next, REDUCED.matches ? 350 : 650);
       return;
     }
-    const allowed = DB.settings.retries === -1 ? Infinity : DB.settings.retries;
-    if (attempts <= allowed) {
+    if (attempts <= triesAllowed()) {
       state = 'wrong';
       els.forEach(b => b.classList.add('bad'));
       done.disabled = true;
-      if (boxes) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
+      if (boxes || tboxes) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
       return;
     }
     // out of tries: show the right answer kindly, then move on when they are ready
@@ -2010,7 +2759,8 @@ SCREENS.question = () => {
     els.forEach(b => { b.classList.remove('bad'); b.classList.add('shown'); });
     if (q.ans.kind === 'cmp') { signVals = q.ans.signs.slice(); paintSlots(); }
     const wrote = q.ans.kind === 'cmp' ? '' : entered();
-    if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
+    if (tboxes) paintTiles();
+    else if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
     note.replaceChildren('Good try! ', wrote ? 'You wrote ' + wrote + '. ' : '', 'The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; clearAns.hidden = true;
     done.disabled = false;
@@ -2020,6 +2770,7 @@ SCREENS.question = () => {
   // what the child put in, as text: their signs for comparing, otherwise the boxes with the $ / ¢ / : / slash around them
   function entered() {
     if (q.ans.kind === 'cmp') return signVals.join('  ');
+    if (q.ans.kind === 'tiles') return tilesWord();
     const [n, d] = values;
     if (q.ans.frac && d === '') return n;
     return (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
@@ -2037,7 +2788,18 @@ SCREENS.question = () => {
 
   scr._key = e => {
     const k = e.key;
-    if (q.ans.kind === 'cmp') {
+    if (q.ans.kind === 'mc') {
+      const i = /^[1-4]$/.test(k) ? +k - 1 : q.ans.choices.indexOf(k.toLowerCase());
+      if (i >= 0 && i < q.ans.choices.length) choose(i);
+      else if (k === 'Enter' && state === 'reveal') next();
+      else return;
+    } else if (q.ans.kind === 'tiles') {
+      const j = q.ans.tiles.findIndex((c, x) => c === k.toLowerCase() && tileAt[x] < 0);
+      if (j >= 0) placeTile(j);
+      else if (k === 'Backspace') { const i = boxTile.findLastIndex(t => t >= 0); if (i >= 0) unplace(i); }
+      else if (k === 'Enter') submit();
+      else return;
+    } else if (q.ans.kind === 'cmp') {
       if (k === '<' || k === '>' || k === '=') place(selSlot != null ? selSlot : Math.max(0, signVals.indexOf('')), k);
       else if (k === 'Backspace' || k === 'Delete') resetSigns();
       else if (k === 'Enter') submit();
@@ -2151,7 +2913,7 @@ SCREENS.dashboard = () => {
     items.forEach(([k, label]) => row.append(h('button', { class: 'btn white' + (disabledFn && disabledFn(k) ? ' soonish' : ''), 'data-k': k, disabled: disabledFn && disabledFn(k), onclick: () => { set(k); paint(); } }, label)));
     return row;
   };
-  const topics = frow(TOPICS.map(t => [t, t === 'math' ? 'Math' : TOPIC_NAMES[t]]), 'topics', () => D.topic, k => D.topic = k, k => k !== 'math');
+  const topics = frow(TOPICS.map(t => [t, t === 'math' ? 'Math' : TOPIC_NAMES[t]]), 'topics', () => D.topic, k => D.topic = k, k => !LIVE_TOPICS.includes(k));
   const grades = frow([['All', 'All'], ...GRADES.map(g => [g, g])], '', () => D.grade, k => D.grade = k);
   const ranges = frow([['week', 'Week'], ['month', 'Month'], ['all', 'All time'], ['pick', 'Pick dates']], '', () => D.range, k => { if (k === 'pick') pickDates(); else D.range = k; });
   function paint() {
