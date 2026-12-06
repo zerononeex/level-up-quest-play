@@ -303,6 +303,25 @@ button{font:inherit;color:inherit}
 .signs .row{display:flex;gap:10px}
 .sign{width:1.5em;height:1.5em;min-height:0;padding:0;font-size:inherit;border-radius:14px;font-weight:900;touch-action:none}
 .sign.sel{background:#ffb300;box-shadow:0 4px 0 #c98600,0 7px 14px rgba(24,44,96,.24)}
+.signs .sign.mark{font-size:1.2em;line-height:1}
+/* tap-the-spot: the sentence in an answer-box outline; a dashed gap wherever a mark could go (narrow ones inside words) */
+.spotline{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.32em;row-gap:.1em;font-size:var(--wf,28px);line-height:1.95;
+  font-weight:700;color:var(--ink);max-width:var(--qw,100%);padding:.1em .5em;border:.06em solid var(--blue);border-radius:.25em;background:rgba(255,255,255,.88);
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:border-color 120ms ease-out}
+.spotline.bad{border-color:var(--red)}
+.spotline.good{border-color:var(--green);animation:flash 450ms ease-out}
+.wunit{display:inline-flex;align-items:baseline;white-space:nowrap}
+.pgap{display:inline-block;width:.5em;height:1.05em;margin:0 .05em;border:.06em dashed #6f9be3;border-radius:.14em;background:rgba(230,239,253,.85);line-height:1;
+  text-align:center;font-weight:900;color:var(--blue);transition:transform 120ms ease-out,background-color 120ms ease-out}
+.pgap.in{width:.22em;height:.92em;margin:0 .03em;border-style:dotted;background:rgba(230,239,253,.6)}
+.pgap.filled{width:auto;min-width:.32em;border-color:transparent;background:none;font-size:1.2em;height:auto}
+.pgap.sel{background:#ffe08a;border:.06em solid #ffb300}
+.pgap.over{background:#ffe08a;transform:scale(1.3)}
+.pgap:focus:not(:focus-visible){outline:none}
+.pgap:focus-visible{outline:3px solid #ffb300;outline-offset:1px}
+.spotline.bad .pgap.filled{color:var(--red)}
+.spotline.good .pgap.filled,.spotline.shown .pgap.filled{color:var(--green)}
+.anscol.spot .reveal{max-width:22em}
 .dragghost{position:fixed;z-index:50;pointer-events:none;margin:0;opacity:.95;transform:scale(1.08);box-shadow:0 14px 26px rgba(24,44,96,.35)!important}
 .vars{display:flex;flex-direction:column;align-items:center;gap:.3em}
 .vars .given{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .8em;font-size:.72em;color:var(--ink-soft)}
@@ -490,7 +509,8 @@ const EN_FAMILIES = [
   ['Punctuation', [['capitals', 'Capital Letters'], ['commas', 'Commas'], ['apostrophes', 'Apostrophes & Quotes'], ['semicolons', 'Semicolons & Colons']]],
   ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
 ];
-const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'];
+const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences',
+  'capitals', 'commas', 'apostrophes', 'semicolons'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
@@ -582,6 +602,18 @@ defTags('wordjobs', [['wj-pronoun', 'Pronouns'], ['wj-standsfor', 'What a pronou
 defTags('sentences', [['ss-whole', 'Complete thoughts (with pictures)'], ['ss-fragment', 'Sentence or fragment'], ['ss-because', 'Fragments starting with because'],
   ['ss-kind', 'Telling, asking, exclaiming'], ['ss-mark', 'End marks (? and !)'], ['ss-runon', 'Run-on sentences'], ['ss-splice', 'Comma splices'],
   ['ss-fix', 'Fixing run-ons'], ['ss-order', 'Word order']]);
+defTags('capitals', [['cap-start', 'Capital at the start and the word I'], ['cap-name', 'Names of people and pets'], ['cap-daymonth', 'Days and months'],
+  ['cap-place', 'Names of places'], ['cap-season', 'Seasons stay small (summer, fall)'], ['cap-title', 'Titles (Dr., Mrs.) vs doctor'], ['cap-holiday', 'Holidays'],
+  ['cap-address', 'Addresses'], ['cap-book', 'Book and movie titles'], ['cap-family', 'Mom or my mom'], ['cap-subject', 'Languages vs school subjects'],
+  ['cap-geo', 'Named lakes, rivers and mountains']]);
+defTags('commas', [['com-list', 'Commas in a list'], ['com-date', 'Commas in dates'], ['com-place', 'City and province (Regina, Saskatchewan)'],
+  ['com-join', 'Joining two sentences (, and · , but · , so)'], ['com-intro', 'After an opening part (After lunch,)'], ['com-talkto', "Talking to someone (Let's eat, Grandma)"],
+  ['com-quote', 'Commas with quotations'], ['com-aside', 'Commas around extra information'], ['com-mixed', 'Two or more commas in one sentence']]);
+defTags('apostrophes', [['apo-contraction', "Contractions (don't, I'm)"], ['apo-owner', "One owner (the dog's)"], ['apo-owners', "Many owners (the dogs', children's)"],
+  ['apo-its', "Its or it's"], ['apo-speech', 'Quotation marks around speech'], ['apo-split', 'Split quotations'], ['apo-inside', 'Quotes inside a sentence'],
+  ['apo-both', 'Apostrophes and quotation marks together']]);
+defTags('semicolons', [['sc-join', 'Semicolon joining two sentences'], ['sc-however', 'Semicolon before however or therefore'], ['sc-colonlist', 'Colon before a list'],
+  ['sc-list', 'Semicolons in a list with commas'], ['sc-time', 'Colons in times (3:45)'], ['sc-ratio', 'Colons in ratios (2:1)']]);
 const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
 const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
@@ -949,12 +981,14 @@ const DEFAULT_TYPES = [
 
 /* English defaults from the ladders: each grade starts on the types aimed at it (any type can still be picked). */
 const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
-  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'nouns', 'verbs'],
-  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'adjectives', 'sentences'],
-  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'verbs', 'wordjobs', 'sentences'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'], ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs'], ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs']];
+  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'nouns', 'verbs', 'capitals'],
+  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'adjectives', 'sentences', 'capitals', 'apostrophes'],
+  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'verbs', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -3667,6 +3701,687 @@ GEN.sentences = (g, pos) => {
 };
 
 /* Every word the banks use is real; EN_REAL adds the other real words the distractor rules could produce. */
+/* ============================================================
+   Punctuation (batch 4): Capital Letters (stacked-list multiple choice) and three tap-the-spot types: Commas,
+   Apostrophes & Quotes, Semicolons & Colons.
+   A bank line is the sentence written CORRECTLY. Fill-ins:
+     {a|b}  {#k:a|b}   one of the options (a #key shares its pick across the line)
+     {@name} {@city} {@day} {@month} {@place} {@street}   a word from a bank below (names never repeat in one line)
+     {n:5-28}           a whole number in that range
+     {%:pool}  {%:pool:or}   a list of the set's list length from a pool, joined "a, b[,] and c"
+   Marks in tap-the-spot lines:
+     the type's own marks are taken out, and each becomes a spot the child must fill
+     \x   keeps that mark printed (it is part of the sentence, not the question)
+     [x]  a mark that may go there or not: the serial comma before "and" / "or" (both are correct in Canadian English)
+   ============================================================ */
+const P_BANK = {
+  name: G_BANK.name.words.filter(n => !/s$/.test(n)), // no name ending in s: "Lucas's" vs "Lucas'" is a style fight, not a rule
+  city: G_BANK.city.words,
+  day: G_BANK.day.words,
+  month: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  place: ['Halifax, Nova Scotia', 'Moncton, New Brunswick', 'Fredericton, New Brunswick', 'Charlottetown, Prince Edward Island', 'Montreal, Quebec',
+    'Quebec City, Quebec', 'Toronto, Ontario', 'Ottawa, Ontario', 'Thunder Bay, Ontario', 'Sudbury, Ontario', 'Winnipeg, Manitoba', 'Brandon, Manitoba',
+    'Regina, Saskatchewan', 'Saskatoon, Saskatchewan', 'Calgary, Alberta', 'Edmonton, Alberta', 'Banff, Alberta', 'Vancouver, British Columbia',
+    'Victoria, British Columbia', 'Kelowna, British Columbia', 'Whitehorse, Yukon', 'Yellowknife, Northwest Territories', 'Iqaluit, Nunavut'],
+  street: ['Maple Street', 'Oak Avenue', 'Birch Road', 'Lakeview Drive', 'Elm Street', 'Cedar Lane', 'Pine Crescent', 'King Street', 'Queen Street', 'Spruce Court', 'Harbour Road'],
+  last: ['Chen', 'Singh', 'Martin', 'Tremblay', 'Nguyen', 'Patel', 'Roy', 'Gagnon', 'Wong', 'Okafor', 'Smith', 'Brown', 'Wilson', 'Kim', 'Ali', 'Cardinal',
+    'Lee', 'Fraser', 'Bouchard', 'Campbell', 'Morin', 'Sandhu'],
+  holiday: ['Canada Day', 'Thanksgiving', 'Halloween', 'Victoria Day', 'Diwali', 'Lunar New Year', 'Family Day', 'Hanukkah', 'Christmas', 'Eid'], // Remembrance Day has its own line: it is not a party
+};
+const P_POOL = {
+  fruit: 'apples|grapes|pears|plums|oranges|bananas|cherries|peaches|blueberries',
+  animal: 'lions|zebras|bears|monkeys|giraffes|penguins|otters|tigers|seals',
+  supply: 'pencils|crayons|a ruler|glue|scissors|a notebook|markers',
+  colour: 'red|blue|green|purple|yellow|orange|pink',
+  lunch: 'soup|sandwiches|carrots|crackers|cheese|pasta|apple slices',
+  farm: 'cows|pigs|goats|sheep|horses|chickens|ducks',
+  winter: 'hat|mittens|scarf|boots|snow pants|coat',
+  bake: 'flour|sugar|eggs|butter|milk|baking powder',
+  snack: 'popcorn|grapes|crackers|cheese|pretzels|an apple',
+  pond: 'frogs|tadpoles|snails|minnows|turtles|dragonflies',
+  verb: 'run|jump|swim|skate|sing|dance|draw|skip',
+  adj: 'small|fluffy|soft|playful|sleepy|cuddly',
+  family: 'mom|dad|grandma|grandpa|aunt|uncle|cousins',
+  game: 'tag|hopscotch|soccer|four square|catch|skipping',
+  pet: 'a dog|a cat|two fish|a hamster|a rabbit|a parrot|a turtle',
+  camp: 'a tent|sleeping bags|a flashlight|bug spray|a water bottle|warm socks',
+  veg: 'carrots|peas|beans|potatoes|squash|lettuce|tomatoes|onions',
+  sport: 'hockey|soccer|basketball|swimming|skiing|curling|lacrosse',
+  instr: 'a drum|a flute|a violin|a guitar|a piano|a trumpet',
+};
+for (const k in P_POOL) P_POOL[k] = P_POOL[k].split('|');
+const pList = (items, conj) => items.length === 2 ? items.join(' ' + conj + ' ') : items.slice(0, -1).join(', ') + '[,] ' + conj + ' ' + items[items.length - 1];
+// fill one bank line. cap: mark every word that came from a name/place/day bank with ^ (Capital Letters needs to know them)
+function pFill(src, L = 3, cap = false) {
+  const keyed = {}, used = new Set();
+  const mark = s => cap ? s.split(' ').map(w => '^' + w).join(' ') : s;
+  return src.replace(/\{([^{}]*)\}/g, (_, body) => {
+    let m;
+    if ((m = body.match(/^n:(\d+)-(\d+)$/))) return String(ri(+m[1], +m[2]));
+    if ((m = body.match(/^%(\d?):(\w+)(?::(\w+))?$/))) return pList(take(P_POOL[m[2]], m[1] ? +m[1] : L), m[3] || 'and');
+    if ((m = body.match(/^(?:#(\w+):)?@(\w+)$/))) {
+      if (m[1] && keyed[m[1]] != null) return mark(keyed[m[1]]);
+      const w = pick(P_BANK[m[2]].filter(x => !used.has(x))); used.add(w);
+      if (m[1]) keyed[m[1]] = w;
+      return mark(w);
+    }
+    m = body.match(/^(?:#(\w+):)?(.*)$/s);
+    const opts = m[2].split('|'), i = m[1] ? (keyed[m[1]] ??= Math.floor(Math.random() * opts.length)) : Math.floor(Math.random() * opts.length);
+    return opts[i];
+  });
+}
+// printed quotes and apostrophes are shown curly: " at the start or after a space opens, any other one closes
+const pPretty = s => s.replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/'/g, '’');
+const P_GLYPH = { "'": '’', '"': '“ ”', ',': ',', ';': ';', ':': ':' };
+const P_NAME = { "'": 'apostrophe', '"': 'quotation mark', ',': 'comma', ';': 'semicolon', ':': 'colon' };
+
+/* Take the type's marks out of a correct sentence. What is left is shown, split at its spaces into tokens; every mark
+   that was taken out becomes a required spot, written "token.offset": "2.5" is inside token 2, before its 6th character,
+   and an offset equal to the token's length is the gap after it (a mark just after a space belongs to that same gap).
+   "0.0" is the spot before the first word. */
+function pSpots(s, marks) {
+  let shown = '';
+  const req = [], opt = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\') { shown += s[++i]; continue; }
+    if (c === '[' && s[i + 2] === ']') { opt.push([shown.length, s[i + 1]]); i += 2; continue; }
+    if (marks.includes(c)) { req.push([shown.length, c]); continue; }
+    shown += c;
+  }
+  const toks = shown.split(' '), starts = [];
+  toks.reduce((p, t) => (starts.push(p), p + t.length + 1), 0);
+  const at = pos => {
+    let i = starts.findLastIndex(st => st <= pos), k = pos - starts[i];
+    if (k === 0 && i > 0) { i--; k = toks[i].length; }
+    return i + '.' + k;
+  };
+  const correct = s.replace(/\[.\]/g, '').replace(/\\(.)/g, '$1');
+  return { toks, req: req.map(([p, c]) => [at(p), c]), opt: opt.map(([p, c]) => [at(p), c]), correct };
+}
+/* Which spots the sentence shows. The required spots are always among them; the others are the honest wrong places a
+   child might pick, chosen by the same rule for every word so the boxes never point at the answer:
+     gap     every space between two words
+     edge    before the first word and after the last
+     apos    in every word of 3+ letters ending in s or t (and every word that needs an apostrophe), topped up with other
+             words so at least two words that need nothing have boxes too: the last three joins between its letters,
+             plus just after a final s (the dogs' spot)
+     qpunct  just before a word's closing punctuation (where a closing quotation mark does NOT go)
+     qc      just before a printed closing quotation mark (where the comma DOES go: "Wait," said Leo)
+     num     between the digits of a number (3:45, 2:1) */
+function pCands(toks, pols, req) {
+  const out = new Set(req.map(([k]) => k)), n = toks.length;
+  const key = (i, k) => (k === 0 && i > 0) ? (i - 1) + '.' + toks[i - 1].length : i + '.' + k;
+  const inside = new Set(req.map(([k]) => +k.split('.')[0]).filter((i, x) => { const k = +req[x][0].split('.')[1]; return k > 0 && k < toks[i].length; }));
+  const word = t => t.match(/^(["(]*)([A-Za-z0-9']*)/);
+  // apostrophe boxes go in every word ending in s or t, and in at least two words that need none, so the boxes never single out the answer
+  const aposOK = new Set(toks.map((t, i) => i).filter(i => inside.has(i) || (word(toks[i])[2].length >= 3 && /[st]$/i.test(word(toks[i])[2]))));
+  if (pols.includes('apos')) for (const i of shuffle(toks.map((t, i) => i).filter(i => !aposOK.has(i) && /^[A-Za-z]{3,}$/.test(word(toks[i])[2])))) if ([...aposOK].filter(j => !inside.has(j)).length < 2) aposOK.add(i);
+  for (const pol of pols) toks.forEach((t, i) => {
+    if (pol === 'gap' && i < n - 1) out.add(key(i, t.length));
+    if (pol === 'edge') { if (i === 0) out.add('0.0'); if (i === n - 1) out.add(key(i, t.length)); }
+    const m = word(t), a = m[1].length, b = a + m[2].length;
+    if (pol === 'apos' && b - a >= 2 && aposOK.has(i)) {
+      for (let k = Math.max(a + 1, b - 3); k < b; k++) out.add(key(i, k));
+      if (/s$/i.test(m[2])) out.add(key(i, b));
+    }
+    if (pol === 'qpunct') { const p = t.search(/[.,!?]+"*$/); if (p > 0) out.add(key(i, p)); }
+    if (pol === 'qc') { const p = t.search(/"+[.,!?]*$/); if (p > 0) out.add(key(i, p)); }
+    if (pol === 'num' && /^\d+$/.test(m[2]) && b - a > 1) for (let k = a + 1; k < b; k++) out.add(key(i, k));
+  });
+  const ord = k => { const [i, o] = k.split('.').map(Number); return i * 1000 + o; };
+  return [...out].sort((x, y) => ord(x) - ord(y));
+}
+// the sentence as written with the marks in `vals` (spot key -> mark): for the reveal, the misses list and the tests
+function pAssemble(toks, vals) {
+  let out = '';
+  const quotes = s => (s.match(/"/g) || []).length;
+  toks.forEach((t, i) => {
+    if (i === 0 && vals['0.0']) out += vals['0.0'];
+    for (let k = 0; k < t.length; k++) { if (k > 0 && vals[i + '.' + k]) out += vals[i + '.' + k]; out += t[k]; }
+    const g = vals[i + '.' + t.length];
+    if (i === toks.length - 1) { if (g) out += g; return; }
+    if (g === '"' && quotes(out) % 2 === 0) out += ' "'; // an even count so far: this one opens the next word
+    else out += (g || '') + ' ';
+  });
+  return out;
+}
+/* One tap-the-spot question. o: { marks taken out, pols, ask, tray, tags, hint, key, L } */
+function spotQ(src, o) {
+  const s = pFill(src, o.L), P = pSpots(s, o.marks);
+  const spots = pCands(P.toks, o.pols, P.req);
+  const shown = pPretty(P.toks.join(' ')), view = () => h('div', { class: 'tapq' }, h('div', { class: 'tapask' }, o.ask));
+  return { view, ans: { kind: 'spot', toks: P.toks, spots, req: Object.fromEntries(P.req), opt: Object.fromEntries(P.opt), need: P.req.length, tray: o.tray },
+    reveal: pPretty(P.correct), key: o.key, tags: o.tags, hint: o.hint, text: o.ask + ' ' + shown, src: s };
+}
+const pBank = src => { // "#band" headings, one sentence per line
+  const out = {}; let band = null;
+  for (const l of src.split('\n')) { const t = l.trim(); if (!t || t.startsWith('//')) continue; if (t[0] === '#') out[band = t.slice(1)] = []; else out[band].push(t); }
+  return out;
+};
+const pLine = (bank, band) => { const i = Math.floor(Math.random() * bank[band].length); return [bank[band][i], band + '.' + i]; };
+const pLen = g => g <= 1 ? 3 : ri(3, 4); // list length: Grade 1 lists of 3; from Grade 2 a fourth item sometimes needs a second comma
+
+/* ---------- Capital Letters (1–5), stacked-list multiple choice: 1 start of a sentence, the word I, names ·
+   2 days, months, places (and the seasons that do NOT get one) · 3–5 titles, addresses, holidays, then book titles,
+   Mom vs my mom, languages vs school subjects, named lakes and mountains.
+   Every line is written correctly. ^Word marks a capital the band is about (bank words get it on their own);
+   ~word marks a word that must stay small. Each wrong choice makes exactly ONE change: one needed capital made
+   small, or one ~word given a capital, so exactly one choice is right. ---------- */
+const CAP_SRC = `
+#start
+My dog and I like to run.
+Can I ride my bike?
+We went to the park, and I went down the slide.
+The cat and I sat on the couch.
+Can I have a snack?
+Look, I see a big red truck!
+Mom and I baked a cake.
+Look at the snow, and then I will show you my fort.
+My brother and I play in the yard.
+The bus is here, so I have to go.
+Yes, I have a new hat.
+When can I play outside?
+Today I lost my first tooth!
+#name
+{@name} and I went to the zoo.
+My best friend is {@name}.
+{@name} has a puppy named ^Max.
+I play tag with {@name} and {@name}.
+Our cat is called ^Pepper.
+{@name} and I can skate fast.
+I gave {@name} a card.
+My fish is named ^Bubbles.
+Can {@name} come to my house?
+{@name} and {@name} like to draw.
+#nameitem
+{@name} {@last}
+#daymonth
+On {@day}, I go to swimming lessons.
+My birthday is in {@month}.
+We have art class every {@day}.
+{@name} was born in {@month}.
+The library is closed on {@day}.
+School starts again in {@month}.
+On {@day}, {@name} and I went skating.
+Our trip to the farm is in {@month}.
+#dateitem
+{@day}, {@month} {n:1-28}
+#place
+We drove to {@city} to see my aunt.
+{@name} lives in {@city}.
+My cousins live in ^Canada.
+I want to visit {@city} one day.
+We flew from {@city} to {@city}.
+The biggest city in ^Canada is ^Toronto.
+{@name} moved to {@city} last year.
+#season
+In the ~winter, we go skating every {@day}.
+My birthday is in the ~summer, in {@month}.
+The leaves fall in ~autumn, and {@name} rakes them.
+We plant seeds in the ~spring.
+In the ~fall, my class went to {@city}.
+Every ~summer, {@name} visits ^Grandma in {@city}.
+#title
+^Dr. {@last} checked my ears.
+^Mrs. {@last} is our teacher this year.
+We met ^Mr. {@last} at the library.
+^Ms. {@last} coaches our soccer team.
+My ~doctor is ^Dr. {@last}.
+The ~principal, ^Mr. {@last}, rang the bell.
+I gave a card to ^Mrs. {@last} on {@day}.
+#holiday
+We eat turkey on ^Thanksgiving.
+^Canada ^Day is on ^July 1.
+My family lights candles for ^{Diwali|Hanukkah}.
+We have a party every {@holiday}.
+On ^Halloween, I dressed up as a ~ghost.
+{@name} likes {@holiday} the best.
+We wear poppies on ^Remembrance ^Day.
+#address
+I live at {n:2-950} ^Maple ^Street.
+My grandpa lives on ^Lakeview ^Drive in {@city}.
+{@name} lives at {n:2-950} {@street}.
+The new ~library is on {@street}.
+Our school is on {@street} in {@city}.
+#addressitem
+{n:2-950} {@street}, {@place}
+#book
+My favourite book is ^The ^Lost ^Mitten.
+Have you read ^A ^Day ~at ~the ^Lake?
+We watched ^The ^Secret ~of ~the ^Old ^Mill in class.
+{@name} wrote a story called ^My ^Trip ~to ~the ^Moon.
+Our class read ^The ^Moose ~and ~the ^Muskrat.
+I borrowed ^Hockey ^Night ~in ^Pond ^Town from the library.
+#family
+I asked ^Mom if my ~dad could come too.
+My ~mom said ^Grandpa will visit on {@day}.
+Can we go skating, ^Dad?
+My ~aunt and ^Uncle ^Raj live in {@city}.
+^Grandma, my ~sister wants a turn.
+My ~grandma lives with ^Aunt ^Rosa.
+#subject
+On {@day}, I have ~math and ^French.
+My best ~subjects are ^English and ~art.
+{@name} speaks ^Punjabi and ^English.
+We learn ^French songs in ~music class.
+I have ~science after ~lunch.
+Our ~gym teacher speaks ^Spanish.
+#geo
+We hiked near ^Lake ^Louise in the ^Rocky ^Mountains.
+The ~lake by our ~cottage is cold.
+We canoed on the ^Bow ^River in {@city}.
+The ^Pacific ^Ocean is west of {@city}.
+We camped by a ~river near the ^Rocky ^Mountains.
+My uncle fishes on ^Lake ^Winnipeg.
+`;
+const CAP = pBank(CAP_SRC);
+const CAP_STEPS = [['nameitem', 'start', 'name'], ['nameitem', 'start', 'name', 'name'], ['start', 'daymonth', 'dateitem', 'place', 'season'],
+  ['daymonth', 'title', 'holiday', 'addressitem', 'season'], ['holiday', 'address', 'addressitem', 'book', 'family', 'title'],
+  ['book', 'family', 'subject', 'geo', 'addressitem']];
+const CAP_TAG = { start: 'cap-start', name: 'cap-name', nameitem: 'cap-name', daymonth: 'cap-daymonth', dateitem: 'cap-daymonth', place: 'cap-place', season: 'cap-season',
+  title: 'cap-title', holiday: 'cap-holiday', address: 'cap-address', addressitem: 'cap-address', book: 'cap-book', family: 'cap-family', subject: 'cap-subject', geo: 'cap-geo' };
+const CAP_HINT = {
+  start: 'Every sentence starts with a capital letter. The word I is always a capital, too.',
+  name: 'Names of people and pets start with a capital letter, and so does the first word of a sentence.',
+  nameitem: 'A first name and a last name both start with a capital letter.',
+  daymonth: 'Days of the week and months of the year start with a capital letter.',
+  dateitem: 'Days of the week and months of the year start with a capital letter.',
+  place: 'Names of places (cities, provinces, countries) start with a capital letter.',
+  season: 'Days, months and places get capitals. Seasons (spring, summer, fall, autumn, winter) do NOT.',
+  title: 'A title before a name (Dr., Mrs., Mr., Ms.) gets a capital. A word like doctor or teacher on its own does not.',
+  holiday: 'Holidays and special days start with a capital letter, every important word.',
+  address: 'In an address, the street name and the word Street, Road or Drive get capitals, and so do the city and province.',
+  addressitem: 'In an address, the street name and the word Street, Road or Drive get capitals, and so do the city and province.',
+  book: 'In a title, the first word and every important word get a capital. Little words like of, the, to, at, in and and stay small.',
+  family: 'Mom, Dad and Grandma get a capital when you use them as a name. After my or your (my mom), they stay small.',
+  subject: 'Languages (English, French) always get a capital. School subjects like math, science and art do not.',
+  geo: 'A named lake, river, ocean or mountain range gets capitals (Lake Louise). The word lake on its own does not.',
+};
+const capFirst = w => w.replace(/[a-z]/, c => c.toUpperCase()), lowFirst = w => w.replace(/[A-Z]/, c => c.toLowerCase());
+function capQuestion(src, band, g) {
+  const ws = pFill(src, 3, true).split(' ');
+  const plain = ws.map(w => w.replace(/^[\^~]/, '')), right = plain.join(' ');
+  const item = band.endsWith('item');
+  const edits = [];
+  ws.forEach((w, i) => {
+    const p = plain[i];
+    if (w[0] === '~') edits.push({ i, to: capFirst(p), focus: true });
+    else if (/^[A-Z]/.test(p)) edits.push({ i, to: lowFirst(p), focus: w[0] === '^' || (band === 'start' && (i === 0 || /^I\b/.test(p))) || (band === 'name' && i > 0) });
+    else if (i > 0 && /^[a-z]{3,}[.,!?]?$/.test(p)) edits.push({ i, to: capFirst(p), filler: true }); // a plain word given a capital: used only when a line runs short
+  });
+  const apply = list => plain.map((p, i) => { const e = list.find(x => x.i === i); return e ? e.to : p; }).join(' ');
+  const n = g <= 1 ? 3 : 4;
+  let wrongs = shuffle(edits.filter(e => e.focus)).slice(0, 1).map(e => apply([e]));
+  for (const e of [...shuffle(edits.filter(x => !x.filler)), ...shuffle(edits.filter(x => x.filler))]) if (wrongs.length < n - 1) { const w = apply([e]); if (!wrongs.includes(w)) wrongs.push(w); }
+  if (item) for (let t = 0; wrongs.length < n - 1 && t < 20; t++) { const w = apply(take(edits.filter(x => !x.filler), 2)); if (!wrongs.includes(w)) wrongs.push(w); } // a name or date of two words: two small letters is a third wrong way
+  const what = item ? { nameitem: 'name', dateitem: 'date', addressitem: 'address' }[band] : 'sentence';
+  return ssLong(`Which ${what} is written correctly?`, right, wrongs, [CAP_TAG[band]], CAP_HINT[band], 'cap:' + band + ':' + right);
+}
+GEN.capitals = (g, pos) => {
+  const band = gStep(CAP_STEPS[Math.min(g, 5)], pos);
+  const [src] = pLine(CAP, band);
+  return capQuestion(src, band, g);
+};
+
+/* ---------- Commas (1–8), tap the spot: 1–2 in a list, in dates · 3–4 city and province, joining two sentences with
+   and / but / so / or · 5–6 after an opening part, talking to someone · 7–8 with quotations, around extra information.
+   Every comma in a line is a spot to fill; [,] is the serial comma (optional); \\, would stay printed. ---------- */
+const COM_SRC = `
+#list
+I like {%:fruit}.
+We saw {%:animal} at the zoo.
+{@name} packed {%:supply} for school.
+My favourite colours are {%:colour}.
+We had {%:lunch} for lunch.
+The farm has {%:farm}.
+Put on your {%:winter} before you go out.
+We need {%:bake} for the cake.
+Do you want {%:snack:or}?
+We found {%:pond} in the pond.
+{@name} can {%:verb}.
+The puppy is {%:adj}.
+My {%:family} came to my party.
+We played {%:game} at recess.
+{@name} has {%:pet}.
+#date
+{@name} was born on {@month} {n:1-28}, {n:2015-2020}.
+My party is on {@day}, {@month} {n:1-28}.
+Canada became a country on July 1, 1867.
+Our class trip is on {@day}, {@month} {n:1-28}.
+The first day of school is {@day}, September {n:2-6}.
+The letter was dated {@month} {n:1-28}, {n:2019-2026}.
+My baby sister was born on {@day}, {@month} {n:1-28}.
+#date2
+On {@month} {n:1-28}, {n:2020-2025}, we moved to a new house.
+The concert is on {@day}, {@month} {n:1-28}, {n:2026-2027}.
+{@name} got a puppy on {@day}, {@month} {n:1-28}.
+On {@day}, {@month} {n:1-28}, our class planted trees.
+#compound
+I wanted to play outside, but it was raining.
+The bell rang, and the students lined up.
+We can go skating, or we can go sledding.
+{@name} was hungry, so Dad made a sandwich.
+The snow was deep, so we wore our tall boots.
+My brother likes hockey, but I like basketball.
+The puppy barked, and the cat ran under the bed.
+We practised every day, so the song sounded great.
+The lake was frozen, but the ice was too thin for skating.
+Mom made pancakes, and Dad made hot chocolate.
+You can read a book, or you can draw a picture.
+The movie was long, but it was very funny.
+The wind was strong, so the kite flew high.
+The library was closed, so we went to the park.
+{@name} found a frog, and {@name} named it Hopper.
+#place
+{@name} lives in {@place}.
+My grandma sent a postcard from {@place}.
+We drove all the way to {@place}.
+The hockey team flew home to {@place}.
+Our new neighbours came from {@place}.
+#place2
+{@place}, is where my cousins live.
+We drove from {@place}, to {@place}.
+Please mail the card to {n:10-990} {@street}, {@place}.
+The tournament in {@place}, starts on {@day}.
+{@place}, has a big winter festival.
+#intro
+After the hockey game, we went out for pizza.
+When the bell rang, everyone hurried outside.
+If it snows tomorrow, we will build a fort.
+Before we left for the cottage, Dad packed the car.
+During the long winter, the bears slept in their dens.
+Because the road was icy, the buses were late.
+Yes, I would like more soup.
+No, the store is closed on {@day}.
+Well, that was a big surprise!
+As the sun went down, the loons started to call.
+Although it was cold, we stayed outside all afternoon.
+In the middle of the night, a moose walked past our tent.
+Once the paint dried, we hung the poster in the hall.
+Finally, the bus arrived.
+Unfortunately, the game was cancelled.
+#talk
+{@name}, please close the door.
+Let's eat, Grandma.
+Can you help me with this puzzle, Dad?
+Mom, where are my skates?
+Class, please line up at the door.
+Good morning, Mr. Singh.
+Are you ready to go, {@name}?
+Grandpa, can you tell us a story?
+Thanks for the ride, Aunt Rosa.
+#talk2
+Thank you, {@name}, for the birthday card.
+I think, {@name}, that you are right.
+Hurry up, {@name}, or we will miss the bus!
+Yes, Mom, I brushed my teeth.
+No, {@name}, the rink is not open yet.
+Do you know, {@name}, where my skates are?
+#quote
+{@name} said, "We should leave soon."
+"Put on your helmet," said the coach.
+"I can't find my skates," {@name} said.
+Mom asked, "Who left the door open?"
+The teacher said, "Please hand in your work."
+"We won the game," {@name} shouted.
+Dad whispered, "The baby is sleeping."
+"The bus is late again," {@name} said.
+#quote2
+"When the bus comes," said {@name}, "we will get on."
+"Look," said Dad, "the northern lights!"
+"After lunch," said {@name}, "let's go to the library."
+"If it rains," said Mom, "we will play a board game."
+"Before you go," said the coach, "fill your water bottle."
+#aside
+{@name}, who loves hockey, plays goalie on our team.
+Ottawa, the capital of Canada, has a famous canal.
+Our dog, a golden retriever, loves the snow.
+My teacher, Mr. Singh, plays the guitar.
+The game, however, was cancelled because of the storm.
+Lake Louise, which is in Alberta, is a bright blue colour.
+The CN Tower, which is in Toronto, is very tall.
+Our principal, Ms. Roy, gave a speech at the assembly.
+The beaver, Canada's national animal, builds dams.
+My grandpa, who grew up in {@city}, tells great stories.
+Hockey, of course, is my favourite sport.
+The puppy, tired from playing, fell asleep on the rug.
+#mix
+After school on {@day}, {@name}, {@name}[,] and I went skating.
+Yes, {@name}, you may have a cookie.
+On {@month} {n:1-28}, {n:2020-2025}, our family moved to {@place}.
+When the storm ended, we checked the garden, the shed[,] and the car.
+If you see {@name}, please tell {@name} the game starts at noon.
+Well, {@name}, the cookies are in the oven.
+`;
+const COM = pBank(COM_SRC); // quotation marks are printed in a Commas question: only commas are taken out
+const COM_STEPS = [['list', 'date'], ['list', 'list', 'date'], ['list', 'date', 'list', 'date2'], ['list', 'compound', 'place', 'compound'],
+  ['place', 'compound', 'place2', 'compound'], ['compound', 'intro', 'talk', 'intro'], ['intro', 'talk', 'talk2', 'intro'],
+  ['intro', 'quote', 'aside', 'quote'], ['quote', 'aside', 'mix', 'quote2']];
+const COM_TAG = { list: 'com-list', date: 'com-date', date2: 'com-date', compound: 'com-join', place: 'com-place', place2: 'com-place', intro: 'com-intro',
+  talk: 'com-talkto', talk2: 'com-talkto', quote: 'com-quote', quote2: 'com-quote', aside: 'com-aside', mix: 'com-mixed' };
+const COM_HINT = {
+  list: 'Put a comma between the things in a list. The comma just before "and" or "or" is your choice.',
+  date: 'In a date, a comma goes between the day of the week and the month, and between the day number and the year.',
+  date2: 'In a date, commas go after the day of the week and between the day number and the year. If the sentence keeps going after the date, a comma goes after it too.',
+  compound: 'When "and", "but", "so" or "or" joins two complete sentences, put a comma just before the joining word.',
+  place: 'Put a comma between a city and its province.',
+  place2: 'Put a comma between a city and its province. If the sentence keeps going after the province, a comma goes after it too. In an address, a comma goes after the street.',
+  intro: 'When a sentence starts with an opening part (After lunch…, When the bell rang…, Yes…), put a comma after that part.',
+  talk: 'When you talk TO someone and say their name (or Mom, Class), set the name off from the rest with a comma.',
+  talk2: 'When you talk TO someone and say their name in the middle of a sentence, put a comma on BOTH sides of the name.',
+  quote: 'A comma separates the speaker part (Mia said) from the words in quotation marks. When the quote comes first, the comma goes INSIDE the closing quotation mark.',
+  quote2: 'When a quote is split in two, commas go after the first part (inside the quotation mark) and after the speaker part.',
+  aside: 'Extra information that could be left out of the sentence gets a comma on each side (or one before it, if it ends the sentence).',
+  mix: 'Look for each comma rule: opening parts, lists, dates, places and talking to someone.',
+};
+const COM_TRAY = [','];
+GEN.commas = (g, pos) => {
+  const band = gStep(COM_STEPS[g], pos), [src, key] = pLine(COM, band);
+  const pols = band.startsWith('quote') ? ['gap', 'qc'] : ['gap'];
+  const q = spotQ(src, { marks: ',', pols, ask: 'Add the commas this sentence needs.', tray: COM_TRAY, tags: [COM_TAG[band]], hint: COM_HINT[band], key: 'com:' + key, L: pLen(g) });
+  if (q.ans.need >= 2 && band !== 'mix') q.tags.push('com-mixed');
+  return q;
+};
+
+/* ---------- Apostrophes & Quotes (2–8), tap the spot: 2–3 contractions · 3–4 one owner (the dog's bowl), then many
+   (the dogs' bowls) · 4–6 its vs it's, quotation marks around what someone says · 7–8 quotes inside sentences, plural
+   owners in longer sentences, apostrophes and quotation marks together.
+   Contractions are only ones whose letters alone are not a word that could also fit (no we're / well, I'll / ill, she'd / shed).
+   One owner always has a word that says ONE (this, that, each, a, a name); many owners say MANY (both, all, two, my parents). ---------- */
+const APO_SRC = `
+#con
+I can't find my red mitten.
+We don't have school on {@day}.
+{@name} isn't ready to go yet.
+It's cold outside today.
+I'm going to the park with my dad.
+Let's play tag at recess.
+They're building a snow fort.
+You're my best friend.
+We didn't see the moose.
+The bus wasn't late today.
+I've lost my hat again.
+{@name} doesn't like spicy food.
+That's my favourite song.
+There's a frog in the pond!
+What's for lunch today?
+I won't forget my lunch.
+Where's my backpack?
+The puppy couldn't reach the ball.
+#con2
+I can't come because it's raining.
+I'm not sure, but I think {@name} isn't home.
+That's the book I didn't finish.
+{@name} won't swim because the water's cold.
+I'm sure they've already left.
+You shouldn't run, or you'll slip on the ice.
+Don't forget that it's {@name}'s turn.
+#poss
+This dog's bowl is empty.
+{@name}'s backpack is blue.
+That girl's coat is purple.
+Each player's jersey has a number.
+A bird's nest fell out of the tree.
+Canada's flag is red and white.
+The sun's light woke me up.
+I borrowed {@name}'s scissors.
+The baby's blanket is soft.
+#plposs
+Both girls' coats were wet.
+The two dogs' leashes got tangled.
+All the players' helmets are in the bin.
+My parents' car is in the shop.
+The children's books are on the shelf.
+The men's team won the game.
+The women's race starts at noon.
+Both teams' fans cheered loudly.
+The three boys' bikes are red.
+All the students' paintings hang in the hall.
+#plposs2
+We stayed at the Chens' cottage, and all the kids' canoes were by the dock.
+All the teachers' cars were covered in snow, so all the students' buses were late too.
+The two puppies' toys were scattered across my grandparents' living room.
+The children's choir sang at the seniors' centre on {@day}.
+Both girls' skates were sharp, but both boys' skates needed work.
+The geese's honking woke up all the campers' dogs.
+#its
+It's time to give the cat its dinner.
+The dog wagged its tail because it's happy.
+The bird built its nest, and it's full of eggs.
+It's fun to watch the beaver build its dam.
+The team lost its first game, but it's not giving up.
+When it's windy, the kite tugs on its string.
+It's clear the puppy loves its new bed.
+The tree lost its leaves, so it's bare now.
+#dlg
+"Can we go skating?" asked {@name}.
+{@name} said, "I found my lost mitten."
+"Put on your boots," said Dad.
+"Look at the moose!" shouted {@name}.
+Mom asked, "Who wants pancakes?"
+"I'm ready," said {@name}.
+The coach yelled, "Skate faster!"
+"May I have a turn?" asked {@name}.
+#split
+"If it snows," said {@name}, "we can build a fort."
+"Come inside," called Mom, "and warm up by the fire."
+"When we get home," said Dad, "we'll make soup."
+"I think," said {@name}, "that the bus is late."
+#inq
+When {@name} yelled "Watch out!" everyone ducked.
+We sang "O Canada" before the game.
+Is the word "colour" spelled with a u in Canada?
+The coach told us to "keep our eyes on the puck" all game.
+My grandpa calls the lake "his happy place."
+#mixed
+"That's {@name}'s skateboard," said {@name}.
+"Don't touch the puppy's food!" Mom warned.
+"Whose boots are these? They aren't mine," said {@name}.
+"It's {@name}'s turn," said {@name}.
+{@name} asked, "Where's Mr. Lee's desk?"
+"I can't find {@name}'s mittens," said Dad.
+`;
+const APO = pBank(APO_SRC);
+const APO_STEPS = [['con'], ['con'], ['con'], ['con', 'con2', 'poss', 'poss'], ['poss', 'plposs', 'its', 'dlg'], ['plposs', 'its', 'dlg', 'its'],
+  ['its', 'dlg', 'split', 'plposs'], ['dlg', 'inq', 'plposs2', 'split'], ['inq', 'mixed', 'plposs2', 'mixed']];
+const APO_MARKS = { con: "'", con2: "'", poss: "'", plposs: "'", plposs2: "'", its: "'", dlg: '"', split: '"', inq: '"', mixed: `'"` };
+const APO_TAG = { con: 'apo-contraction', con2: 'apo-contraction', poss: 'apo-owner', plposs: 'apo-owners', plposs2: 'apo-owners', its: 'apo-its',
+  dlg: 'apo-speech', split: 'apo-split', inq: 'apo-inside', mixed: 'apo-both' };
+const APO_HINT = {
+  con: 'A contraction squeezes two words into one. The apostrophe goes where letters were left out: do not → don’t, I am → I’m.',
+  con2: 'A contraction squeezes two words into one. The apostrophe goes where letters were left out: can not → can’t, it is → it’s.',
+  poss: 'To show that something belongs to ONE owner, add an apostrophe and s: the dog’s bowl, Mia’s hat.',
+  plposs: 'When MANY owners end in s, the apostrophe goes after the s (the girls’ coats). A plural without s (children, men) gets ’s.',
+  plposs2: 'Ask who owns it, and how many. One owner: ’s. Many owners ending in s: s’. Many owners without an s (children, geese): ’s.',
+  its: 'It’s with an apostrophe means "it is". Its with NO apostrophe means "belonging to it". Try saying "it is" instead.',
+  dlg: 'Quotation marks go around the exact words someone says. The end mark of those words stays INSIDE the closing quotation mark.',
+  split: 'When the speaker part is in the middle, each part of the spoken words gets its own pair of quotation marks.',
+  inq: 'Quotation marks go around exact words that someone said or wrote, and around the name of a song or a word you are talking about.',
+  mixed: 'Two jobs: apostrophes for contractions and owners, quotation marks around the exact spoken words.',
+};
+GEN.apostrophes = (g, pos) => {
+  const band = gStep(APO_STEPS[g], pos), [src, key] = pLine(APO, band), marks = APO_MARKS[band];
+  const pols = marks === "'" ? ['apos'] : marks === '"' ? ['gap', 'edge', 'qpunct'] : ['gap', 'edge', 'qpunct', 'apos'];
+  const ask = marks === "'" ? 'Add the apostrophes this sentence needs.' : marks === '"' ? 'Add the quotation marks.' : 'Add the apostrophes and quotation marks.';
+  const tray = g <= 3 ? ["'"] : ["'", '"'];
+  return spotQ(src, { marks, pols, ask, tray, tags: [APO_TAG[band]], hint: APO_HINT[band], key: 'apo:' + key });
+};
+
+/* ---------- Semicolons & Colons (5–8), tap the spot with a tray of ; : , so the child CHOOSES the mark:
+   5–6 colon before a list, semicolon joining two full sentences · 7–8 semicolons in lists that already have commas,
+   colons in times and ratios. Semicolon pairs are contrasts or matching pairs, never "the second explains the first"
+   (that could take a colon). Commas in these lines are printed; [,] and [;] are the optional ones before "and". ---------- */
+const SC_SRC = `
+#join
+{@name} loves hockey; {@name} prefers skiing.
+I wanted pizza; my brother wanted tacos.
+The first test was easy; the second one was much harder.
+Some birds fly south for the winter; others stay all year.
+My cat sleeps all day; my dog barks all night.
+The library opens at nine; the pool opens at ten.
+{@name} likes summer; {@name} likes winter.
+Our team wore red; the other team wore blue.
+The soup was hot; the salad was cold.
+I read the book; my sister watched the movie.
+#trans
+It was raining; however, we still played outside.
+The rink was closed; therefore, we went sledding.
+We missed the bus; as a result, we were late for school.
+{@name} practised every day; as a result, the recital went well.
+I wanted to go camping; instead, we stayed home.
+The trail was muddy; however, the view was amazing.
+The store ran out of milk; therefore, we made pancakes with water.
+#col
+Bring these things to the campsite: {%:camp}.
+Our garden grows many vegetables: {%:veg}.
+{@name} plays three sports: {%3:sport}.
+The band needs a few instruments: {%:instr}.
+We saw these animals at the zoo: {%:animal}.
+The recipe calls for the following: {%:bake}.
+#slist
+We visited {@place}; {@place}[;] and {@place}.
+The winners were {@name}, a Grade 4 student; {@name}, a Grade 6 student[;] and {@name}, a Grade 8 student.
+Our road trip stops are {@place}; {@place}[;] and {@place}.
+The club leaders are {@name}, the president; {@name}, the treasurer[;] and {@name}, the secretary.
+#slist2
+The team has three captains: {@name}, our goalie; {@name}, our centre[;] and {@name}, our defence.
+My cousins live in three cities: {@place}; {@place}[;] and {@place}.
+We met three new friends: {@name}, from {@city}; {@name}, from {@city}[;] and {@name}, from {@city}.
+#time
+The movie starts at {7:30|8:15|6:45} tonight.
+School begins at 8:45 and ends at 3:05.
+Our flight leaves at {11:20|10:50|9:35} in the morning.
+The hockey game starts at {6:30|7:15} on {@day}.
+The bus comes at 7:55, so be ready by 7:45.
+#ratio
+The ratio of cats to dogs at the shelter is {3:2|4:3|5:2}.
+Mix the blue and yellow paint in a ratio of {2:1|3:1}.
+The recipe uses flour and water in a {2:1|3:2} ratio.
+The juice is mixed with water in a ratio of {1:3|1:4}.
+At camp, the ratio of campers to leaders is {4:1|5:1}.
+`;
+const SC = pBank(SC_SRC);
+const SC_STEPS = [['col', 'join', 'col', 'join'], ['col', 'join', 'col', 'join'], ['col', 'join', 'col', 'join'], ['col', 'join', 'col', 'join'],
+  ['col', 'join', 'col', 'join'], ['col', 'join', 'col', 'join'], ['join', 'col', 'trans', 'join'], ['trans', 'slist', 'time', 'col'],
+  ['slist', 'time', 'ratio', 'slist2', 'trans']];
+const SC_TAG = { join: 'sc-join', trans: 'sc-however', col: 'sc-colonlist', slist: 'sc-list', slist2: 'sc-list', time: 'sc-time', ratio: 'sc-ratio' };
+const SC_HINT = {
+  join: 'A semicolon joins two complete sentences that belong together, without "and" or "but". A comma alone cannot do that job.',
+  trans: 'Before a linking word like however, therefore, instead or as a result, two complete sentences are joined with a semicolon.',
+  col: 'A colon comes after a complete sentence to say "here is the list". Commas then go between the things in the list.',
+  slist: 'When the things in a list already have commas inside them, semicolons separate the things so the reader can tell them apart.',
+  slist2: 'A colon introduces the list. Because each thing in the list already has a comma, semicolons separate the things.',
+  time: 'In a time, a colon goes between the hours and the minutes.',
+  ratio: 'A ratio or a score compares two numbers, and a colon goes between them.',
+};
+const SC_TRAY = [';', ':', ','];
+GEN.semicolons = (g, pos) => {
+  const band = gStep(SC_STEPS[g], pos), [src, key] = pLine(SC, band);
+  const pols = band === 'time' || band === 'ratio' ? ['gap', 'num'] : ['gap'];
+  return spotQ(src, { marks: ';:', pols, ask: 'Add the missing marks: semicolon, colon or comma?', tray: SC_TRAY, tags: [SC_TAG[band]], hint: SC_HINT[band], key: 'sc:' + key, L: ri(3, 4) });
+};
+
 const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
 const EN_REAL = new Set(`
 ab abe abort abound abut aby ac ace ack acme ad add ade aery afr ag age ah ahem aid aide ail aim ait al ala alack alain alb ale alf ali alight allays alp alt alter alum
@@ -3958,6 +4673,7 @@ SCREENS.question = () => {
   let q, attempts, state, boxes, values, active, done, clearAns, note, signVals, selSign, selSlot, slots, signBtns;
   let choiceBtns, choicesEl, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
   let wordBtns, wordEl; // tap-a-word
+  let spotEl, spotSeq, spDown = null; // tap-the-spot (slots, signVals, signBtns, selSign, selSlot are shared with Comparing)
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -4065,6 +4781,7 @@ SCREENS.question = () => {
   function fit() {
     qin.style.top = qin.style.position = '';
     if (wordEl) return fitWords();
+    if (spotEl) return fitSpots();
     sizeTiles(); sizeChoices();
     // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
     // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
@@ -4088,7 +4805,7 @@ SCREENS.question = () => {
   function render() {
     q = makeQuestion(S.g, S.types, S.seen, S.n / S.total);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
-    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = null;
+    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
     pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
@@ -4102,12 +4819,14 @@ SCREENS.question = () => {
     else if (kind === 'word') { qin.firstChild.append(buildWords()); answerEl = null; done.style.visibility = 'hidden'; } // tapping a word is the answer; Next keeps its place
     else if (kind === 'tiles') answerEl = buildTiles();
     else if (kind === 'cmp') { buildSigns(); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
+    else if (kind === 'spot') { qin.firstChild.append(buildSpots()); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
     else { buildBoxes(); answerEl = ansRow(); }
     anscol.className = 'anscol ' + kind;
     anscol.replaceChildren(...[note, answerEl, h('div', { class: 'donerow' }, clearAns, done)].filter(Boolean));
     keypad.hidden = kbBtn.hidden = !boxes; // the number pad is only for typed answers
     nextKey.disabled = !(boxes && boxes.length > 1);
     if (tboxes) paintTiles();
+    if (spotEl) paintSlots();
     fit();
   }
   function buildBoxes() {
@@ -4160,10 +4879,11 @@ SCREENS.question = () => {
     if (state === 'done' || state === 'reveal') return;
     if (tboxes) { boxTile = boxTile.map(() => -1); tileAt = tileAt.map(() => -1); edited(); paintTiles(); }
     else if (boxes) { values = values.map(() => ''); active = 0; edited(); paintBoxes(); }
+    else if (spotEl) { signVals = signVals.map(() => ''); selSign = selSlot = null; edited(); paintSlots(); }
     else return;
     clearAns.hidden = true;
   }
-  const marks = () => boxes || slots || tboxes; // what turns red, green or "shown"
+  const marks = () => boxes || (spotEl ? [spotEl] : slots) || tboxes; // what turns red, green or "shown" (tap-the-spot: the whole sentence box)
   function edited() {
     if (state !== 'wrong') return;
     state = 'answer';
@@ -4396,13 +5116,16 @@ SCREENS.question = () => {
     });
   }
   function signRow() {
-    signBtns = ['>', '<', '='].map(sg => {
-      const b = h('button', { class: 'btn sign', 'aria-label': { '>': 'greater than', '<': 'less than', '=': 'equals' }[sg] }, sg);
+    const list = spotEl ? q.ans.tray : ['>', '<', '='];
+    signBtns = list.map(sg => {
+      const b = h('button', { class: 'btn sign' + (spotEl ? ' mark' : ''), 'data-m': sg, 'aria-label': spotEl ? P_NAME[sg] : { '>': 'greater than', '<': 'less than', '=': 'equals' }[sg] }, spotEl ? P_GLYPH[sg] : sg);
       dragSign(b, sg);
       return b;
     });
     return h('div', { class: 'row' }, signBtns);
   }
+  // where a dragged sign would land: the box under the finger (Comparing) or the nearest gap, with a little give (tap-the-spot)
+  const dropAt = (x, y) => { if (spotEl) { const i = spotAt(x, y, 1.4); return i >= 0 ? slots[i] : null; } const t = document.elementFromPoint(x, y); return t && t.closest('.cslot'); };
   function dragSign(b, sg) {
     let start = null, ghost = null, off = null, over = null;
     b.addEventListener('pointerdown', e => {
@@ -4421,7 +5144,7 @@ SCREENS.question = () => {
       }
       if (ghost) {
         ghost.style.left = (e.clientX - off[0]) + 'px'; ghost.style.top = (e.clientY - off[1]) + 'px';
-        const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.cslot');
+        const s = dropAt(e.clientX, e.clientY);
         if (over !== s) { if (over) over.classList.remove('over'); over = s; if (s) s.classList.add('over'); }
       }
     });
@@ -4435,7 +5158,13 @@ SCREENS.question = () => {
       start = null;
     };
     b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
-    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (selSlot != null) place(selSlot, sg); else place(Math.max(0, signVals.indexOf('')), sg); } });
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (selSlot != null) place(selSlot, sg);
+      else if (spotEl) { selSign = selSign === sg ? null : sg; paintSlots(); } // a sentence has many gaps: pick the mark, then the gap
+      else place(Math.max(0, signVals.indexOf('')), sg);
+    });
   }
   function place(i, sg) {
     if (i < 0 || state === 'done' || state === 'reveal') return;
@@ -4444,8 +5173,101 @@ SCREENS.question = () => {
   }
   function resetSigns() { if (state === 'done' || state === 'reveal') return; signVals = signVals.map(() => ''); selSign = selSlot = null; edited(); paintSlots(); }
   function paintSlots() {
+    signBtns.forEach(b => b.classList.toggle('sel', b.dataset.m === selSign));
+    if (spotEl) return paintSpots();
     slots.forEach((s, i) => { s.textContent = signVals[i]; s.classList.toggle('sel', selSlot === i); });
-    signBtns.forEach(b => b.classList.toggle('sel', b.textContent === selSign));
+  }
+
+  /* ---- tap-the-spot (owner's custom design): the sentence with a gap at every place a mark could go, and a tray of marks.
+     Comparing's three ways all work: tap a mark then a gap, tap a gap then a mark, or drag a mark into a gap. A placed mark
+     is tapped to take it out; Reset empties them all. Done shows once as many marks are placed as the sentence needs. ---- */
+  function buildSpots() {
+    const a = q.ans, has = new Set(a.spots), pretty = pPretty(a.toks.join(' '));
+    slots = []; signVals = []; spotSeq = [];
+    const mk = (key, inner) => {
+      const i = slots.length, el = h('span', { class: 'pgap' + (inner ? ' in' : ''), role: 'button', tabindex: '0', 'aria-label': 'gap ' + (i + 1) });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); tapSpot(i); } }); // Enter here is a tap on the gap, not Done
+      slots.push(el); signVals.push(''); spotSeq.push(i);
+      return el;
+    };
+    let at = 0;
+    const units = a.toks.map((t, i) => {
+      const u = h('span', { class: 'wunit' });
+      if (i === 0 && has.has('0.0')) u.append(mk('0.0'));
+      let run = '';
+      for (let k = 0; k < t.length; k++) {
+        if (k > 0 && has.has(i + '.' + k)) { if (run) u.append(run); run = ''; u.append(mk(i + '.' + k, true)); }
+        run += pretty[at + k];
+        if (t[k] === '"') spotSeq.push('"'); // printed quotation marks count when a placed one decides between “ and ”
+      }
+      if (run) u.append(run);
+      if (has.has(i + '.' + t.length)) u.append(mk(i + '.' + t.length));
+      at += t.length + 1;
+      return u;
+    });
+    spotEl = h('div', { class: 'spotline', role: 'group', 'aria-label': 'The sentence: tap a gap to put a mark in it' }, units);
+    spotEl.addEventListener('pointerdown', e => { spDown = e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
+    spotEl.addEventListener('pointerup', e => { if (spDown && e.pointerId === spDown.id) spotUp(e.clientX, e.clientY); });
+    // iOS can cancel the pointer mid-tap: the touch still ends, so finish from there (whichever comes first wins)
+    spotEl.addEventListener('touchend', e => { const p = e.changedTouches[0]; if (spDown && p && e.touches.length === 0) spotUp(p.clientX, p.clientY); }, { passive: true });
+    return spotEl;
+  }
+  function spotUp(x, y) {
+    const d = spDown; spDown = null;
+    if (!d || Math.hypot(x - d.x, y - d.y) > TAP_SLOP) return;
+    const i = spotAt(x, y, 1);
+    if (i >= 0) tapSpot(i);
+  }
+  // the gap nearest the finger on its row: a finger never has to hit the little box exactly
+  function spotAt(x, y, give) {
+    const em = parseFloat(getComputedStyle(spotEl).fontSize);
+    let best = -1, bd = Infinity;
+    slots.forEach((s, i) => {
+      const r = s.getBoundingClientRect(), cy = (r.top + r.bottom) / 2, dy = Math.abs(y - cy), dx = Math.max(r.left - x, 0, x - r.right);
+      if (dy > em * 0.95 * give || dx > em * 0.75 * give) return;
+      if (dx + dy * 0.3 < bd) { bd = dx + dy * 0.3; best = i; }
+    });
+    return best;
+  }
+  function tapSpot(i) {
+    if (state === 'done' || state === 'reveal') return;
+    if (selSign) return place(i, selSign);
+    if (signVals[i]) { signVals[i] = ''; selSlot = null; edited(); paintSlots(); return; } // tap a placed mark to take it out
+    selSlot = selSlot === i ? null : i; paintSlots();
+  }
+  function paintSpots() {
+    let quotes = 0;
+    for (const it of spotSeq) {
+      if (it === '"') { quotes++; continue; }
+      const s = slots[it], v = signVals[it];
+      s.textContent = v === '"' ? (quotes++ % 2 ? '\u201d' : '\u201c') : v ? P_GLYPH[v] : '';
+      s.classList.toggle('filled', !!v); s.classList.toggle('sel', selSlot === it);
+      s.setAttribute('aria-label', 'gap ' + (it + 1) + (v ? ': ' + P_NAME[v] : ''));
+    }
+    done.style.visibility = state === 'reveal' || signVals.filter(Boolean).length >= q.ans.need ? '' : 'hidden';
+  }
+  const SPOT_MIN = 20;
+  function fitSpots() {
+    const land = innerWidth > innerHeight, base = parseFloat(getComputedStyle(anscol).fontSize);
+    qin.style.fontSize = '';
+    const tryPad = pad => {
+      qarea.style.padding = pad;
+      const cs = getComputedStyle(qarea);
+      const W = qarea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      const H = qarea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+      qin.style.setProperty('--qw', W + 'px');
+      let f = Math.min(44, Math.max(SPOT_MIN, base * 0.9));
+      for (let i = 0; i < 40; i++) {
+        qin.style.setProperty('--wf', f + 'px');
+        if ((spotEl.scrollWidth <= spotEl.clientWidth + 1 && qin.scrollWidth <= W + 1 && qin.offsetHeight <= H) || f <= SPOT_MIN) break;
+        f = Math.max(SPOT_MIN, f * 0.93);
+      }
+      return f;
+    };
+    if (land) {
+      const below = `0 0 ${anscol.offsetHeight + 12}px`, side = `0 ${anscol.offsetWidth + 20}px`;
+      if (tryPad(side) <= tryPad(below)) tryPad(below); else tryPad(side);
+    } else tryPad('0');
   }
 
   /* ---- checking ---- */
@@ -4460,6 +5282,7 @@ SCREENS.question = () => {
     const a = q.ans;
     if (a.kind === 'tiles') return tilesWord() === a.word;
     if (a.kind === 'cmp') return signVals.every((s, i) => s === a.signs[i]);
+    if (a.kind === 'spot') return a.spots.every((k, i) => own(a.req, k) ? signVals[i] === a.req[k] : !signVals[i] || signVals[i] === a.opt[k]); // every needed mark, nothing extra (the serial comma may go either way)
     if (a.kind === 'num') return sameNum(values[0], a.v);
     if (a.frac) {
       const [n, d] = values, [fn, fd] = a.frac;
@@ -4471,6 +5294,7 @@ SCREENS.question = () => {
   function firstEmpty() {
     if (q.ans.kind === 'tiles') return boxTile.findIndex((t, i) => i >= q.ans.given && t < 0);
     if (q.ans.kind === 'cmp') return signVals.findIndex(v => !v);
+    if (q.ans.kind === 'spot') return signVals.filter(Boolean).length >= q.ans.need ? -1 : 0;
     if (q.ans.frac) { // the bottom box may stay empty when a decimal equivalent is typed
       const [n, d] = values, [fn, fd] = q.ans.frac;
       return !n ? 0 : (!d && !n.includes('.') && !sameNum(n, fn / fd)) ? 1 : -1;
@@ -4497,13 +5321,19 @@ SCREENS.question = () => {
       state = 'wrong';
       els.forEach(b => b.classList.add('bad'));
       done.disabled = true;
-      if (boxes || tboxes) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
+      if (boxes || tboxes || spotEl) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
       return;
     }
     // out of tries: show the right answer kindly, then move on when they are ready
     state = 'reveal';
     els.forEach(b => { b.classList.remove('bad'); b.classList.add('shown'); });
     if (q.ans.kind === 'cmp') { signVals = q.ans.signs.slice(); paintSlots(); }
+    if (spotEl) { // the right marks go in, in green, and the note sits beside Next so the sentence keeps its room
+      selSign = selSlot = null; signVals = q.ans.spots.map(k => q.ans.req[k] || ''); paintSlots();
+      note.replaceChildren('Good try! The ', h('b', { class: 'grn' }, 'green'), ' marks show where they go.');
+      done.parentNode.prepend(note); note.hidden = false; clearAns.hidden = true; done.disabled = false; done.replaceChildren('Next →');
+      fit(); return;
+    }
     const wrote = q.ans.kind === 'cmp' ? '' : entered();
     if (tboxes) paintTiles();
     else if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
@@ -4517,6 +5347,7 @@ SCREENS.question = () => {
   function entered() {
     if (q.ans.kind === 'cmp') return signVals.join('  ');
     if (q.ans.kind === 'tiles') return tilesWord();
+    if (q.ans.kind === 'spot') return pPretty(pAssemble(q.ans.toks, Object.fromEntries(q.ans.spots.map((k, i) => [k, signVals[i]]))));
     const [n, d] = values;
     if (q.ans.frac && d === '') return n;
     return (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
@@ -4545,6 +5376,11 @@ SCREENS.question = () => {
       const j = q.ans.tiles.findIndex((c, x) => c === k.toLowerCase() && tileAt[x] < 0);
       if (j >= 0) placeTile(j);
       else if (k === 'Backspace') { const i = boxTile.findLastIndex(t => t >= 0); if (i >= 0) unplace(i); }
+      else if (k === 'Enter') submit();
+      else return;
+    } else if (q.ans.kind === 'spot') { // a mark key works like tapping that mark in the tray
+      if (q.ans.tray.includes(k)) { if (selSlot != null) place(selSlot, k); else { selSign = selSign === k ? null : k; paintSlots(); } }
+      else if (k === 'Backspace' || k === 'Delete') resetSigns();
       else if (k === 'Enter') submit();
       else return;
     } else if (q.ans.kind === 'cmp') {
