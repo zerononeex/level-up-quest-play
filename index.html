@@ -182,6 +182,29 @@ button{font:inherit;color:inherit}
 /* multiple choice = the STACKED LIST (owner pick 2026-12-05): one full-width raised button per choice, top to bottom.
    sizeChoices() sets the list's width (--chw) and the choice size (--chf) so the longest choice fits without clipping. */
 .choices{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:var(--chw,auto);font-size:var(--chf,1em)}
+/* Reading Detective = PASSAGE ON TOP (owner pick 2026-12-05): the passage full-width in a reading panel, the question and its
+   stacked choices below. --rdf is the passage size: it depends on the screen only and is never shrunk to fit. */
+:root{--rdf:clamp(20px,3.3vmin,28px)}
+.rdpanel{flex:none;font-size:var(--rdf);line-height:1.42;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--card-edge);border-radius:14px;
+  padding:.3em .55em;box-shadow:0 3px 0 var(--card-edge);text-align:left;position:relative;z-index:2;overflow-wrap:break-word}
+.rdpanel .ev{border-radius:.15em;transition:background-color 300ms ease-out}
+.rdpanel .ev.lit{background:var(--yellow-pale);box-shadow:0 0 0 .06em var(--yellow-pale)}
+.qs.rd .qmain{display:flex;flex-direction:column;gap:10px;padding-left:12px} /* the reading panel may cover the margin line: every pixel of width is a word on a phone */
+.qs.rd .qarea,.qs.rd .anscol{grid-area:auto;flex:none}
+.qs.rd .qarea{justify-content:space-between;align-items:center;gap:10px;overflow:visible;z-index:2}
+.qs.rd .qarea .donebtn{flex:none;min-width:4.6em}
+.qs.rd:not(.side) .qarea{padding-left:calc(var(--mx) - 4px)!important} /* the question starts right of the margin line, like writing on the paper */
+.qs.rd .donerow{display:none}
+.srnote{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+.qs.rd .qin{align-items:flex-start;max-width:100%}
+.rdq{text-align:left;line-height:1.2;font-weight:800}
+.qs.rd .anscol{align-self:stretch;align-items:stretch;justify-self:stretch;gap:10px;font-size:var(--rdf)}
+.qs.rd .choices{width:100%;gap:8px}
+.qs.rd .choices .choice{min-height:2.1em;padding:.3em .7em;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.22;font-weight:750}
+.qs.rd.side .qmain{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px;align-items:start}
+.qs.rd.side .rdpanel{grid-area:1/1/3/2}
+.qs.rd.side .qarea{grid-area:1/2/2/3}
+.qs.rd.side .anscol{grid-area:2/2/3/3;align-self:start}
 .choice{font-size:inherit;width:100%;min-height:1.34em;padding:.06em .5em;border-radius:.22em;font-weight:850;line-height:1.15;gap:.35em}
 .choices.words .choice{min-height:1.75em}
 .choices.long .choice{min-height:2.3em;padding:.4em .8em;justify-content:flex-start;text-align:left;font-weight:750;white-space:normal;line-height:1.25}
@@ -514,7 +537,7 @@ const EN_FAMILIES = [
   ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
 ];
 const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs',
-  'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'];
+  'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons', 'reading'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
@@ -602,6 +625,9 @@ defTags('wordfamilies', [...'at an ig ight ake ock ain ell ink ump est ing ash a
 defTags('vocabulary', [['vo-picture', 'Picture words'], ['vo-opposite', 'Opposites'], ['vo-synonym', 'Same meaning (synonyms)'],
   ['vo-context', 'Meaning from the sentence (context clues)'], ['vo-shades', 'Shades of meaning (big, huge, enormous)'], ['vo-order', 'Putting words in order of strength'],
   ['vo-idiom', 'Idioms (sayings)'], ['vo-precise', 'Choosing the precise word'], ['vo-connotation', 'Connotation (positive or negative feeling)']]);
+defTags('reading', [['rd-detail', 'Finding details in the passage'], ['rd-sequence', 'Order of events (first, next, last)'],
+  ['rd-mainidea', 'Main idea'], ['rd-inference', 'Reading between the lines (inference)'], ['rd-why', 'Why and how questions'],
+  ['rd-theme', 'Theme (the lesson of a story)'], ['rd-purpose', "Author's purpose"], ['rd-evidence', 'Finding the sentence that proves it (evidence)']]);
 defTags('nouns', [['noun-person', 'Nouns for people'], ['noun-place', 'Nouns for places'], ['noun-animal', 'Nouns for animals'], ['noun-thing', 'Nouns for things'],
   ['noun-proper', 'Proper nouns (names)'], ['noun-common', 'Common nouns'], ['noun-capital', 'Names that need a capital'], ['noun-plural', 'Plural nouns (-s, -es)'],
   ['noun-irregular', 'Irregular plurals (mice, children)'], ['noun-collective', 'Collective nouns (flock, team)'], ['noun-possessive', "Possessive nouns (the dog's)"],
@@ -998,14 +1024,14 @@ const DEFAULT_TYPES = [
 
 /* English defaults from the ladders: each grade starts on the types aimed at it (any type can still be picked). */
 const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
-  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'nouns', 'verbs', 'capitals'],
-  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'homophones', 'vocabulary', 'nouns', 'adjectives', 'sentences', 'capitals', 'apostrophes'],
-  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'verbs', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
-  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
-  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons']];
+  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'nouns', 'verbs', 'capitals', 'reading'],
+  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'homophones', 'vocabulary', 'nouns', 'adjectives', 'sentences', 'capitals', 'apostrophes', 'reading'],
+  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'verbs', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'reading'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'reading'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons', 'reading'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -5159,6 +5185,530 @@ GEN.homophones = (g, pos) => {
     hint: 'These words sound the same but mean different things. ' + st.set.map(w => HP_MEAN[w]).join('. ') + '.' };
 };
 
+/* ---------- Reading Detective (1–8): an AUTHORED passage bank (SPEC: the one English type not made by bank × template).
+   Ladder: 1–2 = 2–3 sentence passages, detail + sequence · 3–4 = main idea, simple inference · 5–6 = longer passages,
+   inference + why/how · 7–8 = theme, author's purpose, evidence-spotting. Grades 1–2 ask one question per passage;
+   Grades 3–8 ask 2–3 questions of a passage back to back, and the passage stays on screen the whole time.
+   Every question carries its facts as quotes from the passage, and rdCheck() proves each key against them when the
+   page loads; a question that fails is never asked.
+
+   Bank markup (RD_SRC):
+     ## id | grade | Title              a passage: its grade on the ladder (1–8) and a title for Trends and review
+     text lines                         the passage (lines join with a space)
+     > event = quote                    the story's events in order; each quote must appear in the passage in that order
+     ~ event                            a made-up event for wrong choices: it must hold a *word that is not in the passage
+     ? tag | ask | answer = quote + quote | wrong | wrong
+                                        a question. The answer's quotes are its facts. Each wrong choice either holds a
+                                        *word that appears nowhere in the passage, or names the passage words that
+                                        contradict it (wrong = quote).
+     ? sequence | first · last · after N · before N     a templated order question built from the > events
+     ? evidence | claim | sentence | sentence | sentence a "which sentence shows" question: the first sentence is the
+                                        answer; every choice must be a whole sentence of the passage
+     A blank ask on mainidea, theme or purpose uses the template for that tag. ---------- */
+const RD_TAG = { detail: 'rd-detail', sequence: 'rd-sequence', mainidea: 'rd-mainidea', inference: 'rd-inference', why: 'rd-why',
+  theme: 'rd-theme', purpose: 'rd-purpose', evidence: 'rd-evidence' };
+const RD_ORDER = ['detail', 'sequence', 'why', 'inference', 'evidence', 'mainidea', 'purpose', 'theme']; // literal first, big picture last
+const RD_ASK = { mainidea: 'What is this passage mostly about?', theme: 'What lesson does this story teach?', purpose: 'Why did the author most likely write this?' };
+const RD_HINT = {
+  detail: 'The answer is right there in the words. Find the sentence that talks about it and read it again.',
+  sequence: 'Go back to the start and read in order. Put your finger on each thing as it happens.',
+  mainidea: 'Think about the WHOLE passage, not just one sentence. What is almost every sentence about?',
+  inference: 'The passage does not say it straight out. Look for clues: what do the words tell you?',
+  why: 'Look for the reason. Words like because, so and to often point right at it.',
+  theme: 'What did someone in the story learn? That lesson is one you could use too.',
+  purpose: 'Is the writer telling a story, teaching facts, or trying to change your mind?',
+  evidence: 'Check each sentence. Does it really PROVE the idea, or is it just about the same thing?',
+};
+const RD_STOP = new Set('a an the and or but of to in on at by for with from up down out into onto over under his her hers their its it he she they them him we us our you your i my me is was were are be been am this that these those so then too very all some any one as'.split(' '));
+const rdWords = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/'s\b/g, '').match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
+const rdStem = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '');
+const rdHas = (words, w) => words.some(x => x === w || rdStem(x) === rdStem(w));
+const rdClean = s => s.replace(/\*/g, '').trim();
+const rdSentences = t => t.match(/[^.!?]+[.!?]+["”’]?/g).map(s => s.trim());
+const RD_SRC = `
+## g1-mitts | 1 | Lost Mitts
+Leo lost his red mitts at the rink. His sister found them under a bench.
+> Leo lost his mitts = Leo lost his red mitts
+> his sister found the mitts = His sister found them
+~ Leo got new *boots
+? detail | What colour were Leo's mitts? | red = his red mitts | *blue | *green
+? detail | Where did his sister find the mitts? | under a bench = under a bench | in his *boot | on the *bus
+? sequence | first
+
+## g1-rain | 1 | Puddle Day
+It rained in Vancouver. Mia put on her yellow boots and jumped in a big puddle.
+> it rained = It rained in Vancouver
+> Mia put on her boots = Mia put on her yellow boots
+> Mia jumped in a puddle = jumped in a big puddle
+~ Mia went to *bed
+? detail | What colour were Mia's boots? | yellow = her yellow boots | *pink | *black
+? detail | Where did Mia jump? | in a big puddle = jumped in a big puddle | on her *bed | in the *sand
+? sequence | last
+
+## g1-toboggan | 1 | Down the Hill
+Sam and his dad pulled the toboggan up the hill. They slid down fast and landed in soft snow.
+> Sam and his dad pulled the toboggan up the hill = Sam and his dad pulled the toboggan up the hill
+> they slid down fast = They slid down fast
+> they landed in soft snow = landed in soft snow
+~ they built a *snowman
+? detail | Who went with Sam? | his dad = Sam and his dad | his *aunt | his *grandma
+? detail | Where did they land? | in soft snow = landed in soft snow | in a *pond | on the *road
+? sequence | last
+
+## g1-loonie | 1 | A Shiny Loonie
+Grandpa gave Ava a shiny loonie. Ava put it in her piggy bank.
+> Grandpa gave Ava a loonie = Grandpa gave Ava a shiny loonie
+> Ava put the loonie in her piggy bank = Ava put it in her piggy bank
+~ Ava *lost the loonie
+? detail | Who gave Ava the loonie? | Grandpa = Grandpa gave Ava | her *teacher | her *brother
+? detail | Where did Ava put the loonie? | in her piggy bank = put it in her piggy bank | in her *pocket | under her *pillow
+? sequence | first
+
+## g1-ducks | 1 | Ducks at the Pond
+A mother duck walked to the pond in the park. Her five ducklings jumped in after her.
+> the mother duck walked to the pond = A mother duck walked to the pond
+> the ducklings jumped in = Her five ducklings jumped in after her
+~ the ducks *flew *away
+? detail | How many ducklings were there? | five = Her five ducklings | *three | *ten
+? detail | Where was the pond? | in the park = the pond in the park | on a *farm | at the *school
+? sequence | first
+
+## g1-seed | 1 | A Green Sprout
+Noah planted a seed in a pot. He gave it water, and soon a green sprout came up.
+> Noah planted a seed = Noah planted a seed
+> Noah gave it water = He gave it water
+> a sprout came up = a green sprout came up
+~ Noah picked a *flower
+? detail | What did Noah plant the seed in? | a pot = planted a seed in a pot | a *cup | a *box
+? detail | What colour was the sprout? | green = a green sprout | *red | *purple
+? sequence | last
+
+## g2-banff | 2 | Lunch by the Lake
+Hana and her mom hiked a trail in Banff. They stopped by a lake to eat lunch. Then they saw an elk drinking at the edge of the water.
+> Hana and her mom hiked a trail = Hana and her mom hiked a trail
+> they stopped to eat lunch = They stopped by a lake to eat lunch
+> they saw an elk = they saw an elk
+~ they *swam in the lake
+? detail | Where did Hana and her mom hike? | in Banff = hiked a trail in Banff | in *Toronto | in *Halifax
+? detail | What animal did they see? | an elk = they saw an elk | a *moose | a *beaver
+? sequence | after 1
+? sequence | last
+
+## g2-sugarshack | 2 | The Sugar Shack
+On Saturday, Leo's family went to a sugar shack. They watched maple sap boil into syrup. Then they ate pancakes with warm syrup on top.
+> Leo's family went to a sugar shack = Leo's family went to a sugar shack
+> they watched sap boil into syrup = They watched maple sap boil into syrup
+> they ate pancakes = they ate pancakes
+~ they *planted a maple *tree
+? detail | When did Leo's family go to the sugar shack? | on Saturday = On Saturday | on *Monday | on *Friday
+? detail | What did the maple sap boil into? | syrup = boil into syrup | *juice | *jam
+? sequence | before 3
+? sequence | first
+
+## g2-library | 2 | A Book About Whales
+Zara walked to the library after school. She picked a book about whales. At home, she read it to her little brother.
+> Zara walked to the library = Zara walked to the library
+> she picked a book about whales = She picked a book about whales
+> she read the book to her brother = she read it to her little brother
+~ she *drew a whale
+? detail | What was the book about? | whales = a book about whales | *dinosaurs | *trains
+? detail | Who did Zara read to? | her little brother = she read it to her little brother | her *grandpa | her *cat
+? sequence | after 1
+? sequence | last
+
+## g2-rink | 2 | Score!
+Owen laced up his skates at the outdoor rink. He passed the puck to his friend Kai. Kai shot it into the net, and they both cheered.
+> Owen laced up his skates = Owen laced up his skates
+> Owen passed the puck to Kai = He passed the puck to his friend Kai
+> Kai shot the puck into the net = Kai shot it into the net
+> they both cheered = they both cheered
+~ Owen *fell on the ice
+? detail | Who did Owen pass the puck to? | Kai = passed the puck to his friend Kai | *Ben | *Liam
+? detail | Where were the boys skating? | at the outdoor rink = at the outdoor rink | on a *lake | at the *mall
+? sequence | after 2
+? sequence | first
+
+## g2-ferry | 2 | Whale Watch
+Mei rode a ferry to Vancouver Island. Out on the water, she spotted a grey whale. It blew a tall spray of water into the air.
+> Mei rode a ferry = Mei rode a ferry
+> Mei spotted a whale = she spotted a grey whale
+> the whale blew a spray of water = It blew a tall spray of water
+~ the whale *jumped onto the *beach
+? detail | What did Mei ride? | a ferry = Mei rode a ferry | a *train | a *plane
+? detail | What colour was the whale? | grey = a grey whale | *blue | *black
+? sequence | last
+? sequence | after 1
+
+## g2-snowman | 2 | Snow Day Snowman
+After the big snowfall, Amara rolled three snowballs. She stacked them to make a snowman. Last, she gave it a carrot nose and her old toque.
+> Amara rolled three snowballs = Amara rolled three snowballs
+> she stacked the snowballs = She stacked them to make a snowman
+> she gave the snowman a nose and a toque = she gave it a carrot nose and her old toque
+~ she went *sledding
+? detail | How many snowballs did Amara roll? | three = rolled three snowballs | *two | *five
+? detail | What did Amara use for the nose? | a carrot = a carrot nose | a *button | a *stick
+? sequence | first
+? sequence | before 3
+
+## g3-beavers | 3 | Busy Builders
+Beavers are busy builders. They cut down small trees with their strong front teeth. Then they drag the branches into a stream and pack them with mud. The dam slows the water and makes a pond where the beavers can build their lodge.
+? detail | What do beavers use to cut down trees? | their strong front teeth = their strong front teeth | their *claws | their *tails
+? detail | Where do beavers drag the branches? | into a stream = drag the branches into a stream | into their *den | up a *hill
+? inference | What would most likely happen if the dam broke? | The water would flow away and the pond would shrink. = The dam slows the water and makes a pond | The pond would get *bigger. | The water would turn *warm.
+? mainidea | | how beavers build dams and ponds = Beavers are busy builders + The dam slows the water and makes a pond | how beavers *hide from *wolves | what beavers *eat in *winter
+
+## g3-lunch | 3 | The Missing Sandwich
+Liam opened his lunch box and frowned. His sandwich was missing! Then he remembered the brown bag on the kitchen counter. He smiled when his friend Nia offered him half of her cheese bun.
+> Liam opened his lunch box = Liam opened his lunch box
+> Liam remembered the bag on the counter = he remembered the brown bag on the kitchen counter
+> Nia shared her cheese bun = offered him half of her cheese bun
+~ Liam *ran *home
+? detail | What did Nia share with Liam? | half of her cheese bun = half of her cheese bun | half of her *apple | some *crackers
+? inference | Where was Liam's sandwich? | at home in a brown bag = he remembered the brown bag on the kitchen counter | in his *backpack | on the school *bus
+? inference | How did Liam feel when he opened his lunch box? | upset = Liam opened his lunch box and frowned + His sandwich was missing | *excited | *sleepy
+? mainidea | | Liam forgot his sandwich, and a friend shared with him. = His sandwich was missing + offered him half of her cheese bun | Liam *bought a new lunch box. | Liam *made a sandwich for Nia.
+? sequence | after 1
+
+## g3-salmon | 3 | Salmon Coming Home
+Every fall, salmon swim up rivers in British Columbia. They leave the ocean and swim against the strong current. Some even jump up small waterfalls! The salmon are going back to the stream where they hatched, so they can lay their eggs.
+? detail | Why do the salmon go back to the stream? | to lay their eggs = so they can lay their eggs | to find *warm water | to hide from *boats
+? detail | When do the salmon swim up the rivers? | every fall = Every fall | every *spring | every *summer
+? inference | What does the passage tell you about the salmon's trip? | It is hard work. = swim against the strong current + Some even jump up small waterfalls | It is *quick and *easy. | It happens only at *night.
+? mainidea | | salmon swimming back up rivers to lay eggs = salmon swim up rivers in British Columbia + so they can lay their eggs | how *bears catch salmon | how salmon *sleep in the ocean
+
+## g3-canal | 3 | Skating the Canal
+Sofia and her grandpa skated along the frozen canal in Ottawa. Her cheeks turned pink, and her toes felt like ice cubes. They stopped at a little hut for hot chocolate, and Sofia wrapped her hands around the warm cup.
+> Sofia and her grandpa skated on the canal = Sofia and her grandpa skated along the frozen canal
+> they stopped for hot chocolate = They stopped at a little hut for hot chocolate
+> Sofia wrapped her hands around her cup = Sofia wrapped her hands around the warm cup
+~ they *raced *home
+? detail | Where did Sofia and her grandpa skate? | on the canal in Ottawa = the frozen canal in Ottawa | on a *pond in *Regina | at an *indoor rink
+? inference | How did Sofia feel while she was skating? | cold = her toes felt like ice cubes | *bored | *sleepy
+? inference | Why did Sofia wrap her hands around the cup? | to warm herself up = her toes felt like ice cubes + Sofia wrapped her hands around the warm cup | to show it to her *friends | because the cup was *broken
+? mainidea | | Sofia and her grandpa skating on a cold day = Sofia and her grandpa skated along the frozen canal | Sofia *learning to *ski | Sofia *baking with her grandpa
+? sequence | last
+
+## g3-tooth | 3 | The Loose Tooth
+Mateo wiggled his loose tooth all morning. At lunch, he bit into a crunchy apple and felt something drop onto his tongue. He grinned a gap-toothed grin and wrapped the tiny tooth in a napkin to take home.
+> Mateo wiggled his loose tooth = Mateo wiggled his loose tooth
+> he bit into an apple = he bit into a crunchy apple
+> he wrapped the tooth in a napkin = wrapped the tiny tooth in a napkin
+~ he *showed his *teacher
+? detail | What did Mateo bite into? | a crunchy apple = he bit into a crunchy apple | a *carrot | a *cookie
+? inference | What dropped onto Mateo's tongue? | his loose tooth = Mateo wiggled his loose tooth + wrapped the tiny tooth | a *raisin | a piece of *gum
+? inference | How did Mateo feel about losing his tooth? | happy = He grinned a gap-toothed grin | *angry | *scared
+? mainidea | | Mateo's loose tooth finally coming out = Mateo wiggled his loose tooth + wrapped the tiny tooth in a napkin | Mateo *packing his *backpack | Mateo *visiting the *dentist
+? sequence | after 1
+
+## g4-lights | 4 | Lights in the Sky
+In Yellowknife, winter nights are long and dark. On clear nights, ribbons of green light often ripple across the sky. These are the northern lights. They glow when tiny bits from the sun crash into the air high above Earth.
+? detail | What colour are the ribbons of light? | green = ribbons of green light | *orange | *white
+? detail | What makes the northern lights glow? | tiny bits from the sun = They glow when tiny bits from the sun crash into the air | *lightning | the *moon
+? inference | When would be the best time to see the northern lights? | on a clear winter night = winter nights are long and dark + On clear nights | on a *sunny *afternoon | on a *cloudy *morning
+? mainidea | | what the northern lights are and why they glow = These are the northern lights + They glow when tiny bits from the sun | how to *build a *snow fort | how people in Yellowknife go *fishing
+
+## g4-taffy | 4 | Worth Every Bucket
+Jonah helped at Grandma Rose's sugar bush in Quebec. All morning he carried heavy buckets of sap to the shack, where it boiled in a huge pan. At last, Grandma poured hot syrup onto clean snow, and Jonah rolled the sticky taffy onto a stick. It was worth every bucket.
+> Jonah carried sap to the shack = he carried heavy buckets of sap to the shack
+> the sap boiled in a huge pan = it boiled in a huge pan
+> Grandma poured syrup onto the snow = Grandma poured hot syrup onto clean snow
+> Jonah rolled taffy onto a stick = Jonah rolled the sticky taffy onto a stick
+~ Jonah *washed the buckets
+? detail | Where did Grandma pour the hot syrup? | onto clean snow = Grandma poured hot syrup onto clean snow | into *jars | onto *pancakes
+? inference | What does "It was worth every bucket" tell you about Jonah? | He thought the hard work paid off. = It was worth every bucket + he carried heavy buckets of sap | He wished he had *stayed *home. | He did not *like the taffy.
+? sequence | after 2
+? mainidea | | Jonah working hard to make maple taffy with Grandma = he carried heavy buckets of sap + Jonah rolled the sticky taffy onto a stick | Jonah *planting new *trees | Jonah *skating on a *frozen *pond
+
+## g4-tidepools | 4 | Tide Pools
+When the tide goes out on Vancouver Island, small pools of sea water are left in the rocks. These tide pools are full of life. Sea stars cling to the rocks, and tiny crabs hide under seaweed. Visitors should look closely but leave every creature where it is.
+? detail | Where do the tiny crabs hide? | under seaweed = tiny crabs hide under seaweed | inside *shells | in the *sand
+? inference | Why should visitors leave the creatures where they are? | The tide pool is their home. = These tide pools are full of life + leave every creature where it is | The creatures are *dangerous. | The creatures are *fake.
+? inference | When can you visit a tide pool? | when the tide is out = When the tide goes out | only at *midnight | when it *snows
+? mainidea | | the life found in tide pools = These tide pools are full of life | how to *surf big *waves | why the ocean is *salty
+
+## g4-newkid | 4 | The Lunchtime Team
+Kai's family had just moved from Winnipeg to Halifax. On his first day, Kai sat alone at lunch, staring at his sandwich. Then a girl named Ruby asked if he liked soccer. By the end of recess, Kai had a new friend and a spot on the lunchtime team.
+> Kai sat alone at lunch = Kai sat alone at lunch
+> Ruby asked if he liked soccer = a girl named Ruby asked if he liked soccer
+> Kai joined the lunchtime team = a spot on the lunchtime team
+~ Kai *went home early
+? detail | Where did Kai's family move from? | Winnipeg = moved from Winnipeg | *Calgary | *Montreal
+? inference | How did Kai feel at the start of lunch? | lonely = Kai sat alone at lunch, staring at his sandwich | *proud | *silly
+? inference | What game do Kai and Ruby most likely play at lunchtime? | soccer = asked if he liked soccer + a spot on the lunchtime team | *hockey | *tag
+? mainidea | | Kai making a new friend at his new school = Kai had a new friend | Kai *packing *boxes for the move | Kai *learning to *swim
+? sequence | after 2
+
+## g4-loon | 4 | The Bird on the Loonie
+The bird on the back of the loonie is a common loon. Loons live on lakes across Canada. They are excellent divers and can swim far underwater to catch fish. On calm summer evenings, you can hear their long, wobbly call echo across the water.
+? detail | Which coin has a loon on it? | the loonie = on the back of the loonie | the *toonie | the *quarter
+? detail | What do loons catch underwater? | fish = to catch fish | *frogs | *bugs
+? inference | Where would you be most likely to hear a loon? | at a lake on a summer evening = Loons live on lakes + On calm summer evenings | in a *busy *city | in a *desert
+? mainidea | | facts about the loon, the bird on the loonie = The bird on the back of the loonie is a common loon | how coins are *made | how to *feed *ducks
+
+## g5-fundy | 5 | The Highest Tides
+The Bay of Fundy, between New Brunswick and Nova Scotia, has the highest tides in the world. Twice a day, the water rises as high as a four-storey building. At low tide, visitors can walk on the ocean floor. Hours later, that same spot is deep under water, so walkers must keep an eye on the clock.
+? detail | How often does the water rise? | twice a day = Twice a day | once a *week | *three times a day
+? detail | What can visitors do at low tide? | walk on the ocean floor = visitors can walk on the ocean floor | *swim with *whales | *ride in a *boat
+? why | Why must walkers keep an eye on the clock? | The water will come back and cover the spot. = Hours later, that same spot is deep under water | The beach *closes at *sunset. | The *tour *bus leaves early.
+? mainidea | | the Bay of Fundy's very high tides = has the highest tides in the world + the water rises as high as a four-storey building | how *fishing *boats are built | the *history of Nova Scotia
+
+## g5-canoe | 5 | Steering Straight
+Theo had never steered a canoe. On the first morning in Algonquin Park, the boat zigzagged across the lake while his sister giggled. Their uncle showed Theo how to end each stroke with a small twist of the paddle. By the last day, the canoe glided straight, and Theo was the one grinning.
+? detail | Who showed Theo the new stroke? | his uncle = Their uncle showed Theo | his *dad | a park *ranger
+? why | Why did the canoe zigzag at first? | Theo did not know how to steer yet. = Theo had never steered a canoe | The lake was too *wavy. | His sister was *rowing *backwards.
+? why | How did Theo fix his steering? | He ended each stroke with a small twist. = how to end each stroke with a small twist of the paddle | He *switched *seats with his sister. | He *rowed much *faster.
+? inference | How did Theo feel on the last day? | proud = the canoe glided straight, and Theo was the one grinning | *embarrassed | *bored
+? mainidea | | Theo learning to steer a canoe = Theo had never steered a canoe + the canoe glided straight | Theo *catching his first *fish | Theo *camping in the *rain
+
+## g5-foghorn | 5 | The Foghorn
+Fog rolled over Peggy's Cove as Ellie and her dad climbed the smooth granite rocks. Ellie could barely see the white lighthouse, even though it stood only a few steps away. Suddenly, a deep horn sounded. "That's the foghorn," Dad said. "It warns ships to stay away from the rocks."
+? detail | What colour was the lighthouse? | white = the white lighthouse | *red | *yellow
+? why | Why does the foghorn sound? | to warn ships away from the rocks = It warns ships to stay away from the rocks | to wake up the *town | to call the *fishers *home
+? why | Why could Ellie barely see the lighthouse? | The fog was thick. = Fog rolled over Peggy's Cove + Ellie could barely see the white lighthouse | It was too *far away. = it stood only a few steps away | Its light was *broken.
+? mainidea | | a foggy visit to a lighthouse and its foghorn = Fog rolled over Peggy's Cove + That's the foghorn | how lighthouses are *painted | Ellie *learning to *sail
+
+## g5-squeak | 5 | Squeaky Snow
+On very cold days, snow squeaks under your boots. That is because the tiny ice crystals are hard and do not melt when you step on them. Instead, they rub and snap against each other. On warmer days, a thin layer of water lets the crystals slide past each other quietly.
+? detail | When does snow squeak? | on very cold days = On very cold days, snow squeaks | on *rainy days | on warmer days = On warmer days, a thin layer of water lets the crystals slide past each other quietly
+? why | Why does cold snow squeak? | The hard ice crystals rub and snap. = the tiny ice crystals are hard + they rub and snap against each other | The snow is full of *air *bubbles. | Your boots are too *tight.
+? why | How does water make snow quiet? | It lets the crystals slide past each other. = a thin layer of water lets the crystals slide past each other quietly | It *freezes the crystals *together. | It *washes the snow *away.
+? inference | On which day would your boots most likely squeak? | a freezing January morning = On very cold days, snow squeaks | a mild spring afternoon = On warmer days, a thin layer of water lets the crystals slide past each other quietly | a *rainy *autumn day
+? mainidea | | why snow squeaks on cold days = On very cold days, snow squeaks under your boots + That is because the tiny ice crystals are hard | how to *build an *igloo | why snowflakes have *six *sides
+
+## g5-solaroven | 5 | The Solar Oven
+Ruby's science fair project was a solar oven made from a pizza box, tinfoil and plastic wrap. On a sunny afternoon in Saskatoon, she set it in the backyard with a marshmallow inside. For an hour, nothing happened. Then the marshmallow slowly puffed up and turned gooey. Ruby grabbed her notebook and wrote down the time.
+? detail | What did Ruby put inside the oven? | a marshmallow = with a marshmallow inside | a *cookie | a slice of *bread
+? detail | How long did Ruby wait before anything happened? | an hour = For an hour, nothing happened | a *minute | a *whole *day
+? why | Why did Ruby set the oven outside on a sunny afternoon? | It needed sunlight to heat up. = a solar oven + On a sunny afternoon | So it would *cool down. | So the *wind could *dry it.
+? inference | Why did Ruby write down the time? | to record when the marshmallow cooked = the marshmallow slowly puffed up and turned gooey + wrote down the time | to know when to go to *bed | because she was *late for *school
+? mainidea | | testing a solar oven for a science fair = Ruby's science fair project was a solar oven | *baking a *cake with *Grandma | *camping in the backyard
+
+## g6-overpass | 6 | A Bridge for Animals
+Driving through Banff National Park, you may pass under a wide bridge covered in grass and trees. It is not built for cars. It is a wildlife overpass, made so elk, bears and wolves can cross the busy highway safely. Cameras show that animals use the crossings thousands of times a year.
+? detail | What covers the bridge? | grass and trees = covered in grass and trees | *snow and *ice | *flowers and *rocks
+? why | Why was the overpass built? | so animals can cross the highway safely = made so elk, bears and wolves can cross the busy highway safely | so cars can skip *traffic = It is not built for cars | so *hikers can enjoy the *view
+? why | How do people know that animals use the crossings? | Cameras show it. = Cameras show that animals use the crossings | Rangers *count *footprints. | Drivers *report what they see.
+? inference | Why might the bridge be covered in grass and trees? | so it feels like a forest path to the animals = covered in grass and trees + made so elk, bears and wolves can cross | so cars can *park on it = It is not built for cars | to *hide it from *tourists
+? mainidea | | how a wildlife overpass helps animals cross the highway = It is a wildlife overpass, made so elk, bears and wolves can cross the busy highway safely | how to *drive in the *mountains | the best *trails for *hiking in Banff
+
+## g6-icepalace | 6 | The Ice Palace
+At the Quebec Winter Carnival, Lucas pressed his mittens against the wall of the ice palace. Sunlight shone through the blocks, turning them pale blue. His cousin Gabriel explained that workers had cut the blocks from the frozen river weeks earlier. Lucas tried to imagine lifting one. "They must have needed a crane," he whispered.
+? detail | What colour did the sunlight turn the blocks? | pale blue = turning them pale blue | bright *green | soft *pink
+? why | How did the workers get the ice? | They cut blocks from the frozen river. = workers had cut the blocks from the frozen river | They *poured water into *moulds. | They *made it with a *machine.
+? inference | What does Lucas think about the ice blocks? | They are very heavy. = Lucas tried to imagine lifting one + They must have needed a crane | They are made of *glass. | They are as light as *feathers.
+? mainidea | | Lucas visiting an ice palace and wondering how it was built = Lucas pressed his mittens against the wall of the ice palace + They must have needed a crane | Lucas *racing in a *sled race | Lucas *building a *snowman with Gabriel
+
+## g6-monarchs | 6 | The Long Flight
+Every September, thousands of monarch butterflies gather at Point Pelee, the southern tip of mainland Canada. They rest in the trees, waiting for a north wind. Then they set off across Lake Erie on a journey of more than three thousand kilometres to the mountains of Mexico, where they spend the winter.
+? detail | When do the monarchs gather at Point Pelee? | every September = Every September | every *April | every *July
+? why | Why do the butterflies rest in the trees? | They are waiting for a north wind. = They rest in the trees, waiting for a north wind | They are *hiding from *birds. | They are *building *nests.
+? inference | Why might a north wind help the monarchs? | It pushes them south toward Mexico. = waiting for a north wind + to the mountains of Mexico | It *keeps them *warm. | It *blows the *rain away.
+? mainidea | | the monarchs' long trip south from Point Pelee = Then they set off across Lake Erie on a journey of more than three thousand kilometres | how monarchs *lay their *eggs | why Lake Erie *freezes in winter
+
+## g6-robot | 6 | The Wobbly Robot
+The robotics club had one week left before the competition, and their robot kept turning left when it should go straight. Priya checked the code for the tenth time. Finally, her teammate Marcus noticed that one wheel was slightly smaller than the other. They swapped it for a new wheel, and the robot rolled perfectly down the hallway.
+? detail | Who found the real problem? | Marcus = her teammate Marcus noticed | their *coach | Priya = Finally, her teammate Marcus noticed
+? why | Why did the robot keep turning left? | One wheel was smaller than the other. = one wheel was slightly smaller than the other | The code had a mistake. = They swapped it for a new wheel, and the robot rolled perfectly | The *battery was *low.
+? inference | How did Priya most likely feel as she checked the code again and again? | frustrated = Priya checked the code for the tenth time + kept turning left | *relaxed | *silly
+? mainidea | | a club solving a problem with their robot = their robot kept turning left when it should go straight + the robot rolled perfectly | a club *painting their robot | a *race between two *teachers
+
+## g6-sleddogs | 6 | Huskies on the Trail
+In the Yukon, some families still travel by dog sled in winter. A team of huskies can pull a sled over snow where trucks would get stuck. The dogs wear booties to protect their paws from sharp ice. At each stop, the musher checks every dog's feet before feeding the team.
+? detail | Why do the dogs wear booties? | to protect their paws from sharp ice = to protect their paws from sharp ice | to keep them *clean | to look *fancy
+? inference | What is a musher? | the person who drives the dog team = the musher checks every dog's feet before feeding the team | a kind of *brake on a sled | a *warm *coat for a dog
+? why | Why might a dog sled be better than a truck in deep snow? | Huskies can pull a sled where trucks get stuck. = A team of huskies can pull a sled over snow where trucks would get stuck | A sled is *faster on *roads. | Trucks are not *allowed in the Yukon.
+? inference | What does the musher care about most at each stop? | the dogs' health = the musher checks every dog's feet before feeding the team | being *first in a *race | *fixing the sled
+? mainidea | | how dog sled teams travel and are cared for = some families still travel by dog sled in winter + The dogs wear booties | how to *shovel a *driveway | the *history of *hockey
+
+## g7-recital | 7 | The Recital
+For weeks, Mei practised the hardest part of her piano piece while her friends played outside. Some evenings she wanted to quit. At the recital, her hands shook as she began. Then the tricky passage came, and her fingers moved through it smoothly. The audience clapped, and Mei finally understood why the practice had mattered.
+? detail | What did Mei practise? | the hardest part of her piano piece = Mei practised the hardest part of her piano piece | a *song for *choir | a *dance *routine
+? inference | Why did Mei's hands shake as she began? | She was nervous. = At the recital, her hands shook as she began | She was *bored. | She was *angry.
+? evidence | Mei sometimes found practising hard | Some evenings she wanted to quit. | The audience clapped, and Mei finally understood why the practice had mattered. | At the recital, her hands shook as she began.
+? theme | | Steady practice pays off, even when it is hard. = Some evenings she wanted to quit + her fingers moved through it smoothly + why the practice had mattered | *Talent matters more than *effort. | It is best to *skip things that feel difficult.
+
+## g7-cleanup | 7 | Will Your Class Join Us?
+Every spring, our class helps clean up Kitsilano Beach in Vancouver. Last year we filled twelve bags with caps, straws and wrappers in two hours. That plastic does not belong where birds and fish live. If every class gave up one morning, our beaches could stay clean all summer. Will your class join us?
+? detail | How many bags did the class fill last year? | twelve = filled twelve bags | *six | *twenty
+? inference | Who is the writer most likely speaking to? | students in other classes = If every class gave up one morning + Will your class join us | the *mayor of Vancouver | *tourists from other *countries
+? evidence | the cleanup made a real difference | Last year we filled twelve bags with caps, straws and wrappers in two hours. | Every spring, our class helps clean up Kitsilano Beach in Vancouver. | Will your class join us?
+? purpose | | to convince other classes to help clean the beach = If every class gave up one morning, our beaches could stay clean all summer + Will your class join us | to explain how plastic is *made | to tell a *funny story about a *seagull
+
+## g7-icefishing | 7 | The Ice Hut
+On Lake Simcoe, Jayden checked the hole in the ice every few minutes, but his line never moved. Grandpa Joe just sipped his tea and watched the snow fall. "The fish come when you stop chasing them," he said. By afternoon, Jayden had stopped checking. He was drawing the hut in his sketchbook when the line finally tugged.
+? detail | What was Jayden doing when the line tugged? | drawing the hut in his sketchbook = He was drawing the hut in his sketchbook | *sleeping in the hut | *drinking hot *chocolate
+? inference | How did Jayden feel at the start? | impatient = Jayden checked the hole in the ice every few minutes | *scared | *sleepy
+? inference | What did Grandpa Joe mean? | Waiting calmly works better than rushing. = The fish come when you stop chasing them | Fish like to *swim *fast. | Jayden needed a *bigger *hook.
+? theme | | Patience often brings what hurrying cannot. = The fish come when you stop chasing them + By afternoon, Jayden had stopped checking + when the line finally tugged | *Winning is the *only thing that *counts. | It is *safer to stay *indoors.
+
+## g7-bridge | 7 | The Confederation Bridge
+The Confederation Bridge joins Prince Edward Island to New Brunswick. At almost thirteen kilometres, it is the longest bridge in the world over water that freezes. Before it opened in 1997, travellers had to take a ferry. Its pillars have cone-shaped collars that break up floating ice before it can pile up against the bridge.
+? detail | How did travellers cross before the bridge opened? | by ferry = travellers had to take a ferry | by *plane | by *train
+? why | Why do the pillars have cone-shaped collars? | to break up ice before it piles up = cone-shaped collars that break up floating ice before it can pile up | to *hold up *lights | to help *boats *dock
+? inference | Why does the bridge need protection from ice? | The water under it freezes. = over water that freezes + break up floating ice | It is *painted *white. | It was built in *summer.
+? purpose | | to give facts about the Confederation Bridge = The Confederation Bridge joins Prince Edward Island to New Brunswick + it is the longest bridge in the world over water that freezes | to convince people to *move to Prince Edward Island | to tell a story about a ferry *captain
+
+## g7-tomatoes | 7 | Too Many Tomatoes
+Aisha's tomato plants had done too well. Her family could not eat them all. So she filled a basket and knocked on every door on her street in Winnipeg. The neighbour across the road gave her a jar of honey. Another neighbour offered to help weed her garden. By fall, Aisha knew more people than ever.
+? why | Why did Aisha give the tomatoes away? | Her family had more than they could eat. = Her family could not eat them all | She did not *like tomatoes. | The tomatoes were *rotten.
+? inference | What does "had done too well" mean here? | The plants grew a very large crop. = Aisha's tomato plants had done too well + Her family could not eat them all | The plants *won a *prize. | The plants grew too *tall to *reach.
+? evidence | the neighbours were thankful for Aisha's gift | The neighbour across the road gave her a jar of honey. | Her family could not eat them all. | Aisha's tomato plants had done too well.
+? theme | | Sharing can bring people closer together. = So she filled a basket and knocked on every door + By fall, Aisha knew more people than ever | It is wise to keep *everything for *yourself. | *Winning is what *matters *most.
+
+## g8-skatepark | 8 | A Place to Skate
+Our town has three hockey rinks but nowhere to skateboard. Skaters use the library steps, which annoys staff and wears down the stone. A skate park would give them a safe place to practise. A nearby town built one and saw more kids outside after school. Council should make room for a skate park this year.
+? detail | How many hockey rinks does the town have? | three = three hockey rinks | *two | *five
+? inference | Why does the writer mention the library steps? | to show that skaters need a better place = use the library steps, which annoys staff and wears down the stone | to get readers to *visit the library | to *complain about the *books
+? evidence | a skate park could work | A nearby town built one and saw more kids outside after school. | Our town has three hockey rinks but nowhere to skateboard. | Council should make room for a skate park this year.
+? purpose | | to persuade the town council to build a skate park = Council should make room for a skate park this year | to explain the *rules of hockey | to tell a *funny story about a skater
+
+## g8-dragonboat | 8 | As One
+In their first dragon boat race in Vancouver, Nadia's team paddled hard but out of rhythm, and the boat fell behind. At practice, their coach made them paddle with their eyes closed, listening only to the drum. It felt silly. By the final race, twenty paddles hit the water as one, and the boat surged ahead.
+? why | Why did the coach have them paddle with their eyes closed? | so they would listen to the drum and keep time = listening only to the drum | so they could *rest | to make practice *shorter
+? inference | What does "It felt silly" tell you about the team? | They doubted the drill at first. = It felt silly | They *loved every *minute of it. | They thought the drill was *dangerous.
+? evidence | the team learned to paddle together | By the final race, twenty paddles hit the water as one, and the boat surged ahead. | It felt silly. | At practice, their coach made them paddle with their eyes closed, listening only to the drum.
+? theme | | A team is strongest when everyone works together. = paddled hard but out of rhythm + twenty paddles hit the water as one, and the boat surged ahead | Hard work alone is enough to win. = Nadia's team paddled hard but out of rhythm, and the boat fell behind | The *fastest paddler should *lead *alone.
+
+## g8-bees | 8 | Bees Downtown
+On rooftops across downtown Toronto, beekeepers tend hives above the busy streets. City bees have plenty to eat: flowers grow in parks, on balconies and even in cracks in the sidewalk. Because different plants bloom from spring to fall, the bees find food for months. Rooftop honey can even taste different from block to block.
+? detail | Where do flowers grow in the city? | in parks, on balconies and in sidewalk cracks = flowers grow in parks, on balconies and even in cracks in the sidewalk | in *subway *stations | on *bus *roofs
+? why | Why can city bees find food for months? | Different plants bloom from spring to fall. = Because different plants bloom from spring to fall | Beekeepers *feed them *sugar. | The bees *fly to the *countryside.
+? inference | Why might honey taste different from block to block? | The bees on each block visit different flowers. = flowers grow in parks, on balconies + Rooftop honey can even taste different from block to block | Each beekeeper adds *spices. | The hives are *painted different *colours.
+? purpose | | to inform readers about beekeeping in the city = beekeepers tend hives above the busy streets + City bees have plenty to eat | to warn people to *stay *away from bees | to tell a funny story about a *bear
+
+## g8-goal | 8 | The Goal That Wasn't
+In the last minute of the hockey final, the scorekeeper counted a goal for Callum's team, but the puck had actually hit the post. His teammates cheered. Callum skated to the referee and told her the truth. The goal was taken away, and the game ended in a tie. Afterwards, the other team's captain shook his hand.
+? detail | What did the puck actually hit? | the post = the puck had actually hit the post | the *goalie | the *boards
+? inference | Why did Callum's teammates cheer? | They thought the goal counted. = the scorekeeper counted a goal for Callum's team + His teammates cheered | They *saw the puck *miss. | They had *won the game. = the game ended in a tie
+? evidence | the other team respected Callum's choice | Afterwards, the other team's captain shook his hand. | His teammates cheered. | The goal was taken away, and the game ended in a tie.
+? theme | | Being honest matters more than winning. = Callum skated to the referee and told her the truth + The goal was taken away | It is best to keep *quiet when a mistake helps you. = Callum skated to the referee and told her the truth | *Always *trust the scorekeeper.
+
+## g8-trail | 8 | From Rails to Trail
+Trains stopped running through our valley long ago. For years, the old railway sat empty. Then volunteers pulled up the rusty rails and spread gravel along the path. Today, cyclists, hikers and cross-country skiers all use the trail. Old wooden trestles that once held trains now give walkers a view of the river below.
+? detail | Who turned the railway into a trail? | volunteers = volunteers pulled up the rusty rails | the *army | the *mayor
+? inference | What is a trestle? | a bridge that holds up a track = Old wooden trestles that once held trains now give walkers a view of the river below | a kind of *whistle | a *rest stop with *benches
+? evidence | the trail is used in winter too | Today, cyclists, hikers and cross-country skiers all use the trail. | For years, the old railway sat empty. | Trains stopped running through our valley long ago.
+? purpose | | to explain how an old railway became a trail = the old railway sat empty + volunteers pulled up the rusty rails + all use the trail | to persuade readers to *join a *cycling *club | to tell a story about a *runaway train
+`;
+
+function rdParse(src) {
+  const out = [];
+  let p = null;
+  for (const raw of src.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('## ')) {
+      const [id, gr, title] = line.slice(3).split('|').map(s => s.trim());
+      p = { id, g: +gr, title, text: '', ev: [], fake: [], qs: [] };
+      out.push(p);
+    } else if (line.startsWith('> ')) { const [e, quote] = line.slice(2).split(' = '); p.ev.push({ e: e.trim(), quote: quote.trim() }); }
+    else if (line.startsWith('~ ')) p.fake.push(line.slice(2).trim());
+    else if (line.startsWith('? ')) {
+      const [tag, ask, ans, ...wrong] = line.slice(2).split('|').map(s => s.trim());
+      const [a, qs] = (ans || '').split(' = ');
+      p.qs.push({ tag, ask, a: (a || '').trim(), quotes: qs ? qs.split(' + ').map(s => s.trim()) : [],
+        wrong: wrong.map(w => { const [t, c] = w.split(' = '); return { t: t.trim(), c: c ? c.trim() : null }; }) });
+    } else p.text += (p.text ? ' ' : '') + line;
+  }
+  return out;
+}
+
+/* The mechanical check: returns the problems with one question (none = the key is proven against the passage's facts). */
+function rdCheck(p, q) {
+  const bad = [], text = p.text, words = rdWords(text), sents = rdSentences(text);
+  const inText = s => text.includes(s);
+  const absent = t => { const stars = (t.match(/\*[A-Za-z']+/g) || []).map(s => s.slice(1).toLowerCase()); return stars.length && stars.every(s => !rdHas(words, s)); };
+  const wrongOk = w => (w.c ? inText(w.c) : false) || absent(w.t);
+  let a, wrongs;
+  if (q.tag === 'sequence') {
+    const [how, n] = q.ask.split(' '), i = +n - 1, E = p.ev;
+    let at = -1;
+    E.forEach(e => { const k = text.indexOf(e.quote, at + 1); if (k < 0 || k <= at) bad.push('event out of order or missing: ' + e.quote); at = Math.max(at, k); });
+    p.fake.forEach(f => { if (!absent(f)) bad.push('made-up event has no absent *word: ' + f); });
+    const j = how === 'first' ? 0 : how === 'last' ? E.length - 1 : how === 'after' ? i + 1 : how === 'before' ? i - 1 : -1;
+    if (j < 0 || j >= E.length || ((how === 'after' || how === 'before') && !(i >= 0 && i < E.length))) bad.push('bad sequence ask: ' + q.ask);
+    else { a = E[j].e; wrongs = [...E.filter((e, k) => k !== j && !((how === 'after' || how === 'before') && k === i)).map(e => e.e), ...p.fake.map(rdClean)]; }
+    if (wrongs && wrongs.length < 2) bad.push('fewer than 2 wrong events');
+  } else if (q.tag === 'evidence') {
+    a = q.a; wrongs = q.wrong.map(w => w.t);
+    [a, ...wrongs].forEach(s => { if (!sents.includes(s)) bad.push('not a whole sentence of the passage: ' + s); });
+    if (q.quotes.length) bad.push('evidence answers are sentences, not quotes');
+  } else {
+    if (!RD_TAG[q.tag]) bad.push('unknown tag ' + q.tag);
+    a = rdClean(q.a); wrongs = q.wrong.map(w => rdClean(w.t));
+    if (!q.quotes.length) bad.push('answer has no facts (quotes)');
+    q.quotes.forEach(s => { if (!inText(s)) bad.push('fact not in passage: ' + s); });
+    if (q.tag === 'detail') { const ev = rdWords(q.quotes.join(' ')); rdWords(a).filter(w => !RD_STOP.has(w)).forEach(w => { if (!rdHas(ev, w)) bad.push(`detail answer word "${w}" is not in its fact`); }); }
+    q.wrong.forEach(w => { if (!wrongOk(w)) bad.push('wrong choice neither contradicted nor absent: ' + w.t); });
+  }
+  if (a != null) {
+    const all = [a, ...(wrongs || [])].map(s => s.toLowerCase());
+    if (new Set(all).size !== all.length) bad.push('repeated choice');
+    if ((wrongs || []).length < 2) bad.push('needs at least 2 wrong choices');
+    if (q.tag !== 'evidence' && q.tag !== 'sequence') q.wrong.forEach(w => (w.t.match(/\*[A-Za-z']+/g) || []).forEach(s => { if (rdHas(rdWords(a), s.slice(1).toLowerCase())) bad.push('absent word also in the answer: ' + s); }));
+  }
+  return { bad, a, wrongs };
+}
+const RD = rdParse(RD_SRC);
+const RD_BAD = [];
+RD.forEach(p => { p.ok = []; p.qs.forEach((q, i) => { const r = rdCheck(p, q); if (r.bad.length) RD_BAD.push(p.id + ' #' + (i + 1) + ': ' + r.bad.join('; ')); else p.ok.push(i); }); });
+if (RD_BAD.length) console.warn('Reading Detective: questions left out because their key is not proven:\n' + RD_BAD.join('\n'));
+const RD_BAND = g => g <= 2 ? 0 : g <= 4 ? 1 : g <= 6 ? 2 : 3;
+
+/* The passage on screen: every quote any question uses gets its own span, so a reveal can light up the clue. */
+function rdPassage(p) {
+  const quotes = [...new Set([...p.ev.map(e => e.quote), ...p.qs.flatMap(q => q.tag === 'evidence' ? [q.a] : q.quotes)])];
+  const owner = Array.from(p.text, () => []);
+  quotes.forEach((s, k) => { let i = p.text.indexOf(s); while (i >= 0) { for (let j = i; j < i + s.length; j++) owner[j].push(k); i = p.text.indexOf(s, i + 1); } });
+  const runs = [];
+  for (let i = 0; i < p.text.length; i++) {
+    const key = owner[i].join(',');
+    if (runs.length && runs[runs.length - 1].key === key) runs[runs.length - 1].s += p.text[i]; else runs.push({ key, s: p.text[i] });
+  }
+  return { quotes, el: () => runs.map(r => r.key ? h('span', { class: 'ev', 'data-ev': r.key }, r.s) : r.s) };
+}
+
+function rdQuestion(p, i) {
+  const q = p.qs[i], { a, wrongs } = rdCheck(p, q), seq = q.tag === 'sequence', cap = s => s[0].toUpperCase() + s.slice(1);
+  const ans = mcAns(seq ? cap(a) : a, take(wrongs, 2).map(w => seq ? cap(w) : w)); // three choices: room for the passage on a phone
+  let ask;
+  if (q.tag === 'sequence') {
+    const [how, n] = q.ask.split(' '), e = p.ev[+n - 1];
+    ask = how === 'first' ? 'What happened first?' : how === 'last' ? 'What happened last?' : `What happened right ${how === 'after' ? 'after' : 'before'} ${e && e.e}?`;
+  } else if (q.tag === 'evidence') ask = `Which sentence shows that ${q.ask}?`;
+  else ask = q.ask || RD_ASK[q.tag];
+  const right = ans.choices[ans.right];
+  const lit = q.tag === 'sequence' ? [p.ev.find(e => e.e === a).quote] : q.tag === 'evidence' ? [a] : q.quotes;
+  return { view: () => h('div', { class: 'rdq' }, ask), ans, reveal: right, key: 'rd:' + p.id + ':' + i, passage: p, lit,
+    tags: [RD_TAG[q.tag]], hint: RD_HINT[q.tag], text: `(${p.title}) ${ask} ${ans.choices.join(' / ')}` };
+}
+
+/* Grades 1–2: one question per passage. Grades 3–8: a passage's 2–3 questions come back to back; a set never ends with a
+   lone question of a new passage unless something else in a mixed set left exactly one question. `st` lives on the set. */
+GEN.reading = (g, pos, st, left = 10) => {
+  g = Math.max(1, g);
+  st = st || {};
+  const R = st.rd || (st.rd = { queue: [], p: null, asked: new Set(), used: new Set() });
+  if (!R.queue.length) {
+    const band = RD_BAND(g), lower = g % 2 === 1;
+    let pool = RD.filter(p => RD_BAND(p.g) === band && p.ok.length);
+    // the lower grade of a band starts on its own passages and climbs into the upper grade's halfway through the set
+    if (lower && pos < 0.5 && pool.some(p => p.g === g)) pool = pool.filter(p => p.g === g);
+    const fresh = p => p.ok.filter(i => !R.asked.has(p.id + ':' + i));
+    let cands = pool.filter(p => !R.used.has(p.id) && fresh(p).length);
+    if (!cands.length) cands = pool.filter(p => fresh(p).length);
+    if (!cands.length) { R.asked.clear(); R.used.clear(); cands = pool; }
+    if (R.p && cands.length > 1) cands = cands.filter(p => p !== R.p); // a passage never follows itself as a new start
+    const p = pick(cands);
+    const want = g <= 2 ? 1 : left <= 3 ? left : left === 4 ? 2 : pick([2, 3]);
+    const qs = take(fresh(p).length ? fresh(p) : p.ok, want).sort((x, y) => RD_ORDER.indexOf(p.qs[x].tag) - RD_ORDER.indexOf(p.qs[y].tag) || x - y);
+    R.p = p; R.queue = qs; R.used.add(p.id);
+  }
+  const i = R.queue.shift();
+  R.asked.add(R.p.id + ':' + i);
+  return rdQuestion(R.p, i);
+};
+
 const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
 const EN_REAL = new Set(`
 ab abe abort abound abut aby ac ace ack acme ad add ade aery afr ag age ah ahem aid aide ail aim ait al ala alack alain alb ale alf ali alight allays alp alt alter alum
@@ -5251,13 +5801,15 @@ function isReal(s) { return EN_KNOWN.has(s) || EN_REAL.has(s); }
 
 /* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set.
    pos (0 to just under 1) is how far through the set this question is: English ladders climb within a set. */
-function makeQuestion(g, types, seen, pos = 0) {
+function makeQuestion(g, types, seen, pos = 0, left = 10) {
   let q;
+  const reading = seen.rd && seen.rd.queue.length; // a Reading Detective passage still has questions: they come next, back to back
   for (let i = 0; i < 25; i++) {
-    const type = pick(types);
-    q = GEN[type](g, pos);
+    const type = reading ? 'reading' : pick(types);
+    if (type === 'reading' && !reading && left === 1 && g >= 3 && types.length > 1 && i < 24) continue; // no lone question of a new passage at the end
+    q = GEN[type](g, pos, seen, left);
     q.type = type;
-    if (!seen.has(q.key)) break;
+    if (type === 'reading' || !seen.has(q.key)) break; // the passage picker never repeats a question itself
   }
   seen.add(q.key);
   if (q.reveal == null) q.reveal = (q.ans.pre || '') + fmtN(q.ans.v) + (q.ans.post || '');
@@ -5443,7 +5995,8 @@ SCREENS.question = () => {
   const anscol = h('div', { class: 'anscol' });
   const ink = h('canvas', { class: 'ink', 'aria-hidden': 'true' });
   const keypad = h('div', { class: 'keypad off', 'aria-label': 'Number pad' });
-  const qmain = h('main', { class: 'qmain' }, qarea, anscol, keypad);
+  const rdPanel = h('div', { class: 'rdpanel', role: 'region', 'aria-label': 'The passage', hidden: true }); // Reading Detective: the passage on top
+  const qmain = h('main', { class: 'qmain' }, rdPanel, qarea, anscol, keypad);
   scr.append(h('header', { class: 'top' }, h('div', { class: 'l' }, backBtn(S.s + 'Menu'), pencilBtn, kbBtn, clearBtn), title, h('div', { class: 'r' }, speakerBtn(), hintBtn)),
     h('div', { class: 'pillrow' }, pill), qmain, ink);
 
@@ -5566,6 +6119,7 @@ SCREENS.question = () => {
   }
   function fit() {
     qin.style.top = qin.style.position = '';
+    if (q && q.passage) return fitRead();
     if (wordEl) return fitWords();
     if (spotEl) return fitSpots();
     sizeTiles(); sizeChoices();
@@ -5589,7 +6143,7 @@ SCREENS.question = () => {
 
   /* ---- build one question ---- */
   function render() {
-    q = makeQuestion(S.g, S.types, S.seen, S.n / S.total);
+    q = makeQuestion(S.g, S.types, S.seen, S.n / S.total, S.total - S.n);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
     boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
@@ -5613,7 +6167,44 @@ SCREENS.question = () => {
     nextKey.disabled = !(boxes && boxes.length > 1);
     if (tboxes) paintTiles();
     if (spotEl) paintSlots();
+    showPassage();
     fit();
+  }
+  /* ---- Reading Detective (owner's Passage on top pick): the passage sits full-width above the question and its stacked
+     choices, at one size that depends only on the screen (--rdf, never below 20px) and never shrinks to fit: a long passage
+     gets a taller panel. The same panel stays in place while that passage's questions come back to back. On a reveal the
+     right choice turns green and the words that prove it light up in the passage; Next waits at the end of the question
+     line, where its room is kept from the start, so nothing moves. (The note is read out to screen readers only: the green
+     choice and the lit clue say it on screen, and a row of its own would cost a phone two lines of passage.) A short
+     landscape screen (a phone on its side) has no height for passage + question + choices in one column: there the
+     passage takes the left side. ---- */
+  function showPassage() {
+    const p = q.passage;
+    scr.classList.toggle('rd', !!p); rdPanel.hidden = !p;
+    qarea.querySelectorAll('.donebtn, .reveal').forEach(e => e.remove()); // last question's Next, if it was a reading one
+    if (!p) return;
+    if (!p.view) p.view = rdPassage(p);
+    if (rdPanel.pid !== p.id) { rdPanel.pid = p.id; rdPanel.replaceChildren(...p.view.el()); }
+    note.replaceChildren('Good try! The answer is the green one. The clue is lit up in the passage.');
+    note.className = 'reveal srnote';
+    done.hidden = false; done.style.visibility = 'hidden'; done.replaceChildren('Next →');
+    qarea.append(done, note);
+  }
+  function lightClue() { // on a reveal, the words that prove the answer light up in the passage
+    const ids = q.lit.map(s => String(q.passage.view.quotes.indexOf(s)));
+    rdPanel.querySelectorAll('.ev').forEach(e => { if (e.dataset.ev.split(',').some(k => ids.includes(k))) e.classList.add('lit'); });
+  }
+  const READ_MIN = 15; // the question and choices (never the passage) may shrink this far to make room
+  function fitRead() {
+    scr.classList.toggle('side', innerWidth > innerHeight && innerHeight < 500);
+    qarea.style.padding = '';
+    const rdf = parseFloat(getComputedStyle(rdPanel).fontSize), pb = parseFloat(getComputedStyle(qmain).paddingBottom);
+    const over = () => Math.max(anscol.getBoundingClientRect().bottom, rdPanel.getBoundingClientRect().bottom) - (qmain.getBoundingClientRect().bottom - pb);
+    for (let f = rdf; ; f *= 0.95) {
+      qin.style.fontSize = Math.max(17, f) + 'px';
+      choicesEl.style.setProperty('--chf', Math.max(READ_MIN, f * 0.9) + 'px');
+      if (over() <= 0.5 || f * 0.9 <= READ_MIN) break;
+    }
   }
   function buildBoxes() {
     const a = q.ans, n = a.kind === 'parts' ? a.parts.length : 1;
@@ -5720,7 +6311,8 @@ SCREENS.question = () => {
     state = 'reveal'; // out of tries: the right choice is shown, and Next moves on when they are ready
     choiceBtns[q.ans.right].classList.add('shown');
     // a sentence answer is already lit up in green right there: the note does not repeat it
-    if (choicesEl.kind === 'long') { note.replaceChildren('Good try! The answer is the ', h('b', { class: 'grn' }, 'green'), ' one.'); done.parentNode.prepend(note); } // beside Next, so the list keeps its height
+    if (q.passage) { done.style.visibility = ''; lightClue(); } // its room was kept from the start
+    else if (choicesEl.kind === 'long') { note.replaceChildren('Good try! The answer is the ', h('b', { class: 'grn' }, 'green'), ' one.'); done.parentNode.prepend(note); } // beside Next, so the list keeps its height
     else note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; done.hidden = false; done.disabled = false; done.replaceChildren('Next →');
     fit();
