@@ -223,6 +223,10 @@ button{font:inherit;color:inherit}
 .tile,.tbox:not(.given){touch-action:none} /* a drag that starts on a letter never scrolls or zooms the page */
 .tbox.over{transform:scale(1.1);background:var(--blue-pale);border-color:var(--blue);box-shadow:0 0 0 .07em rgba(44,107,220,.3)}
 .dragsrc{opacity:.35}
+/* word tiles (Word Scramble, Grades 7-8): every box is as wide as the longest word, so a box's size never tells which word goes in it */
+.tilewrap.words .tbox{width:var(--ww,4em);font-size:.8em;height:1.45em;font-weight:800}
+.tilewrap.words .tile{width:auto;min-width:1.4em;padding:0 .34em;font-size:.8em;height:1.6em;font-weight:800}
+.tilewrap.words .tboxes,.tilewrap.words .tray{gap:.2em}
 .tileghost{display:grid;place-items:center;border-radius:.2em;background:#fff;color:var(--ink);font-weight:850;border:2px solid var(--card-edge)}
 
 /* pencil canvas */
@@ -509,8 +513,8 @@ const EN_FAMILIES = [
   ['Punctuation', [['capitals', 'Capital Letters'], ['commas', 'Commas'], ['apostrophes', 'Apostrophes & Quotes'], ['semicolons', 'Semicolons & Colons']]],
   ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
 ];
-const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences',
-  'capitals', 'commas', 'apostrophes', 'semicolons'];
+const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs',
+  'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
@@ -578,6 +582,19 @@ defTags('spelling', [['sp-cvc', 'Short words (cat, sun)'], ['sp-blend', 'Blends 
   ['sp-syl2', 'Two-syllable words'], ['sp-multi', 'Three or more syllables'], ['sp-ight', '-ight words'], ['sp-soft', 'Soft c and g (city, giant)'],
   ['sp-pre', 'Prefixes (un-, re-, dis-…)'], ['sp-suf', 'Suffixes (-ful, -ly, -tion…)'], ['sp-dbl', 'Doubling (hop → hopping)'],
   ['sp-silent', 'Silent letters (kn-, -mb)'], ['sp-long', 'Long, tricky words'], ['sp-ca', 'Canadian spellings (colour, centre)']]);
+defTags('scramble', [['scr-short', 'Short words (3–4 letters)'], ['scr-mid', '5–6 letter words'], ['scr-long', 'Long words (7–9 letters)'],
+  ['scr-first', 'First letter given'], ['scr-nohint', 'No letters given'], ['scr-clue', 'From a meaning clue'], ['scr-double', 'Words with a double letter'],
+  ['scr-sile', 'Silent e words (cake, bike)'], ['scr-team', 'Vowel teams (ai, ee, oa…)'], ['scr-ending', 'Word endings (-ing, -ful, -ly…)'],
+  ['scr-sentence', 'Putting words in sentence order'], ['scr-question', 'Question sentences'], ['scr-comma', 'Sentences with a comma']]);
+defTags('wordparts', [['wp-meaning', 'What a prefix or suffix means'], ['wp-which', 'Which word means…'], ['wp-base', 'Finding the root word'],
+  ['wp-compound', 'Splitting compound words'], ['wp-prefix', 'Prefixes (un-, re-, pre-…)'], ['wp-suffix', 'Suffixes (-ful, -less, -ly…)'],
+  ...'un re pre dis mis'.split(' ').map(p => ['wp-' + p, 'The prefix ' + p + '-']), ...'ful less ly ness tion able'.split(' ').map(p => ['wp-' + p, 'The suffix -' + p]),
+  ['wp-greek', 'Greek and Latin roots (port, spect, bio)'], ['wp-rootmeaning', 'What a root means'], ['wp-hasroot', 'Which word has the root'],
+  ['wp-combined', 'Words made of two or more parts'], ['wp-rootof', 'Finding the root inside a long word']]);
+defTags('homophones', [['hp-easy', 'Everyday sound-alikes (see, sea)'], ['hp-mid', 'Sound-alikes (flour, flower · threw, through)'],
+  ['hp-hard', 'Tricky sound-alikes (principal, principle)'], ['hp-to', 'To, too and two'], ['hp-there', "There, their and they're"],
+  ['hp-your', "Your and you're"], ['hp-its', "Its and it's"], ['hp-whose', "Whose and who's"], ['hp-contraction', "Contraction or not (they're, it's)"],
+  ['hp-ca', 'Canadian sound-alikes (cheque, storey, metre)']]);
 defTags('rhyming', [['rh-pic', 'Rhyming with pictures'], ['rh-word', 'Rhyming words (no pictures)'], ['rh-trap', "Look-alikes that don't rhyme (home, come)"],
   ['rh-short', 'Short-vowel rhymes (cat, hat)'], ['rh-long', 'Long-vowel rhymes (cake, lake)'], ['rh-other', 'Other rhymes (car, ball, flower)']]);
 defTags('wordfamilies', [...'at an ig ight ake ock ain ell ink ump est ing ash ack ick ill unk ail ay ide ine op'.split(' ').map(f => ['wf-' + f, '-' + f + ' family']),
@@ -981,14 +998,14 @@ const DEFAULT_TYPES = [
 
 /* English defaults from the ladders: each grade starts on the types aimed at it (any type can still be picked). */
 const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
-  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'nouns', 'verbs', 'capitals'],
-  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'adjectives', 'sentences', 'capitals', 'apostrophes'],
-  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'verbs', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
-  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons']];
+  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'nouns', 'verbs', 'capitals'],
+  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'homophones', 'vocabulary', 'nouns', 'adjectives', 'sentences', 'capitals', 'apostrophes'],
+  ['sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'verbs', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons'],
+  ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -4382,6 +4399,766 @@ GEN.semicolons = (g, pos) => {
   return spotQ(src, { marks: ';:', pols, ask: 'Add the missing marks: semicolon, colon or comma?', tray: SC_TRAY, tags: [SC_TAG[band]], hint: SC_HINT[band], key: 'sc:' + key, L: ri(3, 4) });
 };
 
+/* ============================================================
+   Building Words, the rest of the family (SPEC: English, Building Words): Word Scramble (letter tiles, and word
+   tiles at Grades 7-8), Word Parts and Homophones (stacked-list multiple choice).
+   ============================================================ */
+
+/* ---------- Word Scramble (1–8). Exactly the Spelling tiles, but the jumbled tiles ARE the question: no picture and
+   no sentence. Ladder (SPEC): 1–2 = 3–4 letters · 3–4 = 5–6 letters, first letter given at the low end · 5–6 = 7–9
+   letters · 7–8 = unscramble WORDS into a sentence. The highest word rung (Grade 6, second half) gives only a meaning
+   clue line. One list per grade: a plain word works with or without the first letter given; ^word only with it
+   (without it, another common word uses the same letters); !word only without it (with it, every order of the
+   remaining letters is solved or spells something). Lists and SCR_BAD were checked offline against the en_CA, en_US
+   and en_GB Hunspell word lists: SCR_BAD holds every real word (names included) that the letters of a word, or of its
+   tray when the first letter is given, can spell, so a starting order is never the answer and never another word. ---------- */
+const SCR_SRC = ['!pig !hat !cup !jam !log !web !hen !mud !fan !kid !van !lip !rug !zip !wig !cub !yak !jet !pen !dig !six !wet !cap fox box frog duck milk fish ^ship sock bell drum flag ^tent hand ^lamp swim clap ^chin king ^ring desk gift ^plum sled jump',
+  'cake bike kite bone cube home tree boat road !seed ^leaf book ^goat ^coat ^soap ^sail wave ^game five nine hide !week toad foam ^loaf ^deep gate hope mule tube pine tune ^cone wise rake mice ^face cute jeep ^keep beef heel',
+  'light ^night chair ^train plant ^brush cheek clock stamp truck grass storm beach ^peach shirt ^sleep ^dream ^table apple tiger candy pizza puppy bright flight fright sight knight thumb shrimp splash cherry church cheese thirty bridge pencil rocket monkey turtle ^spider basket button carpet window jacket rabbit kitten summer purple bottle dinner yellow pocket hockey muffin pillow ^wagon ^parrot',
+  'giant fence juice ^dance magic ^ocean judge ^cents circus cereal police pickle candle ^sister butter breeze bounce gentle cotton bicycle giraffe engine cactus garage ^cinema',
+  'hopping running careful helpful unhappy useless kindness quickly dolphin blanket pumpkin popcorn rainbow lantern machine ^kitchen chicken ^teacher dinosaur elephant mountain treasure sandwich birthday computer umbrella hospital ^stopping swimming fearless sunshine homework backpack snowball sweater octopus penguin blizzard hamster thunder balloon raccoon',
+  'dinosaur elephant mountain treasure sandwich birthday computer umbrella hospital blizzard adventure beautiful celebrate chocolate dangerous furniture important invention knowledge newspaper astronaut butterfly crocodile detective discovery telescope vegetable volunteer neighbour favourite carpenter librarian pineapple spaghetti chameleon porcupine fireplace lightning ^education'];
+const SCR_BAD = new Set(`ak am an ap at be bu di du eb en et gi go gu id ip ix ka ma na ne ox pa pi pu ta te up xi ace ado afn ail ali alp amp and apc apo ate ave cpa cpu dan dee dei del die dna doa eat ede eek eel eic eid eke eld ell emo eon ere esk eta eva fee fit gal gid gin hip his ice ide iec ied ike ila ilk ing ise ish ive kay kea kee lag lap led lee lga lpa mae maj mao map mea moe mpa neh nei neo net nih noe oaf oap oat oem one ope org ota pac pal pam pao pee phi poe rum shi tao tea ten tew tie tif tue ulm ump upc ute vie xis abel able ache acne ails amer andy anti aziz bale beal bela bute cafe cane cato cebu cena dees dora each econ elba eplp erma flea foal goan grin hair hari hied hips inch iran kibe lais leds lepe lias lisa lock lump maer mage mare mega mort mpla nair natl nest nets nett neut nita oaps octa olaf once palm paso peed peek peel peke pele phis pish rain rani ream rian ruck rush sars sent sten taco tain tamp tens tgif tian tike tina toga acned alden amine anime apter armed bache bleat cahir caned canoe cheap cline cokey dirge earle eland engin genin girth gowan hirst inner intra keats laden leick light madre maine menai nelda night niner oleic otlet ounce pater peels peles petra plash prate pride pried resit ridge right rites scent scuta shrub skate stake steak strom takes taleb tamps taper teaks thing tiers tires tonto tries trina trish utter anemic anklet beezer begird cecily cicely crucis declan earful ethnic ferula iceman itchen lanced laufer master maters matres prides prised pulper raptor resist resits spired stream tamers tanner amherst ballmer cheater earless erasure hectare leasers resales reseals reteach riffage sealers thicken topping topsail tresham austerer couperin fauteuil fluttery toppings umbellar ventured viceroys auctioned cautioned`.split(' '));
+const SCR = SCR_SRC.map(s => s.split(' ').map(x => ({ w: x.replace(/[!^]/, ''), hint: x[0] !== '!', free: x[0] !== '^' })));
+// Grade 6's top rung: a meaning clue is the only help
+const SCR_CLUE = {
+  dinosaur: 'a giant reptile that lived millions of years ago', elephant: 'a huge grey animal with a trunk',
+  mountain: 'land that rises very high, with a peak at the top', treasure: 'gold and jewels hidden by pirates',
+  sandwich: 'a filling between two slices of bread', birthday: 'the day each year when you turn one year older',
+  computer: 'a machine with a screen and a keyboard', umbrella: 'you hold it over your head to stay dry in the rain',
+  hospital: 'where doctors and nurses care for sick people', blizzard: 'a snowstorm with strong, freezing winds',
+  adventure: 'an exciting trip full of surprises', beautiful: 'very lovely to look at',
+  celebrate: 'to have a party for something special', chocolate: 'a sweet brown treat made from cocoa beans',
+  dangerous: 'likely to hurt you; not safe', furniture: 'chairs, tables, beds and couches',
+  important: 'it matters a lot', invention: 'something new that someone made for the very first time',
+  knowledge: 'everything you know and have learned', newspaper: 'printed pages of news that come out every day',
+  astronaut: 'a person who travels into space', butterfly: 'an insect with large, colourful wings',
+  crocodile: 'a big reptile with sharp teeth that lives in rivers', detective: 'a person who solves mysteries',
+  discovery: 'finding something for the very first time', telescope: 'a tool for looking at stars far away',
+  vegetable: 'a plant you eat, like a carrot or a pea', volunteer: 'a person who helps without being paid',
+  neighbour: 'a person who lives next door', favourite: 'the one you like best',
+  carpenter: 'a person who builds things out of wood', librarian: 'a person who helps you find books to borrow',
+  pineapple: 'a spiky fruit with a crown of leaves', spaghetti: 'long, thin noodles',
+  chameleon: 'a lizard that can change colour', porcupine: 'an animal covered in sharp quills',
+  fireplace: 'where a fire burns inside a house', lightning: 'a flash of light in the sky during a storm',
+};
+/* Grades 7–8: whole sentences as word tiles. The first word keeps its capital and the last word its end mark, so
+   both ends are clues. Each line has exactly one sensible order (checked: no two words of the same kind can trade
+   places and still make sense). */
+const SCR_SENT = [`We planted carrots in the garden.
+She packed her lunch before school.
+They walked the dog after dinner.
+Grandpa fixed the fence on Saturday.
+My sister plays hockey every winter.
+The bus stopped at the corner.
+Our teacher read us a story.
+I found a shiny rock today.
+The baby giggled at the puppy.
+Dad cooked pancakes for breakfast.
+Please close the door quietly.
+The geese flew south for the winter.
+Can you help me tie my skates?
+The kitten slept on my pillow.
+We built a fort with blankets.
+He scored a goal in overtime.
+My friend lives across the street.
+The rain stopped after lunch.
+Mom drove us to the library.
+Everyone cheered when she won.
+Squirrels hide nuts for the winter.
+Wash your hands before you eat.
+The moose crossed the road slowly.
+Our team practises on Tuesday nights.
+I lost my tooth at recess.
+The lake froze in December.
+My cousin visited us last summer.
+Bears sleep through the long winter.
+We roasted marshmallows by the fire.
+The library opens at nine.`,
+`After the game, we went out for pizza.
+Do you know where my blue backpack is?
+When the bell rang, everyone hurried outside.
+My grandmother taught me how to knit a scarf.
+Have you ever seen the northern lights?
+Because it was snowing, we stayed inside all day.
+The museum was closed, so we went skating instead.
+Which planet is closest to the sun?
+Our neighbours shovelled the snow from the driveway.
+I can't believe how fast the summer went by.
+If you finish your homework, you can play outside.
+The puppy chased its tail in circles.
+Where did you put the scissors this morning?
+My brother and I built a snowman yesterday.
+The audience clapped when the concert ended.
+Before bed, I always brush my teeth.
+Why do leaves change colour in the fall?
+The firefighters rescued a cat from a tree.
+We watched the fireworks from the top of the hill.
+Could you please pass the maple syrup?
+Although it was raining, the hikers kept walking.
+The author signed copies of her new book.
+How many moons does Jupiter have?
+My dad makes the best soup in the world.
+Last weekend, we went camping near the lake.
+Do you want to play chess after school?
+The baker pulled fresh bread out of the oven.
+Since the bridge was closed, we took the ferry.`].map(s => s.split('\n'));
+// the two rungs of each grade: [list grade, letter counts, first letter given, meaning clue]
+const SCR_RUNGS = [null,
+  [[1, [3], 0], [1, [4], 1]], [[2, [4], 1], [2, [4], 0]],
+  [[3, [5], 1], [3, [6], 1]], [[4, [5], 0], [4, [6], 0]],
+  [[5, [7], 1], [5, [7, 8], 0]], [[6, [8], 1], [6, [8, 9], 0, 1]]];
+const SCR_TIP = [[/(.)\1/, 'scr-double', 'Look for a double letter: two of the same letter often sit side by side.'],
+  [/(ing|ful|less|ness|tion|ly)$/, 'scr-ending', 'Look for a word ending you know, like -ing, -ful, -less or -ly. Put it at the end.'],
+  [/(ai|ay|ee|ea|oa|oo|ue|ie|ou|ow)/, 'scr-team', 'Two vowels may team up to make one sound (ai, ee, oa, oo).'],
+  [/^[^aeiou]*[aeiou][^aeiouwy]e$/, 'scr-sile', 'Is there an e? It may go at the end and make the vowel say its name.']];
+// a starting order of the tray: never the answer, never a real word (alone or after the given letter), never rude
+function scrStart(w, given) {
+  const rest = w.slice(given), ok = s => s !== rest && !SCR_BAD.has(s) && !SCR_BAD.has(w.slice(0, given) + s) && !RUDE.test(s) && !RUDE.test(w.slice(0, given) + s);
+  for (let i = 0; i < 400; i++) { const t = shuffle([...rest]); if (ok(t.join(''))) return t; }
+  return null;
+}
+GEN.scramble = (g, pos) => {
+  g = Math.max(1, g);
+  let gg = g;
+  if (g >= 2 && chance(0.25)) gg = g - 1; // a quarter of each set reviews the grade below
+  if (gg >= 7) {
+    const s = pick(SCR_SENT[gg - 7]), parts = s.split(' ');
+    let tiles;
+    do tiles = shuffle(parts); while (tiles.join(' ') === s);
+    const tags = ['scr-sentence', ...(s.endsWith('?') ? ['scr-question'] : []), ...(s.includes(',') ? ['scr-comma'] : [])];
+    return { view: () => h('div', { class: 'vars' }, lines('Put the words in order to make a sentence.', true)),
+      ans: { kind: 'tiles', word: s, parts, given: 0, tiles }, reveal: s, key: 'scs' + s,
+      text: 'Put the words in order: ' + tiles.join(' / '), tags,
+      hint: 'The word with the capital letter goes first, and the word with the end mark goes last. Who or what is the sentence about? What did they do?' };
+  }
+  const [lg, lens, hintRung, clue] = gg === g ? SCR_RUNGS[gg][pos < 0.5 ? 0 : 1] : pick(SCR_RUNGS[gg]);
+  const pool = SCR[lg - 1].filter(e => lens.includes(e.w.length) && (hintRung ? e.hint : e.free) && (!clue || SCR_CLUE[e.w]));
+  let e, tiles, given = hintRung ? 1 : 0;
+  do { e = pick(pool); tiles = scrStart(e.w, given); } while (!tiles);
+  const w = e.w, tips = SCR_TIP.filter(([re]) => re.test(w));
+  const tags = [w.length <= 4 ? 'scr-short' : w.length <= 6 ? 'scr-mid' : 'scr-long', clue ? 'scr-clue' : given ? 'scr-first' : 'scr-nohint', ...tips.map(t => t[1])];
+  const ask = clue ? 'Unscramble the letters. The clue tells you the word.' : given ? 'Unscramble the letters. The first letter is done for you.' : 'Unscramble the letters to make a word.';
+  return { view: () => h('div', { class: 'vars' }, clue ? quoteEl('Clue: *' + SCR_CLUE[w] + '*', 'sent') : null, lines(ask, true)),
+    ans: { kind: 'tiles', word: w, given, tiles }, reveal: w, key: 'scr' + w,
+    text: (clue ? 'Clue: ' + SCR_CLUE[w] + '. ' : '') + 'Unscramble: ' + (given ? w[0] + ' + ' : '') + tiles.join(''), tags,
+    hint: (tips.length ? tips[0][2] + ' ' : '') + (given ? `It ends with "${w[w.length - 1]}".` : `It starts with "${w[0]}".`) + ` It has ${w.length} letters.` };
+};
+
+/* ---------- Word Parts (3–8), stacked list. Ladder (SPEC): 3–4 = un-, re-, -ful, -less, -ly in simple words · 5–6 =
+   pre-, dis-, mis-, -tion, -able · 7–8 = Greek/Latin roots (port, dict, spect) and combined parts. -ness, root words and
+   compound words join the 3–4 rung. Asks: what a part means, which word means…, what the root word is, how a compound
+   word splits; at 7–8 what a root means, which word has a root, which word means… and what the root of a word is.
+   Meanings that overlap (un-, dis- and -less all say "not") are never offered against each other, so only one
+   choice is ever right. ---------- */
+// id|prefix or suffix|first grade|overlap group|meaning
+const WP_AFFIX = Object.fromEntries(`un|pre|3|neg|not
+re|pre|3||again
+ful|suf|3||full of
+less|suf|3|neg|without
+ly|suf|3||in a ___ way
+ness|suf|3|state|the state of being
+pre|pre|5||before
+dis|pre|5|neg|the opposite of
+mis|pre|5||wrongly
+tion|suf|5|state|the act or result of
+able|suf|5||able to be`.split('\n').map(l => { const [id, kind, g, grp, mean] = l.split('|'); return [id, { id, kind, g: +g, grp, mean }]; }));
+// root word|word=part=meaning;… (each word's meaning is unique, so "which word means" has one answer)
+const WP_FAM = `kind|unkind=un=not kind;kindness=ness=the state of being kind;kindly=ly=in a kind way
+help|helpful=ful=full of help;helpless=less=without help;unhelpful=un=not helpful
+care|careful=ful=full of care;careless=less=without care;carefully=ly=in a careful way
+fear|fearful=ful=full of fear;fearless=less=without fear
+hope|hopeful=ful=full of hope;hopeless=less=without hope
+use|useful=ful=full of use;useless=less=without use;reuse=re=use again;misuse=mis=use wrongly
+play|replay=re=play again;playful=ful=full of play
+happy|unhappy=un=not happy;happiness=ness=the state of being happy;happily=ly=in a happy way
+fair|unfair=un=not fair;fairness=ness=the state of being fair
+safe|unsafe=un=not safe;safely=ly=in a safe way
+sad|sadness=ness=the state of being sad;sadly=ly=in a sad way
+dark|darkness=ness=the state of being dark
+slow|slowly=ly=in a slow way
+loud|loudly=ly=in a loud way;loudness=ness=the state of being loud
+build|rebuild=re=build again
+fill|refill=re=fill again
+tell|retell=re=tell again
+write|rewrite=re=write again
+read|reread=re=read again;misread=mis=read wrongly;readable=able=able to be read
+heat|reheat=re=heat again;preheat=pre=heat before
+view|review=re=view again;preview=pre=view before
+pay|prepay=pre=pay before
+test|pretest=pre=a test before
+school|preschool=pre=school before kindergarten
+like|dislike=dis=the opposite of like
+agree|disagree=dis=the opposite of agree
+honest|dishonest=dis=the opposite of honest
+obey|disobey=dis=the opposite of obey
+appear|disappear=dis=the opposite of appear
+spell|misspell=mis=spell wrongly
+behave|misbehave=mis=behave wrongly
+judge|misjudge=mis=judge wrongly
+count|miscount=mis=count wrongly;recount=re=count again
+celebrate|celebration=tion=the act of celebrating
+protect|protection=tion=the act of protecting
+connect|connection=tion=the act of connecting;disconnect=dis=the opposite of connect
+collect|collection=tion=the result of collecting
+invent|invention=tion=the result of inventing
+wash|washable=able=able to be washed
+break|breakable=able=able to be broken;unbreakable=un=not breakable
+enjoy|enjoyable=able=able to be enjoyed
+fix|fixable=able=able to be fixed`.split('\n').flatMap(l => {
+  const [base, ws] = l.split('|'), fam = ws.split(';').map(x => { const [w, part, mean] = x.split('='); return { w, part, mean, base }; });
+  fam.forEach(f => { f.fam = fam; f.g = WP_AFFIX[f.part].g; });
+  return fam;
+});
+const WP_COMPOUND = 'sun flower,rain bow,snow man,foot ball,cup cake,pan cake,butter fly,tooth brush,back pack,pop corn,star fish,play ground,bed room,basket ball,light house,door bell,rain coat,snow flake,book shelf,gold fish,home work,sun shine,sail boat,tea pot,water melon,earth quake,skate board,air port,jelly fish,water fall,day dream,finger nail,dragon fly,blue berry,snow ball'.split(',').map(x => x.split(' '));
+// Grades 7–8: root|meaning|overlap group, then word|parts (root starred)|meaning
+const WP_ROOT = Object.fromEntries(`port|carry|
+dict|say|
+spect|look|look
+vis|see|look
+scope|look at|look
+bio|life|
+geo|earth|
+graph|write|
+tele|far|
+aud|hear|hear
+phon|sound|hear
+rupt|break|
+struct|build|
+therm|heat|
+chron|time|
+micro|small|
+ject|throw|
+tract|pull|
+aqua|water|
+astro|star|
+auto|self|
+logy|the study of|
+photo|light|
+meter|measure|
+cycl|circle or wheel|
+tri|three|
+bi|two|`.split('\n').map(l => { const [id, mean, grp] = l.split('|'); return [id, { id, mean, grp }]; }));
+const WP_RW = `portable|*port+able|able to be carried
+transport|trans+*port|to carry from one place to another
+export|ex+*port|to send goods out of a country
+predict|pre+*dict|to say what will happen before it happens
+contradict|contra+*dict|to say the opposite of what someone said
+dictionary|*dict+ion+ary|a book that tells what words mean
+inspect|in+*spect|to look at something closely
+spectator|*spect+at+or|a person who watches an event
+biology|*bio+logy|the study of living things
+biography|*bio+graph+y|the written story of a person's life
+geology|*geo+logy|the study of rocks and the earth
+geography|*geo+graph+y|the study of the earth's lands and places
+autograph|auto+*graph|a famous person's own signature
+telescope|*tele+scope|a tool for seeing things that are far away
+telephone|*tele+phon+e|a device for talking to someone far away
+audience|*aud+ience|the people who listen to a show
+audible|*aud+ible|loud enough to be heard
+erupt|e+*rupt|to burst out, like a volcano
+interrupt|inter+*rupt|to break in while someone is talking
+construct|con+*struct|to build
+structure|*struct+ure|something that has been built
+thermometer|*therm+o+meter|a tool for measuring temperature
+!chronological|*chron+ological|in the order that things happened in time
+microscope|*micro+scope|a tool for seeing very small things
+microphone|*micro+phon+e|a device that makes small sounds louder
+reject|re+*ject|to throw back or refuse
+projector|pro+*ject+or|a machine that throws a picture onto a screen
+tractor|*tract+or|a farm machine that pulls heavy loads
+subtract|sub+*tract|to take one number away from another
+attract|at+*tract|to pull something closer
+aquarium|*aqua+rium|a glass tank of water for fish
+!astronaut|*astro+naut|a person who travels into space
+automatic|*auto+mat+ic|working all by itself
+visible|*vis+ible|able to be seen
+invisible|in+*vis+ible|not able to be seen
+photograph|*photo+graph|a picture made with light and a camera
+bicycle|bi+*cycl+e|a vehicle with two wheels
+tricycle|tri+*cycl+e|a vehicle with three wheels`.split('\n').map(l => {
+  const [w0, ps, mean] = l.split('|'), parts = ps.split('+'), star = parts.findIndex(p => p[0] === '*'), w = w0.replace('!', '');
+  const clean = parts.map(p => p.replace('*', ''));
+  // ! = the word has a second root the table does not list (astro-NAUT), so "what is the root" is never asked of it
+  return { w, parts: clean, root: clean[star], roots: clean.filter(p => own(WP_ROOT, p)), mean, rootof: w0[0] !== '!' };
+});
+const WP_TAG = { meaning: 'wp-meaning', which: 'wp-which', root: 'wp-base', compound: 'wp-compound', rmeaning: 'wp-rootmeaning', hasroot: 'wp-hasroot', combined: 'wp-combined', rootof: 'wp-rootof' };
+const wpQ = (s, word) => h('div', { class: 'vars' }, word ? h('div', { class: 'mword' }, word) : null, lines(s, true));
+// meanings that could not also be called right: another part's meaning, never from the same overlap group
+const wpMeanings = (it, pool) => take(pool.filter(x => x.id !== it.id && (!it.grp || x.grp !== it.grp) && x.mean !== it.mean).map(x => x.mean), 3);
+GEN.wordparts = (g, pos) => {
+  g = Math.max(3, g);
+  let band = g >= 7 ? 7 : g >= 5 ? 5 : 3;
+  if (band > 3 && chance(0.25)) band = band === 7 ? 5 : 3; // a quarter of each set reviews the rung below
+  const forms = band === 7 ? (g === 7 && pos < 0.5 ? ['rmeaning', 'hasroot'] : ['rmeaning', 'hasroot', 'combined', 'rootof'])
+    : g === 3 && pos < 0.5 ? ['compound', 'root'] : band === 5 ? ['meaning', 'which', 'which', 'root'] : ['compound', 'root', 'meaning', 'which'];
+  const form = pick(forms);
+  let right, wrong, ask, word, hint, key, tags = [WP_TAG[form]];
+  if (band === 7) {
+    const affixes = Object.values(WP_ROOT);
+    if (form === 'rmeaning' || form === 'hasroot') {
+      const it = pick(WP_RW), r = WP_ROOT[it.root];
+      if (form === 'rmeaning') {
+        right = r.mean; wrong = wpMeanings(r, affixes.filter(x => !it.roots.includes(x.id)));
+        ask = `What does the root "${r.id}" mean in this word?`; word = it.w; key = 'wpr' + it.w;
+        hint = `Think of other words with "${r.id}" in them. What do they have in common?`;
+      } else {
+        right = it.w; ask = `Which word has a root that means "${r.mean}"?`; key = 'wph' + r.id;
+        // other words whose roots mean something else entirely (no root of the same group, none with this root)
+        wrong = take(WP_RW.filter(x => !x.roots.some(id => id === r.id || (r.grp && WP_ROOT[id].grp === r.grp))).map(x => x.w), 3);
+        hint = `Look inside each word for a root. Which root means "${r.mean}"?`;
+      }
+    } else if (form === 'combined') {
+      const it = pick(WP_RW);
+      right = it.w; ask = `Which word means "${it.mean}"?`; key = 'wpc' + it.w;
+      const share = WP_RW.filter(x => x !== it && x.roots.some(id => it.roots.includes(id))), rest = WP_RW.filter(x => x !== it && !share.includes(x));
+      wrong = [...take(share, 2), ...take(rest, 3)].slice(0, 3).map(x => x.w);
+      hint = 'Split each word into its parts and put the meanings of the parts together.';
+    } else {
+      const it = pick(WP_RW.filter(x => x.rootof && x.roots.length === 1)), r = it.root;
+      right = r; word = it.w; ask = 'What is the root of this word?'; key = 'wpo' + it.w;
+      const others = it.parts.filter(p => p !== r && p.length > 1);
+      // a chunk that crosses the root's edge: looks like a part, but is not one
+      const at = it.w.indexOf(r), cross = [it.w.slice(Math.max(0, at - 1), at + r.length - 1), it.w.slice(at + 1, at + r.length + 1)].filter(c => c.length > 1 && c !== r && !it.parts.includes(c));
+      wrong = [...new Set([...others, ...cross])].slice(0, 3);
+      hint = 'Cover the beginning and the ending. The root is the part that carries the main meaning.';
+    }
+    tags.push('wp-greek');
+  } else if (form === 'compound') {
+    const [a, b] = pick(WP_COMPOUND), w = a + b;
+    right = a + ' + ' + b; word = w; ask = 'Which two words make this compound word?'; key = 'wpk' + w;
+    // splits one or two letters off the real one: at least one side is not a word
+    wrong = shuffle([-2, -1, 1, 2]).map(d => a.length + d).filter(i => i > 0 && i < w.length).map(i => w.slice(0, i) + ' + ' + w.slice(i)).slice(0, 3);
+    hint = 'A compound word is two whole words joined together. Find a word at the start, and check that the rest is a word too.';
+  } else {
+    const pool = WP_FAM.filter(f => f.g <= band && (band === 3 || f.g === 5 || chance(0.3)));
+    const it = pick(pool), af = WP_AFFIX[it.part], kind = af.kind === 'pre' ? 'prefix' : 'suffix', shown = af.kind === 'pre' ? af.id + '-' : '-' + af.id;
+    tags.push('wp-' + af.id, af.kind === 'pre' ? 'wp-prefix' : 'wp-suffix');
+    if (form === 'meaning') {
+      right = af.mean; wrong = wpMeanings(af, Object.values(WP_AFFIX).filter(x => x.g <= Math.max(band, 3)));
+      ask = `What does the ${kind} ${shown} mean in this word?`; word = it.w; key = 'wpm' + it.w;
+      hint = `Cover the ${kind} and read the word that is left (${it.base}). How does ${shown} change it?`;
+    } else if (form === 'which') {
+      right = it.w; ask = `Which word means "${it.mean}"?`; key = 'wpw' + it.w;
+      const sib = it.fam.filter(f => f !== it && f.g <= band).map(f => f.w);
+      const same = WP_FAM.filter(f => f.part === it.part && f.base !== it.base).map(f => f.w);
+      wrong = [...take(sib, 2), ...take(same, 3)].slice(0, 3);
+      hint = `Find the root word first, then the part that means "${af.mean}".`;
+    } else {
+      right = it.base; word = it.w; ask = 'What is the root word?'; key = 'wpb' + it.w;
+      // the bare part, the whole word, and a wrong cut (careless → carel) or, for a prefix word, another root word that takes the same prefix
+      const third = af.kind === 'suf' ? [it.w.slice(0, it.base.length + 1), it.base.slice(0, -1)].find(c => c !== it.base && c !== it.w) : pick(WP_FAM.filter(f => f.part === it.part && f.base !== it.base)).base;
+      wrong = [af.id, it.w, third];
+      hint = `The root word is the word you start with, before any part is added to the front or the end.`;
+    }
+  }
+  const ans = mcAns(right, wrong);
+  return { view: () => wpQ(ask, word), ans, reveal: right, key, text: ask + (word ? ' ' + word : '') + ' ' + ans.choices.join(' / '), tags, hint };
+};
+
+/* ---------- Homophones (2–8), stacked list: a sentence with the word blanked, and the choices are the whole
+   sound-alike set. Ladder (SPEC): 2–3 = to/too/two, hear/here, see/sea · 4–5 = their/there/they're, your/you're,
+   its/it's · 6–8 = stationary/stationery, principal/principle, affect/effect (recognition). Each set's first grade sits
+   in its header; sets for a grade's own rung fill three quarters of a set, earlier rungs the rest. Canadian forms
+   where the pair differs by dialect: cheque/check, storey/story, metre/meter are real sound-alikes in Canada.
+   Checked offline: every set shares one pronunciation in the CMU Pronouncing Dictionary, and each sentence was
+   filled with every choice and parsed, so only the answer fits it by grammar or (for same-kind words) by meaning. ---------- */
+const HP_SRC = `=2 to too two|hp-to
+to|We walked ___ the park after school.
+to|I like ___ read before bed.
+to|Give the ball ___ your sister.
+too|This soup is ___ hot to eat.
+too|My little brother wants to come ___.
+too|The box was ___ heavy for me to lift.
+two|A bike has ___ wheels.
+two|I have ___ hands and ten fingers.
+two|We bought ___ apples at the store.
+=2 hear here
+hear|I can ___ the birds singing.
+hear|Did you ___ the thunder last night?
+hear|Speak up so we can ___ you.
+here|Put your boots over ___.
+here|Come ___ and look at this!
+here|We have lived ___ for three years.
+=2 see sea
+see|I can ___ the moon tonight.
+see|Put on your glasses so you can ___.
+see|Did you ___ that shooting star?
+sea|The ship sailed across the ___.
+sea|A whale swam in the deep ___.
+sea|We found shells by the ___.
+=2 be bee
+be|I will ___ seven next week.
+be|Please ___ quiet in the library.
+bee|A ___ buzzed around the flowers.
+bee|The ___ made honey in its hive.
+=2 by buy bye
+by|We walked ___ the river.
+by|The book was written ___ my favourite author.
+buy|Mom will ___ milk at the store.
+buy|I saved my money to ___ a new book.
+bye|Wave and say ___ to Grandma.
+bye|Say ___ to your friends before you leave.
+=2 for four
+for|This present is ___ you.
+for|We waited ___ the bus.
+four|A dog has ___ legs.
+four|My sister is ___ years old.
+=2 one won
+one|I have ___ nose and two eyes.
+one|Can I have ___ cookie, please?
+won|Our team ___ the game!
+won|She ___ first prize at the fair.
+=2 ate eight
+ate|I ___ an apple for a snack.
+ate|The dog ___ all its food.
+eight|A spider has ___ legs.
+eight|I go to bed at ___ o'clock.
+=2 blue blew
+blue|The sky is bright ___ today.
+blue|My favourite colour is ___.
+blew|The wind ___ my hat away.
+blew|She ___ out the candles on her cake.
+=2 no know
+no|There is ___ milk left in the fridge.
+no|I have ___ idea where my sock went.
+know|Do you ___ the answer?
+know|I ___ how to tie my shoes.
+=2 right write
+right|Turn ___ at the stop sign.
+right|You got the answer ___!
+write|Please ___ your name on the paper.
+write|I will ___ a letter to my aunt.
+=2 meet meat
+meet|I will ___ you at the park.
+meet|Come and ___ my new puppy.
+meat|Wolves eat ___.
+meat|We grilled ___ and corn for dinner.
+=2 new knew
+new|I got ___ shoes for school.
+new|We have a ___ baby in our family.
+knew|I ___ the answer right away.
+knew|She ___ all the words to the song.
+=2 sun son
+sun|The ___ is shining brightly in the sky.
+sun|Wear a hat in the hot ___.
+son|Mr. Lee has a daughter and a ___.
+son|The farmer's ___ fed the chickens.
+=3 bear bare
+bear|A big brown ___ caught a fish.
+bear|The ___ slept in its den all winter.
+bare|I walked on the sand in my ___ feet.
+bare|In winter, the maple trees are ___.
+=3 tail tale
+tail|My dog wags its ___.
+tail|A fox has a bushy ___.
+tale|Grandpa told us a ___ about a dragon.
+tale|Cinderella is a fairy ___.
+=3 pair pear
+pair|I need a new ___ of mittens.
+pair|She wore a ___ of red boots.
+pear|A ___ is a sweet, juicy fruit.
+pear|I ate a ripe ___ for lunch.
+=3 hole whole
+hole|The dog dug a ___ in the yard.
+hole|There is a ___ in my sock.
+whole|I ate the ___ pizza by myself.
+whole|We spent the ___ day at the beach.
+=3 deer dear
+deer|A ___ ran across the field.
+deer|We saw a mother ___ and her fawn.
+dear|My best friend is very ___ to me.
+dear|She signed the letter, "Your ___ friend, Mia."
+=3 week weak
+week|There are seven days in a ___.
+week|We go to the pool once a ___.
+weak|I felt ___ when I had the flu.
+weak|The baby bird is too ___ to fly.
+=3 night knight
+night|The owl hunts at ___.
+night|We saw the stars last ___.
+knight|The ___ rode a horse and carried a shield.
+knight|A brave ___ guarded the castle.
+=3 road rode
+road|Look both ways before you cross the ___.
+road|The ___ to the cabin was bumpy.
+rode|I ___ my bike to school.
+rode|We ___ the bus downtown.
+=3 plane plain
+plane|The ___ landed at the airport.
+plane|We flew to Halifax on a ___.
+plain|I like ___ toast with no butter.
+plain|She wore a ___ white shirt.
+=3 sail sale
+sail|The wind filled the boat's ___.
+sail|We will ___ across the lake.
+sale|The store is having a big ___.
+sale|That house is for ___.
+=3 wood would
+wood|We put more ___ on the campfire.
+wood|The table is made of ___.
+would|I ___ like a glass of water, please.
+would|She said she ___ help me.
+=3 hair hare
+hair|I got my ___ cut short at the barbershop.
+hair|She has long, curly ___.
+hare|A ___ looks like a big rabbit.
+hare|The ___ raced the tortoise.
+=4 their there they're|hp-there
+their|The kids put on ___ coats.
+their|My neighbours painted ___ fence.
+their|The birds built ___ nest in the tree.
+there|Put the box over ___.
+there|Is ___ any milk left?
+there|I have been to Toronto, and I want to go ___ again.
+they're|My cousins called to say ___ coming over.
+they're|I like these cookies because ___ so crunchy.
+they're|Watch the puppies: ___ playing tag!
+=4 your you're|hp-your
+your|Don't forget ___ lunch.
+your|Is this ___ hockey stick?
+your|Please wash ___ hands.
+you're|I think ___ a great artist.
+you're|Tell me when ___ ready to go.
+you're|If ___ cold, put on a sweater.
+=4 its it's|hp-its
+its|The cat licked ___ paw.
+its|The tree lost all ___ leaves.
+its|The team won ___ first game.
+it's|Bring an umbrella because ___ raining.
+it's|I think ___ time for lunch.
+it's|Wear mittens: ___ very cold outside.
+=4 through threw
+through|We walked ___ the forest.
+through|The ball went ___ the window.
+threw|She ___ the ball to her dog.
+threw|He ___ his wrapper in the garbage.
+=4 flour flower
+flour|You need ___ and eggs to make a cake.
+flour|The baker spilled ___ all over the counter.
+flower|A bee landed on the yellow ___.
+flower|I picked a ___ for my mom.
+=4 peace piece
+peace|The two friends made ___ after their fight.
+peace|The library is a place of ___ and quiet.
+piece|Can I have a ___ of cake?
+piece|I found the last ___ of the puzzle.
+=4 brake break
+brake|Press the ___ to stop the bike.
+brake|The driver stepped on the ___ at the red light.
+break|Be careful not to ___ the glass.
+break|We have a short ___ after math.
+=4 cheque check|hp-ca
+cheque|Grandma paid for the bike with a ___.
+cheque|Mom wrote a ___ for the swimming lessons.
+check|Please ___ your work before you hand it in.
+check|The doctor will ___ your ears.
+=4 steal steel
+steal|The fox tried to ___ an egg from the chicken coop.
+steel|The bridge is made of strong ___.
+=4 scene seen
+scene|The movie's last ___ made me cry.
+seen|Have you ___ my red mittens?
+=4 wait weight
+wait|Please ___ in line for your turn.
+weight|The nurse checked my height and ___.
+=4 board bored
+board|The teacher wrote on the ___.
+board|We played a ___ game.
+bored|I was ___ during the long drive.
+=4 heal heel
+heal|The cut on my knee will ___ soon.
+heel|I got a blister on my ___.
+=5 whose who's|hp-whose
+whose|Do you know ___ bike this is?
+whose|We found a dog ___ owner lives next door.
+who's|Do you know ___ coming to the party?
+who's|I wonder ___ at the door.
+=5 weather whether
+weather|The ___ is sunny and warm today.
+weather|We checked the ___ before our hike.
+whether|I can't decide ___ to wear boots or shoes.
+whether|Ask your dad ___ you can come over.
+=5 allowed aloud
+allowed|Dogs are not ___ in the store.
+allowed|We are ___ to stay up late on Friday.
+aloud|The teacher read the story ___.
+aloud|Please read the poem ___ to the class.
+=5 storey story|hp-ca
+storey|We live in a three-___ house.
+storey|The office is on the top ___ of the building.
+story|Grandpa told us a funny ___.
+story|I wrote a ___ about a dragon.
+=5 waist waste
+waist|She tied a belt around her ___.
+waste|Don't ___ water when you brush your teeth.
+waste|We sort our ___ into garbage and recycling.
+=5 groan grown
+groan|I heard my brother ___ when he saw the homework.
+grown|My puppy has ___ so big!
+=5 berry bury
+berry|A blueberry is a small, sweet ___.
+bury|Dogs like to ___ their bones.
+=5 chews choose
+chews|My dog ___ on his toy.
+choose|You can ___ any book you like.
+=6 stationary stationery
+stationary|The car stayed ___ at the red light.
+stationary|I rode a ___ bike at the gym.
+stationery|She wrote the letter on fancy ___.
+stationery|The store sells pens, envelopes and other ___.
+=6 principal principle
+principal|The ___ spoke to the whole school.
+principal|Our school ___ visited our class.
+principle|Honesty is an important ___ to live by.
+principle|The science lesson explained the ___ behind how levers work.
+=6 affect effect
+affect|Lack of sleep can ___ how well you learn.
+affect|The cold weather will ___ the crops.
+effect|The medicine had a quick ___.
+effect|What ___ does sunlight have on plants?
+=6 council counsel
+council|The city ___ voted to build a new park.
+council|Our student ___ plans the school dances.
+counsel|The coach gave wise ___ to the new players.
+counsel|A lawyer can ___ you about your rights.
+=6 cite site sight
+cite|In your report, ___ the books you used.
+cite|Always ___ your sources in a research project.
+site|They are building a school on this ___.
+site|The construction ___ was full of trucks.
+sight|The Rocky Mountains were an amazing ___.
+sight|My grandpa's ___ is getting worse, so he wears glasses.
+=6 coarse course
+coarse|The sandpaper felt rough and ___.
+coarse|The beach was covered in ___ sand.
+course|The golf ___ was green and hilly.
+course|She is taking a ___ in first aid.
+=6 metre meter|hp-ca
+metre|A ___ is one hundred centimetres.
+metre|The shelf is exactly one ___ long.
+meter|The gas ___ shows how much fuel we used.
+meter|Put coins in the parking ___.
+=6 chord cord
+chord|She played a C major ___ on the guitar.
+cord|Unplug the ___ before you move the lamp.
+=6 muscle mussel
+muscle|Lifting weights builds ___.
+mussel|A ___ is a shellfish with a dark blue shell.
+=6 foul fowl
+foul|The referee called a ___ on the player.
+fowl|Chickens, ducks and turkeys are all ___.
+=6 role roll
+role|She got the main ___ in the school play.
+roll|Spread butter on your dinner ___.
+=6 aisle isle
+aisle|The cereal is in the third ___ of the grocery store.
+isle|A tiny ___ sat in the middle of the lake.
+=6 rain reign rein
+rain|The ___ fell all afternoon, so we used umbrellas.
+reign|The queen's ___ lasted many years.
+rein|Pull the left ___ to turn the horse.
+=6 vain vein vane
+vain|He is so ___ that he stops at every mirror.
+vein|Blood flows back to your heart through a ___.
+vane|The weather ___ on the barn pointed north.
+=6 idle idol
+idle|The machines sat ___ all weekend.
+idol|The singer was her ___ when she was young.
+=6 altar alter
+altar|The couple stood at the ___ during the wedding.
+alter|The tailor will ___ the pants so they fit.
+=6 cereal serial
+cereal|I eat ___ with milk for breakfast.
+serial|The ___ number is printed on the back of the laptop.
+=6 hoarse horse
+hoarse|After cheering all game, my voice was ___.
+horse|She rode the ___ around the ring.
+=6 lessen lesson
+lessen|The medicine will ___ the pain.
+lesson|Our piano ___ is on Thursday.
+=6 prey pray
+prey|The hawk swooped down on its ___.
+pray|Some families ___ before they eat.
+=6 morning mourning
+morning|I eat breakfast every ___.
+mourning|The town was in ___ after the old mayor died.
+=6 guessed guest
+guessed|I ___ the answer and got it right.
+guest|Our ___ will sleep in the spare room.
+=6 bridal bridle
+bridal|The ___ party walked down the aisle.
+bridle|She put the ___ on the horse's head.
+=6 colonel kernel
+colonel|The ___ gave orders to the soldiers.
+kernel|A popcorn ___ got stuck in my teeth.`;
+const HP = HP_SRC.split('\n=').map(block => {
+  const [head, ...rows] = block.replace(/^=/, '').split('\n'), [h0, tag] = head.split('|'), [g, ...set] = h0.split(' ');
+  return { g: +g, set, tag, rows: rows.map(r => { const [w, s] = r.split('|'); return { w, s }; }) };
+});
+// what each word means, for the (i) hint
+const HP_MEAN = {
+  to: 'to = toward, or before an action (to the park, to read)', too: 'too = also, or more than enough', two: 'two = the number 2',
+  hear: 'hear = with your ears (it has "ear" in it)', here: 'here = this place', see: 'see = with your eyes', sea: 'sea = salt water, like an ocean',
+  be: 'be = to exist or act a certain way', bee: 'bee = the buzzing insect', by: 'by = next to, or made by someone', buy: 'buy = to pay for something', bye: 'bye = what you say when you leave',
+  for: 'for = meant for, or waiting for', four: 'four = the number 4', one: 'one = the number 1', won: 'won = came first (win, won)',
+  ate: 'ate = had eaten (eat, ate)', eight: 'eight = the number 8', blue: 'blue = the colour', blew: 'blew = pushed air (blow, blew)',
+  no: 'no = not any', know: 'know = to have it in your head', right: 'right = correct, or the opposite of left', write: 'write = to put words on paper',
+  meet: 'meet = to get together', meat: 'meat = food from an animal', new: 'new = not old', knew: 'knew = had it in your head (know, knew)',
+  sun: 'sun = the star that lights our day', son: 'son = a boy in a family', bear: 'bear = the big furry animal', bare: 'bare = with nothing on it or covering it',
+  tail: 'tail = the end part of an animal', tale: 'tale = a story', pair: 'pair = two things that go together', pear: 'pear = a fruit',
+  hole: 'hole = an opening or a pit', whole: 'whole = all of it', deer: 'deer = an animal with antlers', dear: 'dear = loved, or the start of a letter',
+  week: 'week = seven days', weak: 'weak = not strong', night: 'night = when it is dark', knight: 'knight = a soldier in armour on a horse',
+  road: 'road = what cars drive on', rode: 'rode = went on (ride, rode)', plane: 'plane = an aircraft', plain: 'plain = simple, nothing added',
+  sail: 'sail = the cloth on a boat, or to travel by boat', sale: 'sale = selling things, often for less', wood: 'wood = what trees are made of', would: 'would = a helping word (I would like)',
+  hair: 'hair = what grows on your head', hare: 'hare = an animal like a big rabbit',
+  their: 'their = belongs to them', there: 'there = that place, or "there is"', "they're": "they're = they are",
+  your: 'your = belongs to you', "you're": "you're = you are", its: 'its = belongs to it', "it's": "it's = it is",
+  through: 'through = in one side and out the other', threw: 'threw = tossed (throw, threw)', flour: 'flour = powder for baking', flower: 'flower = the bloom on a plant',
+  peace: 'peace = calm, no fighting', piece: 'piece = a part of something', brake: 'brake = what stops a wheel', break: 'break = to smash, or a rest',
+  cheque: 'cheque = a paper used to pay money', check: 'check = to look over to make sure', steal: 'steal = to take what is not yours', steel: 'steel = a strong metal',
+  scene: 'scene = a part of a play or movie, or a view', seen: 'seen = looked at (see, saw, seen)', wait: 'wait = to stay until something happens', weight: 'weight = how heavy something is',
+  board: 'board = a flat piece of wood or a game board', bored: 'bored = not interested', heal: 'heal = to get better', heel: 'heel = the back of your foot',
+  whose: 'whose = belongs to whom', "who's": "who's = who is", weather: 'weather = rain, sun, wind and snow', whether: 'whether = if (one choice or the other)',
+  allowed: 'allowed = let, given permission', aloud: 'aloud = out loud', storey: 'storey = one floor of a building', story: 'story = a tale',
+  waist: 'waist = the middle of your body', waste: 'waste = to use badly, or garbage', groan: 'groan = a low, unhappy sound', grown: 'grown = got bigger (grow, grew, grown)',
+  berry: 'berry = a small fruit', bury: 'bury = to cover in the ground', chews: 'chews = bites again and again', choose: 'choose = to pick',
+  stationary: 'stationary = standing still (a = stays in plAce)', stationery: 'stationery = paper and envelopes (e = for lEtters)',
+  principal: 'principal = the head of a school (the princiPAL is your pal)', principle: 'principle = a rule or belief',
+  affect: 'affect = a verb: to change something', effect: 'effect = a noun: the result of a change',
+  council: 'council = a group that makes decisions', counsel: 'counsel = advice, or to give advice',
+  cite: 'cite = to name where information came from', site: 'site = a place where something is or will be', sight: 'sight = seeing, or something worth seeing',
+  coarse: 'coarse = rough', course: 'course = a path, track or class', metre: 'metre = a measure of length (100 cm)', meter: 'meter = a device that measures',
+  chord: 'chord = notes played together', cord: 'cord = a thick string or wire', muscle: 'muscle = what moves your body', mussel: 'mussel = a shellfish',
+  foul: 'foul = against the rules, or nasty', fowl: 'fowl = birds like chickens and ducks', role: 'role = a part in a play or a job', roll: 'roll = a small round bread, or to turn over and over',
+  aisle: 'aisle = a walkway between rows', isle: 'isle = a small island',
+  rain: 'rain = water from clouds', reign: 'reign = the time a king or queen rules', rein: 'rein = a strap to steer a horse',
+  vain: 'vain = too proud of how you look', vein: 'vein = a tube that carries blood', vane: 'vane = a pointer that shows the wind',
+  idle: 'idle = not working or moving', idol: 'idol = someone you look up to', altar: 'altar = a table in a place of worship', alter: 'alter = to change',
+  cereal: 'cereal = a grain food', serial: 'serial = in a series (serial number)', hoarse: 'hoarse = a rough, croaky voice', horse: 'horse = the animal',
+  lessen: 'lessen = to make less', lesson: 'lesson = a time of learning', prey: 'prey = an animal that is hunted', pray: 'pray = to speak to God',
+  morning: 'morning = the start of the day', mourning: 'mourning = being sad after someone dies', guessed: 'guessed = made a guess', guest: 'guest = a visitor',
+  bridal: 'bridal = about a bride or wedding', bridle: "bridle = straps on a horse's head", colonel: 'colonel = an army officer', kernel: 'kernel = a seed, like corn',
+};
+const HP_CORE = ['hp-to', 'hp-there', 'hp-your', 'hp-its'];
+const HP_BAND = g => g >= 6 ? 6 : g >= 4 ? 4 : 2;
+const HP_BAND_TAG = { 2: 'hp-easy', 4: 'hp-mid', 6: 'hp-hard' };
+GEN.homophones = (g, pos) => {
+  g = Math.max(2, g);
+  let band = HP_BAND(g);
+  if (band > 2 && chance(0.25)) band = band - 2; // a quarter of each set reviews the rung below
+  // the rung's core sets (to/too/two · there/their/they're, your/you're, its/it's) come up twice as often;
+  // Grades 3 and 5 lean on their own new sets in the second half
+  let sets = HP.filter(x => HP_BAND(x.g) === band && x.g <= g);
+  if (pos >= 0.5 && chance(0.5) && sets.some(x => x.g === g && x.g !== band)) sets = sets.filter(x => x.g === g);
+  const st = pick(sets.flatMap(x => HP_CORE.includes(x.tag) ? [x, x] : [x])), row = pick(st.rows), right = row.w;
+  const ans = mcAns(right, st.set.filter(w => w !== right));
+  const tags = [HP_BAND_TAG[HP_BAND(st.g)], ...(st.tag ? [st.tag] : []), ...(/'/.test(right) || st.set.some(w => /'/.test(w)) ? ['hp-contraction'] : [])];
+  return { view: () => h('div', { class: 'vars' }, gapLine(row.s, 'sent'), sub('Which word fits?')), ans, reveal: right, key: 'hp' + row.s,
+    text: 'Which word fits? ' + row.s + ' ' + ans.choices.join(' / '), tags,
+    hint: 'These words sound the same but mean different things. ' + st.set.map(w => HP_MEAN[w]).join('. ') + '.' };
+};
+
 const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
 const EN_REAL = new Set(`
 ab abe abort abound abut aby ac ace ack acme ad add ade aery afr ag age ah ahem aid aide ail aim ait al ala alack alain alb ale alf ali alight allays alp alt alter alum
@@ -4772,6 +5549,15 @@ SCREENS.question = () => {
     tileWrap.style.fontSize = '';
     const base = parseFloat(getComputedStyle(anscol).fontSize), land = innerWidth > innerHeight;
     const W = qmain.clientWidth * (land ? 0.62 : 0.94) - 30, nt = tileBtns.length;
+    if (q.ans.parts) { // word tiles wrap into as many rows as they need; shrink until the whole block fits its share of the screen
+      // word tiles take the full width and up to 60% of the height, so they stay big enough for a finger on a phone
+      const H = qmain.clientHeight * 0.6, WW = Math.min(qmain.clientWidth * 0.94 - 30, anscol.getBoundingClientRect().right - qmain.getBoundingClientRect().left - 60);
+      let f = Math.min(base * 1.2, 34);
+      tileWrap.style.width = WW + 'px';
+      for (const row of tileWrap.children) row.style.maxWidth = '';
+      do { tileWrap.style.fontSize = f + 'px'; f *= 0.94; } while ((tileWrap.scrollHeight > H || tileWrap.scrollWidth > WW + 1) && f > 9);
+      return;
+    }
     // one row each for boxes and tiles; on a narrow screen a long word wraps to two even rows so tiles stay finger-sized
     const most = Math.max(tboxes.length, nt), rows = W / (most * 1.36) < 30 ? 2 : 1, n = Math.ceil(most / rows);
     const f = Math.min(base, W / (n * 1.36));
@@ -5012,14 +5798,16 @@ SCREENS.question = () => {
      already there goes back to the tray. A drag that ends anywhere else changes nothing. ---- */
   function buildTiles() {
     const a = q.ans;
-    boxTile = [...a.word].map(() => -1); tileAt = a.tiles.map(() => -1);
-    tboxes = [...a.word].map((c, i) => i < a.given
+    const units = a.parts || [...a.word];
+    boxTile = units.map(() => -1); tileAt = a.tiles.map(() => -1);
+    tboxes = units.map((c, i) => i < a.given
       ? h('div', { class: 'tbox given', role: 'img', 'aria-label': 'First letter ' + c }, c)
       : h('button', { class: 'tbox', 'aria-label': 'Box ' + (i + 1), onclick: () => unplace(i) }));
     tileBtns = a.tiles.map((c, j) => h('button', { class: 'btn white tile', onclick: () => placeTile(j) }, c));
     tileBtns.forEach((b, j) => dragLetter(b, () => tileAt[j] < 0 ? { j, from: -1 } : null));
     tboxes.forEach((b, i) => { if (i >= a.given) dragLetter(b, () => boxTile[i] >= 0 ? { j: boxTile[i], from: i } : null); });
-    tileWrap = h('div', { class: 'tilewrap' }, h('div', { class: 'tboxes' }, tboxes), h('div', { class: 'tray', role: 'group', 'aria-label': 'Letter tiles' }, tileBtns));
+    tileWrap = h('div', { class: 'tilewrap' + (a.parts ? ' words' : '') }, h('div', { class: 'tboxes' }, tboxes), h('div', { class: 'tray', role: 'group', 'aria-label': a.parts ? 'Word tiles' : 'Letter tiles' }, tileBtns));
+    if (a.parts) tileWrap.style.setProperty('--ww', (Math.max(...a.parts.map(w => w.length)) * 0.62 + 0.8) + 'em');
     return tileWrap;
   }
   function placeTile(j) {
@@ -5092,10 +5880,11 @@ SCREENS.question = () => {
     });
     return best;
   }
-  const tilesWord = () => [...q.ans.word].map((c, i) => i < q.ans.given ? c : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : '').join('');
+  const tileUnits = () => q.ans.parts || [...q.ans.word];
+  const tilesWord = () => tileUnits().map((c, i) => i < q.ans.given ? c : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : '').filter(Boolean).join(q.ans.parts ? ' ' : '');
   function paintTiles() {
     const shown = state === 'reveal';
-    tboxes.forEach((b, i) => { if (i >= q.ans.given) b.textContent = shown ? q.ans.word[i] : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : ''; });
+    tboxes.forEach((b, i) => { if (i >= q.ans.given) b.textContent = shown ? tileUnits()[i] : boxTile[i] >= 0 ? q.ans.tiles[boxTile[i]] : ''; });
     tileBtns.forEach((b, j) => { const used = tileAt[j] >= 0 || shown; b.classList.toggle('used', used); b.tabIndex = used ? -1 : 0; b.setAttribute('aria-hidden', used); });
     // Done appears once every box is full (its place is kept, so nothing jumps)
     done.style.visibility = shown || boxTile.every((t, i) => i < q.ans.given || t >= 0) ? '' : 'hidden';
@@ -5280,7 +6069,7 @@ SCREENS.question = () => {
   }
   function isCorrect() {
     const a = q.ans;
-    if (a.kind === 'tiles') return tilesWord() === a.word;
+    if (a.kind === 'tiles') return tilesWord() === a.word || (a.alts || []).includes(tilesWord());
     if (a.kind === 'cmp') return signVals.every((s, i) => s === a.signs[i]);
     if (a.kind === 'spot') return a.spots.every((k, i) => own(a.req, k) ? signVals[i] === a.req[k] : !signVals[i] || signVals[i] === a.opt[k]); // every needed mark, nothing extra (the serial comma may go either way)
     if (a.kind === 'num') return sameNum(values[0], a.v);
