@@ -392,6 +392,60 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .res .acts .btn{font-size:clamp(22px,3.6vmin,32px);padding:.4em 1.2em;border-radius:20px}
 .confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 
+/* ---------- Financial Literacy: goods with price tags, money to pay with, jars on the paper ---------- */
+.flq{gap:.25em}
+.flshop{font-size:.42em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.flask{font-size:.62em;max-width:min(20em,var(--qw,100%));line-height:1.25}
+.goods{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .5em}
+.good{display:flex;flex-direction:column;align-items:center;gap:.04em}
+.good .gpic{width:2.1em;height:2.1em}
+.good .gname{font-size:.42em;font-weight:800;color:var(--ink-soft);max-width:7em;text-align:center;line-height:1.1}
+.ptag{font-size:.6em;font-weight:900;color:#fff;background:var(--red);border-radius:.25em .6em .6em .25em;padding:.02em .4em .04em;box-shadow:0 .06em 0 var(--red-edge)}
+.good.pack .packpics{display:flex;flex-wrap:wrap;justify-content:center;max-width:3.4em;gap:.04em}
+.good.pack .gpic.sm{width:.62em;height:.62em}
+.wallet{display:flex;align-items:center;gap:.3em;flex-wrap:wrap;justify-content:center}
+.wlab{font-size:.5em;font-weight:800;color:var(--ink-soft)}
+.wallet .money .coin,.flpay .money .coin{width:1.45em;height:1.45em}
+.wallet .money .bill,.flpay .money .bill{width:2.7em;height:1.35em}
+/* the bill pictures are square files with the bill across the middle: crop the white above and below so the bill fills its box */
+.flq .bill img,.mbtn.bill img,.choice .asset.bill img{object-fit:cover}
+.flpay{display:flex;align-items:center;gap:.3em}
+.flpay .flask{max-width:none}
+.paywrap{display:flex;flex-direction:column;align-items:stretch;gap:.12em}
+.plab{font-size:.34em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);text-align:right}
+.counter{min-height:1.7em;display:flex;flex-wrap:wrap;gap:.14em;justify-content:flex-end;align-items:center;padding:.12em;border:.05em dashed var(--blue);border-radius:.22em;background:rgba(230,239,253,.7)}
+.counter.bad{border:.05em solid var(--red);background:var(--red-pale)}
+.counter.good{border:.05em solid var(--green);background:var(--green-pale);animation:flash 450ms ease-out}
+.counter.shown{border:.05em solid var(--green);background:var(--green-pale)}
+.cempty{font-size:.36em;font-weight:750;color:#7d8aa3;padding:0 .4em}
+.mtray{display:flex;flex-wrap:wrap;gap:.14em;justify-content:flex-end}
+.mbtn{width:1.6em;height:1.6em;min-height:0;padding:.08em;border-radius:.24em}
+.mbtn.bill{width:2.9em}
+.mbtn .asset{width:100%;height:100%}
+.mbtn.used{visibility:hidden}
+.choices.amt .choice{min-height:max(1.75em,44px)}
+.choices.withpic .choice .asset.bill{width:4.4em;height:2.2em}
+.jitemrow{display:flex;flex-direction:column;align-items:center;gap:.2em;margin-top:.15em}
+.jitem{flex-direction:column;gap:.05em;padding:.2em .4em .25em;border-radius:.3em;font-size:1em;touch-action:none;min-height:0}
+.jitem .jpic{width:2.2em;height:2.2em}
+.jitem .jlab{font-size:.55em;font-weight:850}
+.jitem.card{flex-direction:row;gap:.35em;width:min(11em,var(--qw,100%));text-align:left;padding:.25em .5em .25em .3em}
+.jitem.card .jpic{width:1.5em;height:1.5em}
+.jitem.card .jlab{font-size:.52em;font-weight:750;line-height:1.25;white-space:normal}
+.jitem.sel{box-shadow:0 0 0 .08em #ffb300 inset,0 0 0 .14em #ffe08a,0 4px 0 var(--card-edge);transform:translateY(-.06em)}
+.jitem.gone{opacity:0;transform:scale(.6);transition:opacity 300ms ease-out,transform 300ms ease-out}
+.jitem.dragsrc{opacity:.35}
+.jtip{font-size:.34em;font-weight:750;color:var(--ink-soft)}
+.jars{display:flex;gap:.25em;align-items:flex-end}
+.jarbtn{flex-direction:column;gap:0;width:2.7em;height:auto;min-height:0;padding:.12em .1em .1em;border-radius:.3em}
+.jarbtn .svgi{display:block;width:1.9em;height:2.2em}
+.jarbtn .svgi svg{width:100%;height:100%}
+.jarbtn .jname{font-size:.42em;font-weight:900;line-height:1.2}
+.jarbtn.sel,.jarbtn.over{box-shadow:0 0 0 .07em #ffb300 inset,0 0 0 .12em #ffe08a,0 4px 0 var(--card-edge);transform:scale(1.04)}
+.btn.white.jarbtn.bad{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge);cursor:default}
+.btn.white.jarbtn.good{background:var(--green);color:#fff;box-shadow:0 4px 0 #1d7442;animation:flash 450ms ease-out}
+.btn.white.jarbtn.shown{box-shadow:0 0 0 .08em var(--green) inset,0 4px 0 var(--card-edge);background:var(--green-pale)}
+
 /* ---------- dashboard ---------- */
 .dash{display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%;margin:0 auto}
 .dtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center}
@@ -406,6 +460,7 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .frow{display:flex;gap:8px}
 .frow .btn{flex:1;min-width:0;padding:.3em .2em;font-size:clamp(13px,2.2vmin,18px);border-radius:9px;min-height:48px}
 .frow.topics .btn.soonish{opacity:.5}
+.frow.topics .btn{white-space:normal;line-height:1.1}
 .flabel{font-size:14px;font-weight:750;color:var(--ink-soft);margin:0 0 6px 2px}
 .dstat{display:flex;flex-direction:column;gap:10px;min-width:0}
 .trendsbtn{align-self:stretch;font-size:clamp(17px,2.6vmin,22px);min-height:48px}
@@ -539,8 +594,19 @@ const EN_FAMILIES = [
 const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs',
   'adjectives', 'wordjobs', 'sentences', 'capitals', 'commas', 'apostrophes', 'semicolons', 'reading'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
-const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
-const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
+/* Financial Literacy (SPEC: five layers, youngest first; only the next layer is ever in play). The layers are headings on
+   the menu like English's families; later layers show faded as coming soon. Layer 1 = At the Store + Three Jars. */
+const FL_FAMILIES = [
+  ['First Money', [['store', 'At the Store'], ['jars', 'Three Jars']]],
+  ['Growing Money', [['interest', 'Bank & Interest'], ['compound', 'Compound Snowball'], ['credit', 'Credit Cards']]],
+  ['Accounts with Rules', [['banking', 'Everyday Banking'], ['registered', 'Registered Accounts'], ['taxes', 'Taxes']]],
+  ['Big Purchases', [['cars', 'Cars'], ['houses', 'Houses & Mortgages']]],
+  ['The Market', [['stocks', 'Stocks & Tickers'], ['charts', 'Charts'], ['news', 'Market News'], ['buffett', "Buffett's Rules"], ['sandbox', 'The Sandbox']]],
+];
+const FL_BUILT = ['store', 'jars'];
+const FL_TYPES = FL_FAMILIES.flatMap(([, list]) => list).filter(([k]) => FL_BUILT.includes(k));
+const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES, ...FL_TYPES]);
+const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english']), ...FL_TYPES.map(([k]) => [k, 'finlit'])]);
 
 /* ---------- Trends tags: the ONE registry (id -> kid-readable label + the type it belongs to).
    Generators only ever emit ids from here, so a label is written once and never drifts. ---------- */
@@ -659,10 +725,19 @@ defTags('semicolons', [['sc-join', 'Semicolon joining two sentences'], ['sc-howe
   ['sc-list', 'Semicolons in a list with commas'], ['sc-time', 'Colons in times (3:45)'], ['sc-ratio', 'Colons in ratios (2:1)']]);
 const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
 const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
+defTags('store', [['st-pay1', 'Picking the coin or bill that pays'], ['st-payexact', 'Paying the exact amount'], ['st-coins', 'Loonies and toonies'],
+  ['st-cents', 'Prices with cents'], ['st-bills', 'Paying with bills'], ['st-total', 'Adding up prices'], ['st-change', 'Change back'],
+  ['st-enough', 'Enough money or not'], ['st-short', 'How much more is needed'], ['st-budget', 'Staying in a budget'], ['st-bestbuy', 'Which pack costs less for each']]);
+defTags('jars', [['jar-needwant', 'Needs and wants'], ['jar-need', 'Needs (must have)'], ['jar-want', 'Wants (nice to have)'],
+  ['jar-jars', 'Which jar the money goes in'], ['jar-save', 'Save jar'], ['jar-spend', 'Spend jar'], ['jar-share', 'Share jar'],
+  ['jar-story', 'Save-or-spend stories'], ['jar-goal', 'How much more for a goal'], ['jar-weekly', 'Saving every week'],
+  ['jar-weeks', 'Weeks to reach a goal'], ['jar-whatif', 'Saving more each week'], ['jar-tradeoff', 'Spending now makes a goal take longer'],
+  ['jar-twogoals', 'Two goals at once'], ['jar-whichfirst', 'Which goal comes first']]);
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
 const KEY = 'levelUpQuest.v1';
-const TOPICS = ['math', 'english', 'science', 'coding'];
-const TOPIC_NAMES = { math: 'Mathematics', english: 'English', science: 'Science', coding: 'Coding' };
+// the four subjects in build order (SPEC, final form 2026-12-05): Science is last and holds Coding and Body & Fitness
+const TOPICS = ['math', 'english', 'finlit', 'science'];
+const TOPIC_NAMES = { math: 'Mathematics', english: 'English', finlit: 'Financial Literacy', science: 'Science' };
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8'];
 const gradeName = g => g === 'K' ? 'Kindergarten' : 'Grade ' + g;
 const DEFAULT_SETTINGS = { music: true, sfx: true, muted: false, setSize: 10, retries: 1, pencil: 'thick' };
@@ -703,8 +778,8 @@ function cleanResume(raw, subj) {
 }
 // one unfinished set per subject; a save from before English had a single maths set
 function cleanResumes(raw) {
-  if (raw && typeof raw === 'object' && 'g' in raw) return { math: cleanResume(raw, 'math'), english: null };
-  return { math: cleanResume(raw && raw.math, 'math'), english: cleanResume(raw && raw.english, 'english') };
+  if (raw && typeof raw === 'object' && 'g' in raw) return { math: cleanResume(raw, 'math'), english: null, finlit: null };
+  return { math: cleanResume(raw && raw.math, 'math'), english: cleanResume(raw && raw.english, 'english'), finlit: cleanResume(raw && raw.finlit, 'finlit') };
 }
 function cleanSettings(raw) {
   const s = { ...DEFAULT_SETTINGS };
@@ -988,7 +1063,7 @@ for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener
    The viewport meta and touch-action stop double-tap and pinch zoom; iOS Safari also needs its own
    gesture events cancelled, and a quick second tap on plain paper must not count as a double-tap. */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1) || e.target.closest?.('.tile, .tbox')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1) || e.target.closest?.('.tile, .tbox, .jitem')) e.preventDefault(); }, { passive: false });
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
@@ -1032,6 +1107,10 @@ const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
   ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading'],
   ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading'],
   ['spelling', 'scramble', 'wordparts', 'homophones', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'commas', 'apostrophes', 'semicolons', 'reading']];
+
+/* Financial Literacy defaults: each grade starts on the Layer 1 types aimed at it. At the Store runs K–3 and Three Jars K–4;
+   above their ladders a type plays its top rung, so Grades 5–8 start on both. */
+const DEFAULT_FL = [['store', 'jars'], ['store', 'jars'], ['store', 'jars'], ['store', 'jars'], ['jars'], ['store', 'jars'], ['store', 'jars'], ['store', 'jars'], ['store', 'jars']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -5799,6 +5878,434 @@ yen yep yer yest yet yew yid yo yob yockey yom yon yong york yous yow yr yrs ys 
 `.split(/\s+/).filter(Boolean));
 function isReal(s) { return EN_KNOWN.has(s) || EN_REAL.has(s); }
 
+/* ============================================================
+   Financial Literacy, Layer 1 (SPEC: Financial Literacy · LAYER 1 CONTRACT): At the Store (K–3) and Three Jars (K–4).
+   Goods are the counting pictures from assets.xlsx with Canadian prices; money is the Canadian coin and bill pictures.
+   Every price is a friendly number (whole dollars at K, 5¢ steps under $1, 25¢ or 50¢ steps above), every total,
+   change and goal is worked out from those numbers, and every question has exactly one defensible answer:
+   exact-pay wallets are built so only one choice of coins and bills pays the price, a stacked list never holds
+   two true statements, and the jar cards each say plainly when the money is used and who it is for.
+   ============================================================ */
+const fmtC = c => c < 100 ? c + '¢' : c % 100 ? '$' + (c / 100).toFixed(2) : '$' + c / 100;
+const sumC = list => list.reduce((a, b) => a + b, 0);
+const coinOrBill = c => c >= 500 ? fmtC(c) + ' bill' : COINS[c][1]; // "$5 bill", "toonie"
+const listMoney = list => list.slice().sort((a, b) => b - a).map(c => c >= 500 ? fmtC(c) + ' bill' : COINS[c][2]).join(' + ');
+const art = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+
+/* The store shelf: picture key | name on the tag | lowest–highest believable price in cents | kind (f food, t treat, k toy, o other).
+   Only pictures in assets.xlsx; ones that read two ways as goods (toy, present, fruit, berry) are left out. */
+const FL_GOODS = `apple|apple|25-200|f
+banana|banana|25-100|f
+grapes|bunch of grapes|200-600|f
+strawberry|basket of strawberries|300-600|f
+lemon|lemon|25-150|f
+watermelon|watermelon|300-900|f
+watermelon-slice|slice of watermelon|100-400|f
+cookie|cookie|50-300|t
+cupcake|cupcake|100-500|t
+cake|cake|1000-3000|t
+balloon|balloon|100-500|o
+candle|candle|100-1000|o
+flower|flower|100-500|o
+spoon|spoon|100-500|o
+fork|fork|100-500|o
+crayon|crayon|5-50|o
+star|star sticker|5-25|o
+heart|heart sticker|5-25|o
+ball|ball|200-1000|k
+basketball|basketball|1000-3000|k
+soccer-ball|soccer ball|1000-3000|k
+teddy-bear|teddy bear|500-2500|k
+block|toy block|25-200|k
+car|toy car|100-1000|k
+dinosaur|toy dinosaur|200-2000|k
+rocket|toy rocket|500-2000|k
+train|toy train|1000-4000|k
+boat|toy boat|500-2000|k
+fish|pet fish|100-600|o`.split('\n').map(l => { const [key, name, r, kind] = l.split('|'), [lo, hi] = r.split('-').map(Number); return { key, name, lo, hi, kind }; });
+const FL_SHOP = { f: 'At the grocery store', t: 'At the bake sale', k: 'At the toy store', o: 'At the corner store' };
+const shopOf = items => items.every(it => it.kind === items[0].kind) ? FL_SHOP[items[0].kind] : 'At the store';
+// things that come in packs, for best-buy questions (plural names come from the counting sets)
+const FL_PACKS = ['cookie', 'cupcake', 'balloon', 'crayon', 'apple', 'lemon', 'banana', 'candle', 'block'];
+const packName = k => k === 'block' ? 'toy blocks' : COUNT_SETS[k][0];
+const goodOf = k => FL_GOODS.find(it => it.key === k);
+// a believable price for an item: a multiple of step inside its range (and under max), or null
+function priceOf(it, step, max = Infinity) {
+  const lo = Math.ceil(it.lo / step), hi = Math.floor(Math.min(it.hi, max) / step);
+  return hi >= lo && hi > 0 ? ri(Math.max(lo, 1), hi) * step : null;
+}
+// n different items that each get a price with this step; the prices are believable and the total stays under max
+function shelf(n, step, max) {
+  for (let t = 0; t < 200; t++) {
+    const items = take(FL_GOODS, n), prices = items.map(it => priceOf(it, it.hi < 100 ? (step >= 25 ? 25 : 5) : step, max));
+    if (prices.every(Boolean) && sumC(prices) <= max) return items.map((it, i) => ({ ...it, price: prices[i] }));
+  }
+  return null;
+}
+// young grades see whole dollars more often than cents
+const stepFor = r => r <= 1 ? 25 : r === 2 ? (chance(.7) ? 100 : 50) : (chance(.5) ? 100 : chance(.5) ? 50 : 25);
+
+/* ---------- views ---------- */
+const goodEl = it => h('div', { class: 'good' }, asset('images/count-' + it.key + '.png', COUNT_SETS[it.key][1], it.name, 'gpic'),
+  it.name ? h('span', { class: 'gname' }, it.name) : null, it.price != null ? h('span', { class: 'ptag' }, fmtC(it.price)) : null);
+const goodsEl = items => h('div', { class: 'goods' }, items.map(goodEl));
+const walletEl = (list, label) => h('div', { class: 'wallet' }, label ? h('span', { class: 'wlab' }, label) : null, moneyEl(list.slice().sort((a, b) => b - a)));
+const flQ = (...kids) => h('div', { class: 'vars flq' }, ...kids);
+const flSub = txt => h('div', { class: 'flshop' }, txt);
+const flAsk = txt => h('div', { class: 'lines c flask' }, txt);
+// the right amount plus near misses, all different and above zero, as a stacked list of money amounts
+function amountChoices(right, near, n = 3) {
+  const wrong = [...new Set(near.filter(v => v > 0 && v !== right))];
+  return mcAns(fmtC(right), take(wrong, n).map(fmtC));
+}
+
+/* ---------- exact pay: every way to pay `price` exactly from the wallet (coins of one value are interchangeable) ---------- */
+function payWays(wallet, price) {
+  const vals = [...new Set(wallet)].sort((a, b) => b - a), have = vals.map(v => wallet.filter(c => c === v).length), ways = [];
+  const go = (i, left, pickN) => {
+    if (left === 0) { ways.push(pickN.slice()); return; }
+    if (i >= vals.length) return;
+    for (let k = Math.min(have[i], Math.floor(left / vals[i])); k >= 0; k--) { pickN.push(...Array(k).fill(vals[i])); go(i + 1, left - k * vals[i], pickN); pickN.length -= k; }
+  };
+  go(0, price, []);
+  return ways;
+}
+// a wallet that holds exactly ONE way to pay the price: the exact coins and bills, plus a few that do not make a second way
+function payWallet(price, denoms, size) {
+  for (let t = 0; t < 400; t++) {
+    const exact = [];
+    let left = price;
+    while (left > 0 && exact.length < size - 1) {
+      const ok = denoms.filter(d => d <= left);
+      if (!ok.length) break;
+      const d = chance(.7) ? ok[ok.length - 1] : pick(ok); // mostly the biggest that fits, sometimes smaller
+      exact.push(d); left -= d;
+    }
+    if (left) continue;
+    const wallet = [...exact];
+    for (let k = ri(1, Math.max(1, size - exact.length)); k > 0; k--) wallet.push(pick(denoms));
+    if (wallet.length > size) continue;
+    const ways = payWays(wallet, price);
+    if (ways.length === 1) return { wallet: wallet.sort((a, b) => b - a), way: ways[0] };
+  }
+  return null;
+}
+
+/* ---------- At the Store (K–3) ----------
+   K: one item, whole dollars, pay with one coin or bill, no change · 1: one item with cents, change from $1 or $5 ·
+   2: two items, totals, change from $10 or $20 · 3: three items, a budget, best buy (which pack costs less for each) */
+const ST_FORMS = [['pay1', 'enough'], ['pay1', 'pay', 'change', 'enough'], ['total', 'pay', 'change', 'enough'], ['total', 'budget', 'bestbuy', 'change', 'pay', 'enough']];
+// the ladder climbs inside a set: the first half of a grade's list opens the set, and everything is in play from halfway
+const flForm = (forms, pos) => pick(forms.slice(0, Math.max(1, Math.ceil(forms.length * Math.min(1, pos + 0.5)))));
+const ST_ONE = [[100, 200, 500, 1000, 2000], [5, 10, 25, 100, 200]];
+const ST_WALLET = [null, [5, 10, 25, 100, 200], [10, 25, 100, 200, 500, 1000], [5, 10, 25, 100, 200, 500, 1000, 2000]];
+const COIN_TIP = 'A nickel is 5¢, a dime is 10¢, a quarter is 25¢, a loonie is $1 and a toonie is $2.';
+const ST = {
+  pay1(r) { // one tap: the coin or bill that is exactly the price
+    for (;;) {
+      const d = pick(ST_ONE[r]), items = FL_GOODS.filter(it => it.lo <= d && d <= it.hi);
+      if (!items.length) continue;
+      const it = { ...pick(items), price: d }, others = take(ST_ONE[r].filter(v => v !== d), 2);
+      const ans = mcAns(fmtC(d), others.map(fmtC));
+      ans.money = ans.choices.map(c => [d, ...others].find(v => fmtC(v) === c));
+      return { view: () => flQ(flSub(FL_SHOP[it.kind]), goodsEl([it]), flAsk('Tap the money that pays exactly ' + fmtC(d) + '.')), ans, reveal: 'the ' + coinOrBill(d), key: 'sp1' + it.key + d,
+        text: `The ${it.name} costs ${fmtC(d)}. Tap the money that pays exactly ${fmtC(d)}.`,
+        tags: ['st-pay1', d < 100 ? 'st-cents' : d >= 500 ? 'st-bills' : 'st-coins'], hint: (r ? COIN_TIP : 'A loonie is $1 and a toonie is $2. The bills say how much they are.') + ' Find the one that is ' + fmtC(d) + '.' };
+    }
+  },
+  pay(r) { // tap coins and bills onto the counter: exactly one choice of them pays the price
+    for (;;) {
+      let items, price;
+      if (r === 1) { const it = pick(FL_GOODS.filter(x => x.lo <= 300)); price = chance(.5) ? priceOf(it, 5, 95) : priceOf(it, 5, 300); items = [{ ...it, price }]; }
+      else if (r === 2) { items = shelf(1, chance(.5) ? 100 : 25, 1500); price = items && items[0].price; }
+      else { items = shelf(2, 25, 3000); price = items && sumC(items.map(i => i.price)); }
+      if (!items || !price) continue;
+      const pw = payWallet(price, ST_WALLET[r], r === 1 ? 6 : 8);
+      if (!pw) continue;
+      const many = items.length > 1;
+      return { view: () => flQ(flSub(shopOf(items)), goodsEl(items), flAsk(`Tap the money that pays exactly ${many ? 'for both' : fmtC(price)}.`)),
+        ans: { kind: 'pay', wallet: pw.wallet, price, way: pw.way }, reveal: listMoney(pw.way), key: 'spy' + price + pw.wallet.join(),
+        text: `${items.map(i => art(i.name) + ' for ' + fmtC(i.price)).join(' and ')}. You have: ${listMoney(pw.wallet)}. Tap the money that pays exactly${many ? ' for both' : ''}.`,
+        tags: ['st-payexact', ...(many ? ['st-total'] : []), ...(price % 100 ? ['st-cents'] : []), ...(pw.way.some(c => c >= 500) ? ['st-bills'] : [])],
+        hint: (many ? `First add the prices: ${items.map(i => fmtC(i.price)).join(' + ')}. ` : '') + 'Start with the biggest coin or bill that is not too much, then keep adding until you reach the price exactly.' + (r === 1 ? ' ' + COIN_TIP : '') };
+    }
+  },
+  change(r) { // how much comes back
+    for (;;) {
+      let items, paid;
+      if (r === 1) {
+        paid = chance(.5) ? 100 : 500;
+        const it = pick(FL_GOODS.filter(x => x.lo < paid)), price = paid === 100 ? priceOf(it, 5, 95) : priceOf(it, chance(.6) ? 100 : 50, 450);
+        items = price && [{ ...it, price }];
+      } else if (r === 2) { paid = pick([1000, 2000]); items = shelf(chance(.5) ? 1 : 2, chance(.6) ? 100 : 50, paid - 100); }
+      else { paid = pick([2000, 2000, 5000]); items = shelf(chance(.5) ? 2 : 3, chance(.5) ? 50 : 25, paid - 100); }
+      if (!items) continue;
+      const total = sumC(items.map(i => i.price)), back = paid - total, step = back < 100 ? (back % 10 ? 5 : 10) : back % 100 ? 50 : 100;
+      if (back <= 0 || back === total) continue;
+      const ans = amountChoices(back, [back + step, back - step, total, back + 100, back - 100, back + 2 * step]);
+      const many = items.length > 1;
+      return { view: () => flQ(flSub(shopOf(items)), goodsEl(items), h('div', { class: 'flpay' }, flAsk('You pay with'), moneyEl([paid])), flAsk('How much change do you get back?')),
+        ans, reveal: fmtC(back), key: 'sch' + items.map(i => i.key + i.price).join() + paid,
+        text: `${items.map(i => art(i.name) + ' for ' + fmtC(i.price)).join(' and ')}. You pay with a ${coinOrBill(paid)}. How much change do you get back?`,
+        tags: ['st-change', ...(many ? ['st-total'] : []), ...(total % 100 ? ['st-cents'] : []), ...(paid >= 500 ? ['st-bills'] : [])],
+        hint: (many ? `Add the prices first: ${items.map(i => fmtC(i.price)).join(' + ')} = ${fmtC(total)}. ` : '') + `Change is what you pay take away the cost. Count up from ${fmtC(total)} to ${fmtC(paid)}.` };
+    }
+  },
+  enough(r) { // is the money in hand enough, and if not, how much is missing
+    for (;;) {
+      const yes = chance(.5);
+      let items, wallet;
+      if (r === 0) {
+        const d = pick(ST_ONE[0].slice(0, 4)), it = FL_GOODS.filter(x => x.lo <= d && d <= x.hi);
+        if (!it.length) continue;
+        items = [{ ...pick(it), price: d }];
+        const less = ST_ONE[0].filter(v => v < d);
+        if (!yes && !less.length) continue;
+        wallet = [yes ? d : pick(less)]; // Kindergarten: one coin or bill, and never any change
+      } else {
+        items = r === 1 ? [(() => { const it = pick(FL_GOODS.filter(x => x.hi >= 25)); return { ...it, price: priceOf(it, it.hi < 100 ? 5 : 25, 500) }; })()]
+          : shelf(r === 2 ? 2 : ri(2, 3), r === 2 ? 50 : 25, r === 2 ? 2000 : 3000);
+        if (!items || !items[0].price) continue;
+        const cost = sumC(items.map(i => i.price)), pool = (r === 2 ? [100, 200, 500, 1000] : ST_WALLET[r]).filter(v => v <= Math.max(cost, 100));
+        wallet = Array.from({ length: ri(2, r === 1 ? 4 : 5) }, () => pick(pool));
+        const have = sumC(wallet);
+        if (yes ? have < cost : have >= cost) continue;
+        if (cost - have > [0, 100, 500, 1000][r]) continue; // what is missing stays small enough to work out
+      }
+      const cost = sumC(items.map(i => i.price)), have = sumC(wallet), short = cost - have, many = items.length > 1;
+      let ans;
+      if (r === 0) ans = { kind: 'mc', choices: ['Yes, I have enough', 'No, not enough'], right: yes ? 0 : 1 };
+      else {
+        const step = short > 0 && short < 100 ? (short % 10 ? 5 : 10) : 50, need = v => `No, I need ${fmtC(v)} more`;
+        const near = yes ? [ri(1, 4) * 25, 100, 50, 200].map(need) : [short + step, short - step, short + 100, cost].filter(v => v > 0 && v !== short).map(need);
+        ans = mcAns(yes ? 'Yes, I have enough' : need(short), [...(yes ? [] : ['Yes, I have enough']), ...take([...new Set(near)], yes ? 2 : 1)]);
+      }
+      ans.compact = true;
+      return { view: () => flQ(flSub(shopOf(items)), goodsEl(items), walletEl(wallet, 'You have'), flAsk(many ? 'Is it enough to buy them all?' : 'Is it enough?')),
+        ans, reveal: ans.choices[ans.right], key: 'sen' + items.map(i => i.key + i.price).join() + wallet.join(),
+        text: `${items.map(i => art(i.name) + ' for ' + fmtC(i.price)).join(' and ')}. You have: ${listMoney(wallet)}. Is it enough?`,
+        tags: ['st-enough', ...(r && !yes ? ['st-short'] : []), ...(many ? ['st-total'] : []), ...((cost % 100 || have % 100) ? ['st-cents'] : [])],
+        hint: r === 0 ? `Is the ${coinOrBill(wallet[0])} as much as ${fmtC(cost)}?` : `Count your money, biggest first. ${many ? 'Add up the prices too. ' : ''}If the price is more than your money, the difference is what is missing.` };
+    }
+  },
+  total(r) { // what it all costs (typed)
+    for (;;) {
+      const items = shelf(r === 2 ? 2 : 3, stepFor(r), r === 2 ? 2000 : 4000);
+      if (!items) continue;
+      const total = sumC(items.map(i => i.price)), prices = items.map(i => fmtC(i.price));
+      return { view: () => flQ(flSub(shopOf(items)), goodsEl(items), flAsk(`What do the ${items.length === 2 ? 'two' : 'three'} things cost in all?`)),
+        ans: numAns(total / 100, { pre: '$' }), reveal: fmtC(total), key: 'sto' + items.map(i => i.key + i.price).join(),
+        text: `${items.map(i => art(i.name) + ' for ' + fmtC(i.price)).join(', ')}. What do they cost in all?`, tags: ['st-total', ...(total % 100 ? ['st-cents'] : [])],
+        hint: `Add the prices: ${prices.join(' + ')}. Add the dollars first, then the cents.` };
+    }
+  },
+  budget() { // which two fit the budget (exactly one pair does)
+    for (;;) {
+      const B = pick([1000, 1500, 2000, 2500, 3000]), items = shelf(3, 50, 3 * B);
+      if (!items || items.some(i => i.price >= B)) continue;
+      const pairs = [[0, 1], [0, 2], [1, 2]], fits = pairs.filter(([a, b]) => items[a].price + items[b].price <= B);
+      if (fits.length !== 1) continue;
+      const say = ([a, b]) => `The ${items[a].name} and the ${items[b].name}`;
+      const ans = mcAns(say(fits[0]), pairs.filter(p => p !== fits[0]).map(say));
+      return { view: () => flQ(flSub(shopOf(items)), goodsEl(items), flAsk(`You have ${fmtC(B)}. Which two can you buy together?`)),
+        ans, reveal: say(fits[0]).toLowerCase(), key: 'sbu' + B + items.map(i => i.key + i.price).join(),
+        text: `${items.map(i => art(i.name) + ' for ' + fmtC(i.price)).join(', ')}. You have ${fmtC(B)}. Which two can you buy together?`, tags: ['st-budget', 'st-total'],
+        hint: `Add up each pair of prices. Only one pair comes to ${fmtC(B)} or less.` };
+    }
+  },
+  bestbuy() { // two pack sizes: which costs less for each one
+    for (;;) {
+      const it = goodOf(pick(FL_PACKS)), [n1, n2] = take([2, 3, 4, 5, 6, 8, 10], 2).sort((a, b) => a - b);
+      const e1 = priceOf(it, 25), e2 = chance(.15) ? e1 : priceOf(it, 25);
+      if (!e1 || !e2 || Math.max(e1, e2) > 2 * Math.min(e1, e2) || n1 * e1 > 3000 || n2 * e2 > 3000 || (n1 * e1) % 25 || (n2 * e2) % 25) continue;
+      const p1 = n1 * e1, p2 = n2 * e2, many = packName(it.key), one = it.name;
+      const ch = [`The pack of ${n1}`, `The pack of ${n2}`, `They cost the same for each ${one}`];
+      const right = e1 === e2 ? 2 : e1 < e2 ? 0 : 1;
+      const pack = (n, p) => h('div', { class: 'good pack' }, h('div', { class: 'packpics' }, Array.from({ length: Math.min(n, 10) }, () => asset('images/count-' + it.key + '.png', COUNT_SETS[it.key][1], '', 'gpic sm'))), h('span', { class: 'gname' }, 'Pack of ' + n), h('span', { class: 'ptag' }, fmtC(p)));
+      return { view: () => flQ(flSub(FL_SHOP[it.kind]), h('div', { class: 'goods' }, pack(n1, p1), pack(n2, p2)), flAsk(`Which pack costs less for each ${one}?`)),
+        ans: { kind: 'mc', choices: ch, right }, reveal: ch[right].toLowerCase(), key: 'sbb' + it.key + n1 + p1 + n2 + p2,
+        text: `A pack of ${n1} ${many} costs ${fmtC(p1)}. A pack of ${n2} ${many} costs ${fmtC(p2)}. Which pack costs less for each ${one}?`, tags: ['st-bestbuy'],
+        hint: `Find what one costs in each pack: ${fmtC(p1)} ÷ ${n1} and ${fmtC(p2)} ÷ ${n2}. The bigger pack is not always cheaper for each one.` };
+    }
+  },
+};
+const capT = q => { q.text = q.text[0].toUpperCase() + q.text.slice(1); return q; };
+GEN.store = (g, pos) => { const r = Math.min(g, 3); return capT(ST[flForm(ST_FORMS[r], pos)](r)); };
+
+/* ---------- Three Jars (K–4): Save / Spend / Share ----------
+   K: needs vs wants with pictures · 1: sort + simple save-or-spend stories · 2: three jars incl. Share, goal totals ·
+   3: weekly saving plans, trade-offs · 4: two goals at once, which first and why */
+// needs = healthy food (the only needs the counting pictures show); wants = toys, treats and extras
+const JAR_NEEDS = ['apple', 'banana', 'grapes', 'strawberry', 'watermelon'];
+const JAR_WANTS = ['balloon', 'ball', 'basketball', 'soccer-ball', 'teddy-bear', 'cupcake', 'cookie', 'cake', 'rocket', 'train', 'boat', 'dinosaur', 'car', 'block', 'star'];
+/* Jar cards: jar | picture | sentence. Save = kept for something later; Spend = buying something for yourself now;
+   Share = giving to help others. Each card says when and for whom, so only one jar fits. {N} name, {a} dollars. */
+const JAR_CARDS = `save|teddy-bear|{N} puts {a} away to buy a teddy bear next month.
+save|basketball|{N} keeps {a} for a basketball to buy next summer.
+save|train|{N} is saving up for a toy train that costs a lot, and puts {a} away.
+save|elephant|{N} puts {a} away for a trip to the zoo in the spring.
+save|soccer-ball|{N} keeps {a} to buy a soccer ball before the season starts in May.
+save|rocket|{N} puts {a} away this week, and more next week, for a toy rocket.
+save|fish|{N} keeps {a} to buy a pet fish next month.
+save|boat|{N} puts {a} aside to buy a toy boat for the summer at the lake.
+spend|cookie|{N} pays {a} for a cookie at the bake sale today.
+spend|balloon|{N} pays {a} for a balloon at the fair right now.
+spend|apple|{N} buys an apple for an after-school snack today.
+spend|car|{N} pays {a} for a toy car at the store today.
+spend|cupcake|{N} buys a cupcake for {a} at the school fun fair today.
+spend|watermelon-slice|{N} pays {a} for a slice of watermelon at the beach today.
+spend|ball|{N} buys a ball today to play with at recess.
+spend|star|{N} buys star stickers for {a} at the corner store today.
+share|apple|{N} gives {a} to the food bank to help families buy food.
+share|teddy-bear|{N} puts {a} in the toy drive box so another child gets a toy.
+share|dog|{N} gives {a} to the animal shelter to help feed the dogs.
+share|tree|{N} gives {a} to help plant trees in the park.
+share|cat|{N} gives {a} to the animal shelter to help care for the cats.
+share|heart|{N} gives {a} to the children's hospital to help sick kids.
+share|ball|{N} gives {a} to the school fundraiser for a new playground.`.split('\n').map(l => { const [jar, pic, text] = l.split('|'); return { jar, pic, text }; });
+const JAR_NAMES = { need: 'Need', want: 'Want', save: 'Save', spend: 'Spend', share: 'Share' };
+// the jars, drawn on the paper: a glass jar with a coloured lid and label band, one colour per jar
+const JAR_COL = { need: '#1f9fb3', want: '#8e5bd8', save: '#2c6bdc', spend: '#2a9a58', share: '#f07c12' };
+const jarSVG = j => `<svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="5" width="50" height="15" rx="5" fill="${JAR_COL[j]}" ${O}/>` +
+  `<path d="M30 20H70V28Q88 34 88 52V94Q88 110 72 110H28Q12 110 12 94V52Q12 34 30 28Z" fill="#f2f8ff" ${O}/>` +
+  `<rect x="18" y="56" width="64" height="30" rx="7" fill="${JAR_COL[j]}" opacity=".88"/><circle cx="50" cy="71" r="9" fill="#ffd54a" stroke="#1b2747" stroke-width="3"/>` +
+  `<path d="M24 44Q26 36 34 33" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+const JAR_TIP = 'Save: keep it for something later. Spend: buy something for yourself now. Share: give it to help others.';
+// things kids save up for: [picture key or '', name, lowest, highest believable price in dollars]
+const JAR_GOALS = [['teddy-bear', 'teddy bear', 10, 30], ['basketball', 'basketball', 15, 40], ['soccer-ball', 'soccer ball', 10, 35], ['train', 'toy train', 20, 60],
+  ['rocket', 'toy rocket', 10, 30], ['boat', 'toy boat', 10, 30], ['dinosaur', 'toy dinosaur', 10, 30], ['fish', 'pet fish', 5, 20], ['', 'kite', 10, 30],
+  ['', 'board game', 15, 40], ['', 'skateboard', 30, 60], ['', 'pair of skates', 30, 60], ['', 'bike helmet', 20, 50], ['', 'hockey stick', 15, 40]];
+const inRange = (gl, v) => v >= gl[2] && v <= gl[3];
+// goals with a date: [picture, name, what it is needed for]
+const JAR_SOON = [['bike helmet', 'a bike trip'], ['hockey stick', 'a hockey game'], ['soccer ball', 'soccer camp'], ['kite', 'a kite festival'],
+  ['board game', 'a family games night'], ['pair of skates', 'a skating party']];
+const JAR_TREATS = [['cookie', 'cookie'], ['cupcake', 'cupcake'], ['balloon', 'balloon'], ['watermelon-slice', 'slice of watermelon'], ['star', 'pack of stickers']];
+const goalPic = k => k ? h('div', { class: 'goods' }, goodEl({ key: k, name: '' })) : null;
+const jarQ = (ask, ...kids) => flQ(...kids, flAsk(ask));
+const jarAns = (jars, right, item) => ({ kind: 'jar', jars, right: jars.indexOf(right), item });
+const nm = () => pick(NAMES);
+const JAR_FORMS = [['needwant'], ['needwant', 'sort', 'story'], ['sort', 'story', 'howmore', 'savedafter'], ['sort', 'weeks', 'whatif', 'tradeoff', 'tradeweeks'],
+  ['weeks', 'tradeoff', 'twogoals', 'whichfirst', 'tradeweeks', 'whatif']];
+const JF = {
+  needwant() { // tap the picture, then its jar
+    const need = chance(.4), it = goodOf(pick(need ? JAR_NEEDS : JAR_WANTS)), right = need ? 'need' : 'want';
+    return { view: () => flQ(flAsk('Is it a need or a want?')), ans: jarAns(['need', 'want'], right, { pic: it.key, label: it.name }),
+      reveal: 'the ' + JAR_NAMES[right] + ' jar', key: 'jnw' + it.key, text: `Need or want: ${art(it.name)}`, tags: ['jar-needwant', need ? 'jar-need' : 'jar-want'],
+      hint: 'A need is something we must have to live and stay healthy, like healthy food. A want is nice to have, like a toy or a treat.' };
+  },
+  sort(r) { // a money story card into Save / Spend (Grade 1) or Save / Spend / Share
+    const jars = r <= 1 ? ['save', 'spend'] : ['save', 'spend', 'share'];
+    const c = pick(JAR_CARDS.filter(x => jars.includes(x.jar))), N = nm(), a = '$' + ri(1, 5);
+    const txt = c.text.replace(/\{N\}/g, N).replace('{a}', a);
+    return { view: () => flQ(flAsk('Which jar is this money for?')), ans: jarAns(jars, c.jar, { pic: c.pic, label: txt, card: true }),
+      reveal: 'the ' + JAR_NAMES[c.jar] + ' jar', key: 'jso' + c.text.slice(4, 30) + r, text: txt + ' Which jar?', tags: ['jar-jars', 'jar-' + c.jar], hint: JAR_TIP };
+  },
+  story(r) { // save-or-spend decisions as stacked choices; every wrong choice fails the story's own goal
+    const N = nm(), [gk, goal, lo, hi] = pick(JAR_GOALS.slice(0, 8)), [, treat] = pick(JAR_TREATS);
+    const k = r <= 1 ? ri(0, 1) : ri(0, 3);
+    if (k === 0) {
+      const cost = ri(Math.max(lo, 8), Math.min(hi, 25)), have = ri(2, cost - 3);
+      return { view: () => jarQ(`What can ${N} do to get the ${goal}?`, goalPic(gk), flAsk(`${N} has $${have}. The ${goal} costs $${cost}.`)),
+        ans: mcAns(`Save money until there is $${cost}`, [`Buy the ${goal} today`, `Spend the $${have} on ${art(treat)}`]), reveal: `save money until there is $${cost}`,
+        key: 'jst0' + goal + cost + have, text: `${N} has $${have}. The ${goal} costs $${cost}. What can ${N} do to get it?`, tags: ['jar-story', 'jar-save'],
+        hint: `$${have} is less than $${cost}, so ${N} cannot buy it yet. What gets ${N} closer to $${cost}?` };
+    }
+    if (k === 1) {
+      const a = ri(5, 20);
+      return { view: () => jarQ(`Where should ${N} put the money?`, goalPic(gk), flAsk(`${N} gets $${a} and wants to buy ${art(goal)} next month.`)),
+        ans: r <= 1 ? mcAns('In the Save jar', ['In the Spend jar']) : mcAns('In the Save jar', ['In the Spend jar', 'In the Share jar']), reveal: 'in the Save jar',
+        key: 'jst1' + goal + a + r, text: `${N} gets $${a} and wants to buy ${art(goal)} next month. Where should the money go?`, tags: ['jar-story', 'jar-save'], hint: JAR_TIP };
+    }
+    if (k === 2) {
+      const sp = ri(3, 6), sv = ri(5, 15), c = ri(1, sp);
+      return { view: () => jarQ(`Which jar should the money for the ${treat} come from?`, flAsk(`${N} has $${sp} in the Spend jar, and $${sv} in the Save jar for ${art(goal)}. Today ${N} wants ${art(treat)} that costs $${c}.`)),
+        ans: mcAns('The Spend jar', ['The Save jar', 'The Share jar']), reveal: 'the Spend jar', key: 'jst2' + treat + goal + sp + sv + c,
+        text: `${N} has $${sp} in Spend and $${sv} in Save for ${art(goal)}, and wants ${art(treat)} for $${c} today. Which jar pays?`, tags: ['jar-story', 'jar-spend'],
+        hint: `Money in the Save jar is for the ${goal}. Money for things today comes from the Spend jar.` };
+    }
+    const cause = pick(['the food bank', 'the animal shelter', 'the toy drive', 'the school fundraiser']);
+    return { view: () => jarQ(`Which jar should that money come from?`, flAsk(`${N} wants to give $${ri(1, 5)} to ${cause}.`)),
+      ans: mcAns('The Share jar', ['The Save jar', 'The Spend jar']), reveal: 'the Share jar', key: 'jst3' + cause + N,
+      text: `${N} wants to give money to ${cause}. Which jar?`, tags: ['jar-story', 'jar-share'], hint: JAR_TIP };
+  },
+  howmore() { // goal totals: how much more is needed (typed)
+    const N = nm(), gl = pick(JAR_GOALS), [gk, goal] = gl, cost = ri(gl[2], gl[3]), have = ri(1, cost - 2);
+    return { view: () => jarQ('How much more does ' + N + ' need?', goalPic(gk), flAsk(`${N} has $${have} in the Save jar. The ${goal} costs $${cost}.`)),
+      ans: numAns(cost - have, { pre: '$' }), reveal: '$' + (cost - have), key: 'jhm' + goal + cost + have,
+      text: `${N} has $${have} saved. The ${goal} costs $${cost}. How much more is needed?`, tags: ['jar-goal'], hint: `Count up from $${have} to $${cost}, or take $${have} away from $${cost}.` };
+  },
+  savedafter() { // goal totals: saving the same amount each week (typed)
+    const N = nm(), [gk, goal] = pick(JAR_GOALS), w = ri(1, 5), k = ri(2, 6);
+    return { view: () => jarQ(`How much has ${N} saved after ${k} weeks?`, goalPic(gk), flAsk(`${N} puts $${w} in the Save jar every week for ${art(goal)}.`)),
+      ans: numAns(w * k, { pre: '$' }), reveal: '$' + w * k, key: 'jsa' + goal + w + k,
+      text: `${N} saves $${w} every week. How much after ${k} weeks?`, tags: ['jar-goal', 'jar-weekly'], hint: `Count by ${w}s, ${k} times: ` + range1(k).map(i => '$' + i * w).join(', ') + '.' };
+  },
+  weeks(r) { // save $w a week: how many weeks to the goal (typed); from Grade 4 there may be money saved already
+    for (;;) {
+      const N = nm(), gl = pick(JAR_GOALS), [gk, goal] = gl, w = ri(2, 6), k = ri(3, r >= 4 ? 12 : 10), s = r >= 4 && chance(.5) ? w * ri(1, 3) : 0, cost = w * k + s;
+      if (!inRange(gl, cost)) continue;
+      return { view: () => jarQ('How many weeks until ' + N + ' can buy it?', goalPic(gk), flAsk(`${N} wants ${art(goal)} that costs $${cost}${s ? `, and has $${s} saved already` : ''}. ${N} saves $${w} a week.`)),
+        ans: numAns(k, { post: ' weeks' }), reveal: k + ' weeks', key: 'jwk' + goal + cost + w + s,
+        text: `${art(goal)} that costs $${cost}${s ? `, $${s} saved already` : ''}, saving $${w} a week. How many weeks?`, tags: ['jar-weeks', 'jar-weekly'],
+        hint: (s ? `First take away what is saved: $${cost} − $${s} = $${cost - s}. ` : '') + `How many $${w}s make $${cost - s}? Count by ${w}s.` };
+    }
+  },
+  whatif() { // the same goal at two saving speeds: weeks with the new amount (typed)
+    for (;;) {
+      const N = nm(), gl = pick(JAR_GOALS), [gk, goal] = gl, w = ri(2, 5), w2 = w + ri(1, 2), L = w * w2 / gcd(w, w2), cost = L * ri(1, Math.max(1, Math.floor(60 / L)));
+      if (cost / w < 3 || !inRange(gl, cost)) continue;
+      return { view: () => jarQ(`What if ${N} saves $${w2} a week instead? How many weeks then?`, goalPic(gk), flAsk(`${N} saves $${w} a week for ${art(goal)} that costs $${cost}. That takes ${cost / w} weeks.`)),
+        ans: numAns(cost / w2, { post: ' weeks' }), reveal: cost / w2 + ' weeks', key: 'jwi' + goal + cost + w + w2,
+        text: `${art(goal)} that costs $${cost}: $${w} a week takes ${cost / w} weeks. How many weeks at $${w2} a week?`, tags: ['jar-weeks', 'jar-whatif'],
+        hint: `How many $${w2}s make $${cost}? Saving more each week gets there sooner.` };
+    }
+  },
+  tradeoff() { // spending some of the savings now: what happens to the goal (stacked choices)
+    const N = nm(), [gk, goal] = pick(JAR_GOALS), [, treat] = pick(JAR_TREATS), w = ri(2, 5), s = w * ri(2, 4), x = ri(2, Math.min(6, s));
+    const right = 'The goal takes longer to reach';
+    return { view: () => jarQ(`What happens to ${N}'s goal?`, goalPic(gk), flAsk(`${N} is saving $${w} a week for ${art(goal)} and has $${s} saved. Today ${N} spends $${x} of it on ${art(treat)}.`)),
+      ans: mcAns(right, ['The goal is reached sooner', 'Nothing changes']), reveal: right.toLowerCase(), key: 'jtr' + goal + treat + w + s + x,
+      text: `${N} saves $${w} a week for ${art(goal)}, has $${s} saved, and spends $${x} on ${art(treat)} today. What happens to the goal?`, tags: ['jar-tradeoff'],
+      hint: `After spending $${x}, the Save jar has less in it, so there is more left to save.` };
+  },
+  tradeweeks() { // the trade-off in weeks (typed): spend now, count the weeks still to go
+    for (;;) {
+      const N = nm(), gl = pick(JAR_GOALS), [gk, goal] = gl, [, treat] = pick(JAR_TREATS), w = ri(2, 5), s = w * ri(1, 3) + ri(0, 1) * w, x = w * ri(1, 2);
+      const k = ri(3, 8), cost = s - x + w * k;
+      if (x > s || !inRange(gl, cost)) continue;
+      return { view: () => jarQ(`How many weeks of saving are still to go?`, goalPic(gk), flAsk(`${N} has $${s} saved for ${art(goal)} that costs $${cost}, and saves $${w} a week. Today ${N} spends $${x} on ${art(treat)}.`)),
+        ans: numAns(k, { post: ' weeks' }), reveal: k + ' weeks', key: 'jtw' + goal + cost + w + s + x,
+        text: `$${s} saved for ${art(goal)} that costs $${cost}, $${w} a week, spends $${x} today. How many weeks to go?`, tags: ['jar-tradeoff', 'jar-weeks'],
+        hint: `Saved after spending: $${s} − $${x} = $${s - x}. Still needed: $${cost} − $${s - x}. How many $${w}s is that?` };
+    }
+  },
+  twogoals() { // two goals with one saving plan (typed)
+    for (;;) {
+      const N = nm(), [g1, g2] = take(JAR_GOALS, 2), w = ri(3, 8), A = w * ri(1, 8), B = w * ri(1, 8);
+      if (A === B || !inRange(g1, A) || !inRange(g2, B)) continue;
+      return { view: () => jarQ(`How many weeks until ${N} can buy both?`, flAsk(`${N} wants ${art(g1[1])} that costs $${A} and ${art(g2[1])} that costs $${B}. ${N} saves $${w} a week.`)),
+        ans: numAns((A + B) / w, { post: ' weeks' }), reveal: (A + B) / w + ' weeks', key: 'jtg' + g1[1] + g2[1] + A + B + w,
+        text: `${art(g1[1])} for $${A} and ${art(g2[1])} for $${B}, saving $${w} a week. How many weeks for both?`, tags: ['jar-twogoals', 'jar-weeks'],
+        hint: `Add the two goals: $${A} + $${B} = $${A + B}. How many $${w}s make $${A + B}?` };
+    }
+  },
+  whichfirst() { // two goals, one needed sooner: only one choice is true, and it gives the reason that matters
+    for (;;) {
+      const N = nm(), [soon, event] = pick(JAR_SOON), gs = JAR_GOALS.find(g => g[1] === soon), gl = pick(JAR_GOALS.filter(g => g[1] !== soon)), later = gl[1];
+      const w = ri(4, 10), soonW = ri(2, 5), A = w * ri(1, soonW), B = ri(2, 12) * 5;
+      if (A === B || !inRange(gs, A) || !inRange(gl, B)) continue;
+      const pricey = A > B ? soon : later, cheap = A > B ? later : soon;
+      const right = `The ${soon} first, because it is needed sooner`;
+      const wrongs = [`The ${later} first, because it is needed sooner`, `The ${cheap} first, because it costs more`, `The ${pricey} first, because it is cheaper`];
+      return { view: () => jarQ(`Which should ${N} save for first?`, flAsk(`${N} saves $${w} a week. ${N} needs ${art(soon)} that costs $${A} for ${event} in ${soonW} weeks, and wants ${art(later)} that costs $${B} for next summer.`)),
+        ans: mcAns(right, wrongs), reveal: right.toLowerCase(), key: 'jwf' + soon + later + A + B + w + soonW,
+        text: `Saving $${w} a week: ${art(soon)} for $${A} needed in ${soonW} weeks, and ${art(later)} for $${B} for next summer. Which first?`, tags: ['jar-twogoals', 'jar-whichfirst'],
+        hint: `Which one is needed sooner? At $${w} a week, ${N} can have $${A} in time. Check each reason: is it true?` };
+    }
+  },
+};
+GEN.jars = (g, pos) => { const r = Math.min(g, 4); return capT(JF[flForm(JAR_FORMS[r], pos)](r)); };
+
 /* Make one question for a grade (0–8) from the chosen types, avoiding repeats in the set.
    pos (0 to just under 1) is how far through the set this question is: English ladders climb within a set. */
 function makeQuestion(g, types, seen, pos = 0, left = 10) {
@@ -5824,10 +6331,11 @@ const app = $('#app');
 const SUBJ = {
   math: { title: 'Mathematics', typeLabel: 'Type of Math', types: TYPES, defaults: DEFAULT_TYPES },
   english: { title: 'English', typeLabel: 'Type of English', types: EN_TYPES, defaults: DEFAULT_EN, families: EN_FAMILIES },
+  finlit: { title: 'Financial Literacy', typeLabel: 'Type of Money Skill', types: FL_TYPES, defaults: DEFAULT_FL, families: FL_FAMILIES },
 };
 const LIVE_TOPICS = Object.keys(SUBJ);
 // the grade is shared between subjects; each subject keeps its own type picks
-const UI = { gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false } }, keypadOn: false, session: null,
+const UI = { gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false }, finlit: { types: null, touched: false } }, keypadOn: false, session: null,
   dash: { topic: 'math', grade: 'All', range: 'week', from: null, to: null } };
 let cur = null, curName = '';
 
@@ -5908,9 +6416,10 @@ SCREENS.subjects = () => {
     toolbar());
 };
 
-/* ---------- subject menu (Math and English): grade column | type column | giant start ---------- */
+/* ---------- subject menu (Math, English, Financial Literacy): grade column | type column | giant start ---------- */
 SCREENS.mathMenu = () => subjectMenu('math');
 SCREENS.englishMenu = () => subjectMenu('english');
+SCREENS.finlitMenu = () => subjectMenu('finlit');
 function subjectMenu(subj) {
   const C = SUBJ[subj], P = UI.pick[subj], names = Object.fromEntries(C.types);
   if (!P.types || !P.touched) P.types = new Set(C.defaults[UI.gi]);
@@ -5935,7 +6444,7 @@ function subjectMenu(subj) {
     typeBtns.push(b);
     return b;
   };
-  // English: the five families are headings inside the one type list, not a menu level of their own
+  // English families and Financial Literacy layers are headings inside the one type list, not a menu level of their own
   if (C.families) C.families.forEach(([fam, list]) => typeCol.append(h('h3', { class: 'famh' }, fam), ...list.map(([k, l]) => typeBtn(k, l))));
   else C.types.forEach(([k, l]) => typeCol.append(typeBtn(k, l)));
   paint();
@@ -6004,6 +6513,8 @@ SCREENS.question = () => {
   let choiceBtns, choicesEl, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
   let wordBtns, wordEl; // tap-a-word
   let spotEl, spotSeq, spDown = null; // tap-the-spot (slots, signVals, signBtns, selSign, selSlot are shared with Comparing)
+  let payWrap, counterEl, wallBtns, placed; // tap the money that pays
+  let jarBtns, jarItem, jarSelItem, jarSelJar; // tap the item, then its jar
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -6122,7 +6633,7 @@ SCREENS.question = () => {
     if (q && q.passage) return fitRead();
     if (wordEl) return fitWords();
     if (spotEl) return fitSpots();
-    sizeTiles(); sizeChoices();
+    sizeTiles(); sizeChoices(); sizePay();
     // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
     // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
     let f;
@@ -6130,8 +6641,8 @@ SCREENS.question = () => {
       const side = `0 ${anscol.offsetWidth + 20}px`, below = `0 0 ${anscol.offsetHeight + 12}px`;
       f = fitIn(side);
       if (fitIn(below) <= f + 0.5) fitIn(side); else f = parseFloat(qin.style.fontSize);
-      // a list of sentence choices is wide: the question may then also sit to its left, if that lets it be bigger
-      if (choicesEl && choicesEl.kind === 'long') { const best = qin.style.padding || qarea.style.padding, fb = fitIn(`0 ${anscol.offsetWidth + 20}px 0 0`); if (fb > f + 0.5) f = fb; else { qarea.style.padding = best; f = fitIn(best); } }
+      // a list of sentence choices (or the money tray) is wide: the question may then also sit to its left, if that lets it be bigger
+      if ((choicesEl && choicesEl.kind === 'long') || payWrap) { const best = qin.style.padding || qarea.style.padding, fb = fitIn(`0 ${anscol.offsetWidth + 20}px 0 0`); if (fb > f + 0.5) f = fb; else { qarea.style.padding = best; f = fitIn(best); } }
     } else f = fitIn('0');
     qmain.style.setProperty('--qf', f + 'px');
     // the number pad never covers the answer boxes or Done: if they would collide, it sits above them
@@ -6145,7 +6656,8 @@ SCREENS.question = () => {
   function render() {
     q = makeQuestion(S.g, S.types, S.seen, S.n / S.total, S.total - S.n);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
-    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = null;
+    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = payWrap = counterEl = wallBtns = jarBtns = jarItem = null;
+    jarSelItem = false; jarSelJar = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
     pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
@@ -6159,6 +6671,8 @@ SCREENS.question = () => {
     else if (kind === 'word') { qin.firstChild.append(buildWords()); answerEl = null; done.style.visibility = 'hidden'; } // tapping a word is the answer; Next keeps its place
     else if (kind === 'tiles') answerEl = buildTiles();
     else if (kind === 'cmp') { buildSigns(); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
+    else if (kind === 'pay') answerEl = buildPay();
+    else if (kind === 'jar') { qin.firstChild.append(buildJarItem()); answerEl = buildJars(); done.style.visibility = 'hidden'; } // dropping in a jar is the answer; Next keeps its place
     else if (kind === 'spot') { qin.firstChild.append(buildSpots()); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
     else { buildBoxes(); answerEl = ansRow(); }
     anscol.className = 'anscol ' + kind;
@@ -6167,6 +6681,7 @@ SCREENS.question = () => {
     nextKey.disabled = !(boxes && boxes.length > 1);
     if (tboxes) paintTiles();
     if (spotEl) paintSlots();
+    if (payWrap) paintPay();
     showPassage();
     fit();
   }
@@ -6257,10 +6772,11 @@ SCREENS.question = () => {
     if (tboxes) { boxTile = boxTile.map(() => -1); tileAt = tileAt.map(() => -1); edited(); paintTiles(); }
     else if (boxes) { values = values.map(() => ''); active = 0; edited(); paintBoxes(); }
     else if (spotEl) { signVals = signVals.map(() => ''); selSign = selSlot = null; edited(); paintSlots(); }
+    else if (payWrap) { placed = []; edited(); paintPay(); }
     else return;
     clearAns.hidden = true;
   }
-  const marks = () => boxes || (spotEl ? [spotEl] : slots) || tboxes; // what turns red, green or "shown" (tap-the-spot: the whole sentence box)
+  const marks = () => boxes || (spotEl ? [spotEl] : payWrap ? [counterEl] : slots) || tboxes; // what turns red, green or "shown" (tap-the-spot: the whole sentence box)
   function edited() {
     if (state !== 'wrong') return;
     state = 'answer';
@@ -6271,9 +6787,13 @@ SCREENS.question = () => {
   /* ---- multiple choice: the tap is the answer. A wrong pick turns red and stays out; pick again under the retry rule ---- */
   function buildChoices() {
     const a = q.ans;
-    choiceBtns = a.choices.map((c, i) => h('button', { class: 'btn white choice', onclick: () => choose(i) }, a.pics ? [enPic(a.pics[i]), h('span', null, c)] : c));
-    const kind = a.choices.every(c => c.length <= 2) ? 'short' : a.choices.every(c => c.length <= 16 && !c.includes(' ')) ? 'words' : 'long';
-    choicesEl = h('div', { class: 'choices ' + kind + (a.pics ? ' withpic' : ''), role: 'group', 'aria-label': 'Choices' }, choiceBtns);
+    // a choice may carry a picture: a word's picture (English) or a coin or bill (Financial Literacy)
+    const pic = i => a.pics ? enPic(a.pics[i]) : a.money ? (a.money[i] >= 500 ? billEl(a.money[i]) : coinEl(a.money[i])) : null;
+    choiceBtns = a.choices.map((c, i) => h('button', { class: 'btn white choice', onclick: () => choose(i), 'aria-label': a.money ? coinOrBill(a.money[i]) + ', ' + c : null }, a.pics || a.money ? [pic(i), h('span', null, c)] : c));
+    // money amounts (and short money answers like "No, I need 50¢ more"): sized to their words, never the tiny 'short' list, always a finger tall
+    const amt = a.money || a.compact || a.choices.every(c => /^\$|¢$/.test(c));
+    const kind = amt ? 'words' : a.choices.every(c => c.length <= 2) ? 'short' : a.choices.every(c => c.length <= 16 && !c.includes(' ')) ? 'words' : 'long';
+    choicesEl = h('div', { class: 'choices ' + kind + (amt ? ' amt' : '') + (a.pics || a.money ? ' withpic' : ''), role: 'group', 'aria-label': 'Choices' }, choiceBtns);
     choicesEl.kind = kind;
     return choicesEl;
   }
@@ -6316,6 +6836,136 @@ SCREENS.question = () => {
     else note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; done.hidden = false; done.disabled = false; done.replaceChildren('Next →');
     fit();
+  }
+
+  /* ---- tap the money that pays (Financial Literacy, At the Store): the child's coins and bills are raised picture buttons.
+     A tap puts one on the counter; a tap on the counter takes it back. Done shows once something is on the counter, and the
+     house rules apply: the first Done is scored, a wrong amount turns the counter red with Done grey until anything changes,
+     retries follow Settings, then the one exact way to pay is shown. ---- */
+  const moneyPic = c => c >= 500 ? billEl(c) : coinEl(c);
+  function buildPay() {
+    const a = q.ans;
+    placed = [];
+    wallBtns = a.wallet.map((c, i) => h('button', { class: 'btn white mbtn' + (c >= 500 ? ' bill' : ''), 'aria-label': coinOrBill(c), onclick: () => payTap(i) }, moneyPic(c)));
+    counterEl = h('div', { class: 'counter', role: 'group', 'aria-label': 'On the counter' });
+    payWrap = h('div', { class: 'paywrap' }, h('div', { class: 'plab' }, 'On the counter'), counterEl,
+      h('div', { class: 'plab' }, 'Your money'), h('div', { class: 'mtray', role: 'group', 'aria-label': 'Your money' }, wallBtns));
+    return payWrap;
+  }
+  function payTap(i) {
+    if (state === 'done' || state === 'reveal') return;
+    const k = placed.indexOf(i);
+    if (k >= 0) placed.splice(k, 1); else placed.push(i);
+    edited(); paintPay();
+  }
+  // the wallet places of the one exact way to pay (coins of one value are interchangeable, so take the first unused ones)
+  const payWayIdx = () => { const used = []; q.ans.way.forEach(c => used.push(q.ans.wallet.findIndex((v, i) => v === c && !used.includes(i)))); return used; };
+  function paintPay() {
+    const shown = state === 'reveal', list = shown ? payWayIdx() : placed, cls = counterEl.className;
+    counterEl.replaceChildren(...list.map(i => { const c = q.ans.wallet[i]; return h('button', { class: 'btn white mbtn' + (c >= 500 ? ' bill' : ''), 'aria-label': coinOrBill(c) + ' on the counter: tap to take it back', onclick: () => payTap(i) }, moneyPic(c)); }));
+    if (!list.length) counterEl.append(h('span', { class: 'cempty' }, 'Tap your money to put it here'));
+    counterEl.className = cls;
+    wallBtns.forEach((b, i) => { const used = list.includes(i); b.classList.toggle('used', used); b.tabIndex = used ? -1 : 0; b.setAttribute('aria-hidden', used); });
+    done.style.visibility = shown || placed.length ? '' : 'hidden';
+  }
+  // the money keeps finger size: shrink only until the counter and the wallet fit their corner, then wrap
+  function sizePay() {
+    if (!payWrap) return;
+    payWrap.style.fontSize = '';
+    const land = innerWidth > innerHeight, base = parseFloat(getComputedStyle(anscol).fontSize);
+    const W = qmain.clientWidth * (land ? 0.5 : 0.94) - 20, H = qmain.clientHeight * (land ? 0.7 : 0.44);
+    let f = Math.min(base, 46);
+    payWrap.style.width = W + 'px';
+    for (let i = 0; i < 30; i++) {
+      payWrap.style.fontSize = f + 'px';
+      const tray = payWrap.lastChild, need = [...tray.children].reduce((w, b) => w + b.offsetWidth + 8, 0);
+      payWrap.style.width = Math.min(W, Math.max(need, f * 6)) + 'px';
+      if ((payWrap.scrollHeight <= H && tray.scrollWidth <= tray.clientWidth + 1) || f <= 26) break; // 26px keeps every coin a finger wide
+      f = Math.max(26, f * 0.93);
+    }
+  }
+
+  /* ---- tap the item, then its jar (Financial Literacy, Three Jars). The jars are drawn on the paper. Comparing's three ways
+     work: tap the item then a jar, tap a jar then the item, or drag the item into a jar. Putting it in a jar is the answer and is
+     scored like multiple choice: the first jar counts, a wrong jar turns red and stays out, retries follow Settings. ---- */
+  function buildJarItem() {
+    const it = q.ans.item;
+    jarItem = h('button', { class: 'btn white jitem' + (it.card ? ' card' : ''), 'aria-label': it.label + '. Tap it, then tap its jar', onclick: () => jarTapItem() },
+      it.pic ? asset('images/count-' + it.pic + '.png', (COUNT_SETS[it.pic] || [0, GENERIC])[1], '', 'jpic') : null, h('span', { class: 'jlab' }, it.label));
+    dragItem(jarItem);
+    return h('div', { class: 'jitemrow' }, jarItem, h('div', { class: 'jtip' }, 'Tap it, then tap its jar.'));
+  }
+  function buildJars() {
+    jarBtns = q.ans.jars.map((j, i) => h('button', { class: 'btn white jarbtn', 'data-j': j, 'aria-label': JAR_NAMES[j] + ' jar', onclick: () => jarTapJar(i) },
+      svgSpan(jarSVG(j)), h('span', { class: 'jname' }, JAR_NAMES[j])));
+    return h('div', { class: 'jars', role: 'group', 'aria-label': 'Jars' }, jarBtns);
+  }
+  function jarTapItem() {
+    if (state !== 'answer') return;
+    if (jarSelJar != null) return dropJar(jarSelJar);
+    jarSelItem = !jarSelItem; paintJars();
+  }
+  function jarTapJar(i) {
+    if (state !== 'answer' || jarBtns[i].classList.contains('bad')) return;
+    if (jarSelItem) return dropJar(i);
+    jarSelJar = jarSelJar === i ? null : i; paintJars();
+  }
+  function paintJars() {
+    jarItem.classList.toggle('sel', jarSelItem);
+    jarBtns.forEach((b, i) => b.classList.toggle('sel', jarSelJar === i));
+  }
+  function dropJar(i) {
+    const b = jarBtns[i];
+    if (state !== 'answer' || !b || b.classList.contains('bad')) return;
+    jarSelItem = false; jarSelJar = null;
+    const ok = i === q.ans.right;
+    scoreFirst(ok, JAR_NAMES[q.ans.jars[i]] + ' jar');
+    attempts++;
+    paintJars();
+    if (ok) { state = 'done'; b.classList.add('good'); jarItem.classList.add('gone'); setTimeout(next, REDUCED.matches ? 350 : 650); return; }
+    b.classList.add('bad'); b.setAttribute('aria-disabled', 'true');
+    if (attempts <= triesAllowed()) return;
+    state = 'reveal'; // out of tries: the right jar lights up, and Next moves on when they are ready
+    jarBtns[q.ans.right].classList.add('shown');
+    note.replaceChildren('Good try! It goes in the ', h('b', { class: 'grn' }, JAR_NAMES[q.ans.jars[q.ans.right]]), ' jar.');
+    done.parentNode.prepend(note);
+    note.hidden = false; done.style.visibility = ''; done.disabled = false; done.replaceChildren('Next →');
+    fit();
+  }
+  // drag the item into a jar: a press only becomes a drag once the finger leaves the tap zone, exactly like the letter tiles
+  function dragItem(el) {
+    let d = null;
+    el.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || d || state !== 'answer' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const r = el.getBoundingClientRect();
+      d = { id: e.pointerId, r, off: [e.clientX - r.left, e.clientY - r.top], ghost: null, over: null };
+      try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    });
+    el.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const x = e.clientX, y = e.clientY;
+      if (!d.ghost) {
+        if (x >= d.r.left - TAP_SLOP && x <= d.r.right + TAP_SLOP && y >= d.r.top - TAP_SLOP && y <= d.r.bottom + TAP_SLOP) return;
+        tap = null; // a drag now, never a tap
+        el.classList.remove('pressed');
+        const g = el.cloneNode(true); g.classList.add('dragghost'); g.classList.remove('sel');
+        g.style.width = d.r.width + 'px'; g.style.height = d.r.height + 'px'; g.style.fontSize = getComputedStyle(el).fontSize;
+        document.body.append(g); d.ghost = g; el.classList.add('dragsrc');
+      }
+      d.ghost.style.left = (x - d.off[0]) + 'px'; d.ghost.style.top = (y - d.off[1]) + 'px';
+      const t = jarBtns.find(b => { const r = b.getBoundingClientRect(); return !b.classList.contains('bad') && x >= r.left - 14 && x <= r.right + 14 && y >= r.top - 14 && y <= r.bottom + 14; }) || null;
+      if (t !== d.over) { if (d.over) d.over.classList.remove('over'); d.over = t; if (t) t.classList.add('over'); }
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dd = d; d = null;
+      if (!dd.ghost) return; // never left the tap zone: the tap rules handle it
+      dd.ghost.remove(); el.classList.remove('dragsrc');
+      if (dd.over) dd.over.classList.remove('over');
+      el.fastAt = performance.now(); // the browser's own click after a drag is not a tap
+      if (e.type === 'pointerup' && dd.over) dropJar(jarBtns.indexOf(dd.over));
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
   }
 
   /* ---- tap-a-word (owner's Word buttons pick): every word of the sentence is a raised button, in reading order, and the tap
@@ -6665,6 +7315,7 @@ SCREENS.question = () => {
     if (a.kind === 'cmp') return signVals.every((s, i) => s === a.signs[i]);
     if (a.kind === 'spot') return a.spots.every((k, i) => own(a.req, k) ? signVals[i] === a.req[k] : !signVals[i] || signVals[i] === a.opt[k]); // every needed mark, nothing extra (the serial comma may go either way)
     if (a.kind === 'num') return sameNum(values[0], a.v);
+    if (a.kind === 'pay') return sumC(placed.map(i => a.wallet[i])) === a.price;
     if (a.frac) {
       const [n, d] = values, [fn, fd] = a.frac;
       if (d === '') return sameNum(n, fn / fd); // a decimal equivalent (0.75 for 3/4) counts
@@ -6676,6 +7327,7 @@ SCREENS.question = () => {
     if (q.ans.kind === 'tiles') return boxTile.findIndex((t, i) => i >= q.ans.given && t < 0);
     if (q.ans.kind === 'cmp') return signVals.findIndex(v => !v);
     if (q.ans.kind === 'spot') return signVals.filter(Boolean).length >= q.ans.need ? -1 : 0;
+    if (q.ans.kind === 'pay') return placed.length ? -1 : 0;
     if (q.ans.frac) { // the bottom box may stay empty when a decimal equivalent is typed
       const [n, d] = values, [fn, fd] = q.ans.frac;
       return !n ? 0 : (!d && !n.includes('.') && !sameNum(n, fn / fd)) ? 1 : -1;
@@ -6702,7 +7354,7 @@ SCREENS.question = () => {
       state = 'wrong';
       els.forEach(b => b.classList.add('bad'));
       done.disabled = true;
-      if (boxes || tboxes || spotEl) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
+      if (boxes || tboxes || spotEl || payWrap) clearAns.hidden = false; // one tap empties the boxes: no backspacing needed
       return;
     }
     // out of tries: show the right answer kindly, then move on when they are ready
@@ -6716,6 +7368,11 @@ SCREENS.question = () => {
       fit(); return;
     }
     const wrote = q.ans.kind === 'cmp' ? '' : entered();
+    if (payWrap) { // the one exact way to pay goes on the counter, in green
+      paintPay(); note.replaceChildren('Good try! You put down ', wrote, '. The ', h('b', { class: 'grn' }, 'green'), ' money pays ', fmtC(q.ans.price), ' exactly.');
+      note.hidden = false; clearAns.hidden = true; done.disabled = false; done.replaceChildren('Next →');
+      fit(); return;
+    }
     if (tboxes) paintTiles();
     else if (q.ans.kind !== 'cmp') { values = q.ans.kind === 'num' ? [String(fmtN(q.ans.v)).replace(/,/g, '')] : q.ans.frac ? q.ans.frac.map(String) : q.ans.parts.map((p, i) => q.ans.time && i ? String(p).padStart(2, '0') : String(p)); paintBoxes(); }
     note.replaceChildren('Good try! ', wrote ? 'You wrote ' + wrote + '. ' : '', 'The answer was ', h('b', null, q.reveal), '.');
@@ -6729,6 +7386,7 @@ SCREENS.question = () => {
     if (q.ans.kind === 'cmp') return signVals.join('  ');
     if (q.ans.kind === 'tiles') return tilesWord();
     if (q.ans.kind === 'spot') return pPretty(pAssemble(q.ans.toks, Object.fromEntries(q.ans.spots.map((k, i) => [k, signVals[i]]))));
+    if (q.ans.kind === 'pay') return listMoney(placed.map(i => q.ans.wallet[i]));
     const [n, d] = values;
     if (q.ans.frac && d === '') return n;
     return (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
@@ -6748,6 +7406,15 @@ SCREENS.question = () => {
     const k = e.key;
     if (q.ans.kind === 'word') { // the words are buttons: Tab moves between them and Enter or Space taps one
       if (k === 'Enter' && state === 'reveal') next(); else return;
+    } else if (q.ans.kind === 'jar') { // a number key puts the item in that jar
+      if (/^[1-3]$/.test(k) && +k <= q.ans.jars.length) dropJar(+k - 1);
+      else if (k === 'Enter' && state === 'reveal') next();
+      else return;
+    } else if (q.ans.kind === 'pay') { // a number key taps that coin or bill in the wallet; Backspace takes the last one back
+      if (/^[1-9]$/.test(k) && +k <= q.ans.wallet.length) payTap(+k - 1);
+      else if (k === 'Backspace' && placed.length) payTap(placed[placed.length - 1]);
+      else if (k === 'Enter') submit();
+      else return;
     } else if (q.ans.kind === 'mc') {
       const i = /^[1-4]$/.test(k) ? +k - 1 : q.ans.choices.indexOf(k.toLowerCase());
       if (i >= 0 && i < q.ans.choices.length) choose(i);
