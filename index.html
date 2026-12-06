@@ -130,7 +130,7 @@ button{font:inherit;color:inherit}
 .btn.soonbtn,.btn.soonbtn:disabled{background:rgba(255,255,255,.75);color:#97a3b8;box-shadow:none;border:2px dashed #c3cfe2;flex-direction:column;gap:0;cursor:default}
 .btn.soonbtn small{font-size:.66em;font-weight:700;letter-spacing:.02em}
 @media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm .types.fam{grid-template-columns:1fr 1fr} .mm{grid-template-columns:minmax(110px,.8fr) 1.6fr 1.1fr} }
-@media (max-width:520px){ .mm{grid-template-columns:minmax(96px,.9fr) 1.4fr 1fr;gap:8px} .mm .types .btn,.mm .grades .btn{font-size:13px} .mm .start{font-size:28px} }
+@media (max-width:520px){ .mm{grid-template-columns:minmax(96px,.9fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px} .mm .types.fam{grid-template-columns:1fr} .mm .types .btn,.mm .grades .btn{font-size:13px} .mm .start{font-size:28px} }
 
 /* ---------- question screen ---------- */
 .qs .top{grid-template-columns:auto 1fr auto}
@@ -195,10 +195,19 @@ button{font:inherit;color:inherit}
 .famrow span:not(.fam){font-size:.7em;color:var(--ink-soft);font-weight:750}
 .fam{display:inline-block;padding:.02em .3em;border-radius:.2em;background:var(--blue-pale);color:var(--blue);font-weight:900}
 .lines b.kw{color:var(--blue)}
-.btn.white.choice.bad{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge);cursor:default}
-.btn.white.choice.bad.pressed{transform:none}
-.btn.white.choice.good{background:var(--green);color:#fff;box-shadow:0 4px 0 #1d7442;animation:flash 450ms ease-out}
-.btn.white.choice.shown{background:var(--green-pale);color:var(--ink);box-shadow:0 0 0 3px var(--green) inset,0 4px 0 var(--green)}
+.btn.white.choice.bad,.btn.white.wbtn.bad{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-edge);cursor:default}
+.btn.white.choice.bad.pressed,.btn.white.wbtn.bad.pressed{transform:none}
+.btn.white.choice.good,.btn.white.wbtn.good{background:var(--green);color:#fff;box-shadow:0 4px 0 #1d7442;animation:flash 450ms ease-out}
+.btn.white.choice.shown,.btn.white.wbtn.shown{background:var(--green-pale);color:var(--ink);box-shadow:0 0 0 3px var(--green) inset,0 4px 0 var(--green)}
+/* tap-a-word: the instruction above, then the sentence as one raised button per word, wrapping like writing on the lines */
+.tapq{display:flex;flex-direction:column;align-items:center;gap:.4em;max-width:var(--qw,100%)}
+.tapask{font-size:clamp(18px,calc(var(--wf,24px) * .8),30px);font-weight:800;line-height:1.25;text-align:center;color:var(--ink)}
+.wordline{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;row-gap:var(--wgap,10px);column-gap:calc(var(--wf,24px) * .3);
+  font-size:var(--wf,24px);max-width:var(--qw,100%);font-variant-numeric:normal}
+.wgrp{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.wbtn{font-size:inherit;height:var(--wh,46px);min-height:0;min-width:max(44px,1.6em);padding:0 .36em;border-radius:.3em;font-weight:800;line-height:1}
+.wp{font-size:1.05em;font-weight:800;line-height:1;padding:0 .02em .1em;color:var(--ink)}
+.anscol.word .reveal{max-width:26em} /* one line beside Next where it fits, so the sentence keeps its room */
 /* letter tiles */
 .tilewrap{display:flex;flex-direction:column;align-items:flex-end;gap:.4em}
 .tboxes,.tray{display:flex;gap:.14em;flex-wrap:wrap;justify-content:flex-end}
@@ -481,7 +490,7 @@ const EN_FAMILIES = [
   ['Punctuation', [['capitals', 'Capital Letters'], ['commas', 'Commas'], ['apostrophes', 'Apostrophes & Quotes'], ['semicolons', 'Semicolons & Colons']]],
   ['Reading & Vocabulary', [['vocabulary', 'Vocabulary'], ['reading', 'Reading Detective']]],
 ];
-const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary'];
+const EN_BUILT = ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'];
 const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english'])]);
@@ -556,6 +565,23 @@ defTags('wordfamilies', [...'at an ig ight ake ock ain ell ink ump est ing ash a
 defTags('vocabulary', [['vo-picture', 'Picture words'], ['vo-opposite', 'Opposites'], ['vo-synonym', 'Same meaning (synonyms)'],
   ['vo-context', 'Meaning from the sentence (context clues)'], ['vo-shades', 'Shades of meaning (big, huge, enormous)'], ['vo-order', 'Putting words in order of strength'],
   ['vo-idiom', 'Idioms (sayings)'], ['vo-precise', 'Choosing the precise word'], ['vo-connotation', 'Connotation (positive or negative feeling)']]);
+defTags('nouns', [['noun-person', 'Nouns for people'], ['noun-place', 'Nouns for places'], ['noun-animal', 'Nouns for animals'], ['noun-thing', 'Nouns for things'],
+  ['noun-proper', 'Proper nouns (names)'], ['noun-common', 'Common nouns'], ['noun-capital', 'Names that need a capital'], ['noun-plural', 'Plural nouns (-s, -es)'],
+  ['noun-irregular', 'Irregular plurals (mice, children)'], ['noun-collective', 'Collective nouns (flock, team)'], ['noun-possessive', "Possessive nouns (the dog's)"],
+  ['noun-pluralposs', "Plural possessives (the girls')"], ['noun-abstract', 'Abstract nouns (courage, joy)']]);
+defTags('verbs', [['verb-action', 'Action words'], ['verb-past', 'Past tense with -ed'], ['verb-waswere', 'Was and were'], ['verb-irregular', 'Irregular past (went, ate)'],
+  ['verb-present', 'Present tense'], ['verb-future', 'Future tense (will)'], ['verb-helping', 'Helping verbs (can, is, will)'], ['verb-perfect', 'Perfect tenses (has gone)'],
+  ['verb-main', 'Main verbs'], ['verb-agreement', 'Subject-verb agreement'], ['verb-passive', 'Passive sentences (by the dog)'], ['verb-active', 'Who did the action']]);
+defTags('adjectives', [['adj-describe', 'Describing words'], ['adj-colour', 'Colour words'], ['adj-size', 'Size words'], ['adj-adjective', 'Adjectives vs adverbs'],
+  ['adj-adverb', 'Adverbs (-ly words)'], ['adj-lytrap', 'Tricky -ly adjectives (friendly)'], ['adj-compare', 'Comparing two (-er)'],
+  ['adj-superlative', 'Comparing three or more (-est)'], ['adj-describes', 'What a describing word describes'], ['adj-frequency', 'How-often adverbs (always, never)'],
+  ['adj-order', 'Order of adjectives'], ['adj-misplaced', 'Misplaced describing phrases']]);
+defTags('wordjobs', [['wj-pronoun', 'Pronouns'], ['wj-standsfor', 'What a pronoun stands for'], ['wj-joining', 'Joining words (and, but, or)'], ['wj-because', 'Because and so'],
+  ['wj-preposition', 'Prepositions'], ['wj-meI', 'Me or I'], ['wj-relative', 'Relative pronouns (who, which, that)'], ['wj-relref', 'What who, which or that tells about'],
+  ['wj-correlative', 'Word pairs (either … or)']]);
+defTags('sentences', [['ss-whole', 'Complete thoughts (with pictures)'], ['ss-fragment', 'Sentence or fragment'], ['ss-because', 'Fragments starting with because'],
+  ['ss-kind', 'Telling, asking, exclaiming'], ['ss-mark', 'End marks (? and !)'], ['ss-runon', 'Run-on sentences'], ['ss-splice', 'Comma splices'],
+  ['ss-fix', 'Fixing run-ons'], ['ss-order', 'Word order']]);
 const digitsOf = n => String(Math.abs(Math.trunc(n))).length;
 const digitAt = (n, i) => Math.floor(n / 10 ** i) % 10;
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
@@ -854,7 +880,7 @@ document.addEventListener('pointerdown', e => {
    went down on, the button is pressed right then, and the browser's late click, if it comes, is ignored.
    A real scroll (the button moved under the finger) is not a press. Comparing signs handle their own taps. */
 const TAP_SLOP = 24;
-let tap = null;
+let tap = null, lastTapAt = -1e9;
 const scrolled = el => { let s = 0; for (let n = el.parentElement; n; n = n.parentElement) s += n.scrollTop + n.scrollLeft; return s; };
 document.addEventListener('pointerdown', e => {
   const b = e.isPrimary && e.target.closest('button:not(.sign), .cslot');
@@ -866,17 +892,19 @@ function finishTap(x, y) {
   if (Math.abs(scrolled(t.b) - t.sc) > 6) return; // the list scrolled: that was a swipe, not a press
   const r = t.b.getBoundingClientRect();
   if (x < r.left - TAP_SLOP || x > r.right + TAP_SLOP || y < r.top - TAP_SLOP || y > r.bottom + TAP_SLOP) return;
-  t.b.fastAt = performance.now();
+  t.b.fastAt = lastTapAt = performance.now();
   t.b.click();
 }
 document.addEventListener('pointerup', e => { if (tap && e.pointerId === tap.id) finishTap(e.clientX, e.clientY); }, true);
 // iOS can cancel the pointer mid-tap (it guessed a pan); the touch still ends, so finish from there
 document.addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id && e.pointerType !== 'touch') tap = null; }, true);
 document.addEventListener('touchend', e => { const p = e.changedTouches[0]; if (tap && p && e.touches.length === 0) finishTap(p.clientX, p.clientY); }, { capture: true, passive: true });
-// the browser's own click for a tap already handled above is dropped, so nothing runs twice
+// the browser's own click for a tap already handled above is dropped, so nothing runs twice. That includes a "ghost" click: when
+// the tap changed the screen (Next → the next question), the browser's late click lands on whatever button now sits under the
+// finger, and without this it would answer the new question by itself.
 window.addEventListener('click', e => {
-  const b = e.isTrusted && e.detail > 0 && e.target.closest && e.target.closest('button:not(.sign), .cslot');
-  if (b && b.fastAt && performance.now() - b.fastAt < 1000) { b.fastAt = 0; e.preventDefault(); e.stopImmediatePropagation(); }
+  const b = e.isTrusted && e.detail > 0 && e.target.closest && e.target.closest('button:not(.sign), .cslot'), now = performance.now();
+  if (b && ((b.fastAt && now - b.fastAt < 1000) || now - lastTapAt < 600)) { b.fastAt = 0; e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 // iOS counts touchend and click as the tap that may start audio; resume the context there too (pointerdown may be too early)
 for (const ev of ['pointerdown', 'touchend', 'click']) document.addEventListener(ev, () => { Sound.unlock(); Sound.wake(); }, { capture: true, passive: true });
@@ -920,9 +948,13 @@ const DEFAULT_TYPES = [
 ];
 
 /* English defaults from the ladders: each grade starts on the types aimed at it (any type can still be picked). */
-const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords'], ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling'],
-  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary'], ['sightwords', 'wordfamilies', 'spelling', 'vocabulary'],
-  ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary'], ['spelling', 'vocabulary']];
+const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
+  ['lettersounds', 'rhyming', 'sightwords', 'wordfamilies', 'spelling', 'nouns', 'verbs'],
+  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'nouns', 'adjectives', 'sentences'],
+  ['sightwords', 'wordfamilies', 'spelling', 'vocabulary', 'verbs', 'wordjobs', 'sentences'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'], ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs', 'sentences'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs'], ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs'],
+  ['spelling', 'vocabulary', 'nouns', 'verbs', 'adjectives', 'wordjobs']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -2583,6 +2615,1057 @@ GEN.vocabulary = (g, pos) => {
   return { view, ans, reveal: right, key, text, tags: [VO_TAG[form]], hint };
 };
 
+/* ============================================================
+   Grammar (SPEC: English, Grammar family). Nouns, Verbs & Tenses, Adjectives & Adverbs and Word Jobs are TAP-A-WORD
+   (owner's Word buttons pick): every word of the sentence is a raised button and tapping one is the answer.
+   Sentence Sense is stacked-list multiple choice.
+
+   Bank lines are written word by word, with a space before punctuation so it can never be mistaken for a tag:
+     word/tag      the word's grammar job, e.g. dog/n.a (common noun, animal), will/h.will (helping verb)
+     {a|b|c}       one of these words, picked at random; {#k:a|b} picks the SAME place in every list keyed k
+     {@name}       a word from a bank (names, cities, days, months), which brings its own tag
+     *word         the answer, for asks that are written for one sentence (@ask:extra|sentence)
+   A bank only tags the jobs its own type asks about, and tags EVERY word that does that job, so the generator can
+   count: an ask is only used on a sentence where exactly ONE word does the job it names. The tests count the same
+   way and also run every sentence through a second, independent tagger (spaCy) to catch a word left untagged.
+   ============================================================ */
+const G_BANK = {
+  name: ['N.p', 'Maya Leo Ava Noah Priya Raj Mila Omar Zoe Ben Lily Sam Aiden Chloe Ethan Hana Jin Kai Lucas Mei Nora Owen Rosa Theo Yusuf Amara Felix Isla Jonah Sofia'],
+  city: ['N.l', 'Calgary Toronto Halifax Winnipeg Regina Victoria Vancouver Montreal Ottawa Yellowknife Whitehorse Iqaluit Saskatoon Edmonton Moncton Kelowna Banff'],
+  day: ['N.d', 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'],
+  month: ['N.d', 'January February March April June July August September October November December'], // no May: "may" is also a helping verb
+};
+for (const k in G_BANK) G_BANK[k] = { tag: G_BANK[k][0], words: G_BANK[k][1].split(' ') };
+const G_PUNCT = /^[.,!?;:]+$/;
+// one bank line -> a template: a list of word slots (options + tag), with punctuation glued to the word before it
+function gLine(src) {
+  let ask = null, arg = '', body = src.trim();
+  const m = body.match(/^@([\w-]+)(?::([^|]*))?\|(.*)$/);
+  if (m) { ask = m[1]; arg = (m[2] || '').trim(); body = m[3].trim(); }
+  const toks = [];
+  for (let raw of body.split(/\s+/)) {
+    if (G_PUNCT.test(raw)) { toks[toks.length - 1].p += raw; continue; }
+    const tgt = raw[0] === '*'; if (tgt) raw = raw.replace(/^\*|\*$/g, '');
+    const sl = raw.lastIndexOf('/'), word = sl > 0 ? raw.slice(0, sl) : raw;
+    let tag = sl > 0 ? raw.slice(sl + 1) : '', key = null, opts = null, pre = word, post = '';
+    const s = word.match(/^(.*)\{(?:#(\w+):)?([^}]*)\}(.*)$/);
+    if (s) {
+      pre = s[1]; key = s[2] || null; post = s[4];
+      if (s[3][0] === '@') { const b = G_BANK[s[3].slice(1)]; opts = b.words; if (!tag) tag = b.tag + (post === "'s" ? '.s' : ''); }
+      else opts = s[3].split('|');
+    }
+    const [cat = '', ...fl] = tag ? tag.split('.') : [];
+    toks.push({ pre, opts, post, key, cat, fl, tgt, p: '' });
+  }
+  return { ask, arg, toks, src };
+}
+const gBank = src => {
+  const out = {}; let band = null;
+  for (const l of src.split('\n')) {
+    const t = l.trim();
+    if (!t || t.startsWith('//')) continue;
+    if (t[0] === '#') { band = t.slice(1); out[band] = []; continue; }
+    out[band].push(gLine(t));
+  }
+  return out;
+};
+// fill a template's slots: grouped slots share one pick; "a" / "an" follows the word after it
+function gFill(tpl) {
+  const keyed = {};
+  const ws = tpl.toks.map(t => {
+    let w = t.pre;
+    if (t.opts) {
+      const i = t.key ? (keyed[t.key] ??= Math.floor(Math.random() * t.opts.length)) : Math.floor(Math.random() * t.opts.length);
+      w = t.pre + t.opts[i] + t.post;
+    }
+    return { w, p: t.p, cat: t.cat, fl: t.fl, tgt: t.tgt };
+  });
+  ws.forEach((t, i) => {
+    if (!/^an?$/i.test(t.w) || !ws[i + 1]) return;
+    const nx = ws[i + 1].w.toLowerCase(), an = /^(hour|honest|honour)/.test(nx) || (/^[aeiou]/.test(nx) && !/^(uni|use|one|eu)/.test(nx));
+    t.w = (t.w[0] === 'A' ? 'A' : 'a') + (an ? 'n' : '');
+  });
+  return ws;
+}
+const gHas = (t, cat, ...fl) => t.cat === cat && fl.every(f => t.fl.includes(f));
+const gCount = (toks, fn) => toks.reduce((n, t) => n + (fn(t) ? 1 : 0), 0);
+const gSentence = ws => ws.map(t => t.w + t.p).join(' ');
+
+/* A tap-a-word question. `ask` says what to tap; `toks` the filled sentence; `ai` the answer's place. */
+function tapQuestion(ask, ws, ai, tags, hint, key, show) {
+  const words = ws.map(t => show ? show(t) : t.w), sentence = words.map((w, i) => w + ws[i].p).join(' ');
+  const view = () => h('div', { class: 'tapq' }, h('div', { class: 'tapask' }, ask));
+  return { view, ans: { kind: 'word', words, punct: ws.map(t => t.p), right: ai }, reveal: words[ai], key, tags, hint,
+    text: ask + ' ' + sentence };
+}
+// pick a template from the band(s) where the ask works (exactly one word does the job), fill it, find the answer
+function gPick(bank, bands, ask) {
+  const pool = [];
+  for (const b of bands) bank[b].forEach((tpl, i) => { if (tpl.ask ? tpl.ask === ask.id : (!ask.explicit && ask.ok(tpl.toks))) pool.push([b, i, tpl]); });
+  const [b, i, tpl] = pick(pool), ws = gFill(tpl);
+  const ai = tpl.ask ? ws.findIndex(t => t.tgt) : ws.findIndex(t => ask.is(t));
+  return { ws, ai, tpl, key: ask.id + ':' + b + '.' + i };
+}
+// an ask that is true of a sentence when exactly one word passes `is` and `also` (if given) holds
+const gAsk = (id, is, also) => ({ id, is, ok: toks => gCount(toks, is) === 1 && (!also || also(toks)) });
+const gExplicit = id => ({ id, explicit: true });
+// ladders: each grade lists its steps; the set climbs through them (pos 0 → 1), and the upper end mixes them all
+function gStep(steps, pos) { const i = Math.min(steps.length - 1, Math.floor(pos * steps.length)); return steps[i]; }
+
+/* ---------- Nouns (1–8): 1 naming words (person, place, animal, thing) · 2 common vs proper, the one needing a capital ·
+   3–4 plurals incl. irregular, collective nouns · 5–8 possessives, abstract nouns.
+   Tags: n common noun · N proper noun · kind p person, l place, a animal, t thing, d day or month ·
+   pl plural · ir irregular plural · c collective · s possessive · ab abstract ---------- */
+const NOUN_SRC = `
+#1
+The {dog|cat|pig|duck|frog|hen|goat|puppy|kitten}/n.a sleeps .
+The {dog|puppy|fox|horse|rabbit}/n.a runs fast .
+The {girl|boy|baby}/n.p sings .
+The {ball|kite|balloon}/n.t is red .
+Look at the big {bus|truck|train|boat}/n.t !
+The {park|zoo|farm|school|beach|pool}/n.l is big .
+The {cake|soup|pie|toast}/n.t is hot .
+The {baby|girl|boy}/n.p is sleepy .
+The {library|store|gym|kitchen}/n.l is quiet .
+The {sun|moon|star}/n.t is bright .
+Run to the {park|gym|beach}/n.l !
+Jump over the {log|rock|rope|box}/n.t !
+The {frog|duck|fish}/n.a can swim .
+The {farmer|doctor|nurse|coach|chef}/n.p is kind .
+The {cup|pot|bowl|box}/n.t is empty .
+The {cookie|apple|pear|plum}/n.t is sweet .
+The {bird|bee|bug|moth}/n.a flew away .
+The {girl|boy|baby}/n.p hugs the {dog|cat|puppy|kitten}/n.a .
+The {duck|goat|pig|hen|cow}/n.a is at the farm/n.l .
+The {teacher|coach}/n.p is at the {school|gym}/n.l .
+The {boy|girl}/n.p kicks the ball/n.t .
+The {cat|dog|puppy}/n.a sleeps on the {bed|rug|mat}/n.t .
+The {farmer|girl|boy}/n.p feeds the {hen|pig|cow|goat}/n.a .
+The {baby|girl|boy}/n.p has a {hat|ball|drum|kite|cup}/n.t .
+The {dog|puppy}/n.a runs to the {park|beach}/n.l .
+The {frog|duck}/n.a is in the pond/n.l .
+The {chef|baker}/n.p makes a {cake|pie|muffin}/n.t .
+The {bus|train|van}/n.t stops at the {school|store|park}/n.l .
+The {bird|bee|bug}/n.a sits on the {flower|leaf|rock}/n.t .
+The pilot/n.p flies the plane/n.t .
+The {boy|girl}/n.p walks to the {store|park|library}/n.l .
+The cat/n.a chases the {ball|yarn}/n.t .
+The {nurse|doctor}/n.p is at the hospital/n.l .
+The {cow|horse}/n.a eats the hay/n.t .
+#2
+{@name} has a red bike/n.t .
+We drove to {@city} in the van/n.t .
+My {cousin|aunt|uncle|grandma}/n.p lives in {@city} .
+The {party|game|show|concert}/n.t is on {@day} .
+It snows in {@city} in the winter/n.t .
+My birthday/n.t is in {@month} .
+The {dog|cat}/n.a belongs to {@name} .
+{@name} and I baked {cookies|muffins|bread}/n.t .
+The library/n.l opens on {@day} .
+We swam in a lake/n.l near {@city} .
+The train/n.t to {@city} leaves at noon/n.t .
+Did you see {@name} at the store/n.l ?
+My teacher/n.p is from {@city} .
+{@name} lost a mitten/n.t at recess/n.t .
+We have a test/n.t on {@day} .
+My {grandpa|grandma}/n.p visits us every {@month} .
+I wrote a letter/n.t to {@name} .
+The zoo/n.l in {@city} has a polar bear/n.a .
+{@name} plays the drum/n.t in the band/n.c .
+Our class/n.c went skating on {@day} .
+The bus/n.t was late on {@day} .
+The best soup/n.t in {@city} is at the market/n.l .
+#3
+The {boy|girl}/n.p fed three {ducks|rabbits|goats}/n.a.pl at the farm/n.l .
+Two {mice|geese}/n.a.pl.ir ran across the yard/n.l .
+The dentist/n.p looked at my teeth/n.t.pl.ir .
+The {children|people}/n.p.pl.ir waited for the bus/n.t .
+The fox/n.a has sharp teeth/n.t.pl.ir .
+My dog/n.a buried two {bones|balls}/n.t.pl in the garden/n.l .
+The baker/n.p made ten {muffins|cookies|buns}/n.t.pl .
+The cat/n.a chased the mice/n.a.pl.ir into the barn/n.l .
+The {boxes|dishes}/n.t.pl are on the table/n.t .
+My {aunt|uncle}/n.p grows {berries|cherries|daisies}/n.t.pl in the yard/n.l .
+The leaves/n.t.pl.ir fell on the path/n.l .
+The teacher/n.p gave the children/n.p.pl.ir a puzzle/n.t .
+The kitten/n.a chased two {butterflies|bees}/n.a.pl in the garden/n.l .
+The {women|men}/n.p.pl.ir carried the canoe/n.t to the lake/n.l .
+A wolf/n.a howled at the stars/n.t.pl .
+My sister/n.p lost two mittens/n.t.pl at the rink/n.l .
+My sister/n.p lost two teeth/n.t.pl.ir this week/n.t .
+The farmer/n.p sold six geese/n.a.pl.ir at the market/n.l .
+The farmer/n.p sold six ducks/n.a.pl at the market/n.l .
+The {loaves|knives}/n.t.pl.ir are on the counter/n.t .
+My brother/n.p hurt both feet/n.t.pl.ir on the ice/n.t .
+The {buses|trains}/n.t.pl left the station/n.l .
+A flock/n.c of geese/n.a.pl.ir flew over the lake/n.l .
+A herd/n.c of cows/n.a.pl crossed the road/n.l .
+Our class/n.c planted a tree/n.t .
+The team/n.c won the game/n.t on {@day} .
+A swarm/n.c of bees/n.a.pl buzzed near the hive/n.t .
+The band/n.c played at the fair/n.l .
+A pack/n.c of wolves/n.a.pl.ir howled at the moon/n.t .
+The crowd/n.c cheered for the {runner|skater|swimmer}/n.p .
+My family/n.c visited the museum/n.l .
+The choir/n.c sang a song/n.t .
+The audience/n.c clapped after the play/n.t .
+The crew/n.c fixed the ship/n.t .
+The committee/n.c chose a winner/n.p .
+A bunch/n.c of grapes/n.t.pl sat in the bowl/n.t .
+A fleet/n.c of ships/n.t.pl sailed into the harbour/n.l .
+#5
+The dog's/n.a.s bowl/n.t is empty .
+{@name}'s bike/n.t has a flat tire/n.t .
+We found the cat's/n.a.s toy/n.t under the couch/n.t .
+The teacher's/n.p.s desk/n.t is near the window/n.t .
+The children's/n.p.pl.ir.s books/n.t.pl are on the shelf/n.t .
+The birds'/n.a.pl.s nests/n.t.pl were high in the tree/n.t .
+My sister's/n.p.s room/n.l is always messy .
+The baby's/n.p.s blanket/n.t fell on the floor/n.t .
+The horses'/n.a.pl.s stalls/n.t.pl were clean .
+The farmer's/n.p.s tractor/n.t got stuck in the mud/n.t .
+The team's/n.c.s coach/n.p gave a speech/n.t .
+The students'/n.p.pl.s projects/n.t.pl hung in the hall/n.l .
+The girls'/n.p.pl.s team/n.c won the game/n.t .
+My grandma's/n.p.s garden/n.l is full of tulips/n.t.pl .
+The firefighter/n.p showed great courage/n.ab .
+{@name} told the truth/n.ab about the broken vase/n.t .
+Our coach/n.p is known for her patience/n.ab .
+The puppy/n.a filled the house/n.l with joy/n.ab .
+Honesty/n.ab is important to my grandma/n.p .
+The hikers/n.p.pl showed great strength/n.ab on the steep trail/n.l .
+Her kindness/n.ab made the new student/n.p smile .
+Curiosity/n.ab led the cat/n.a into the box/n.t .
+The skier/n.p trained hard for her success/n.ab .
+My grandpa/n.p shares his wisdom/n.ab with me .
+We laughed with delight/n.ab at the clown/n.p .
+The audience/n.c clapped with excitement/n.ab .
+The thunder/n.t filled the dog/n.a with fear/n.ab .
+The lost hiker/n.p felt great relief/n.ab when he saw the trail/n.l .
+#7
+Despite the heavy rain/n.t , the volunteers/n.p.pl showed remarkable determination/n.ab .
+The judge/n.p thanked the jury/n.c for its patience/n.ab .
+Her generosity/n.ab surprised the other volunteers/n.p.pl .
+The explorer's/n.p.s curiosity/n.ab led him across the frozen tundra/n.l .
+The young pianist/n.p played with such confidence/n.ab that the audience/n.c stood up .
+The scientist/n.p felt enormous pride/n.ab when her rocket/n.t finally launched .
+Without hesitation/n.ab , the lifeguard/n.p dove into the cold water/n.t .
+The hikers'/n.p.pl.s exhaustion/n.ab showed on their faces/n.t.pl .
+The champion/n.p was famous for her loyalty/n.ab to her teammates/n.p.pl .
+The coach/n.p praised the team's/n.c.s teamwork/n.ab .
+The women's/n.p.pl.ir.s team/n.c practised at the arena/n.l before dawn/n.t .
+Both teams'/n.c.pl.s jerseys/n.t.pl were soaked after the game/n.t .
+The neighbours'/n.p.pl.s garden/n.l won a prize/n.t at the fair/n.l .
+The principal's/n.p.s announcement/n.t surprised the whole school/n.l .
+{@name}'s grandparents/n.p.pl drove all the way from {@city} .
+The puppies'/n.a.pl.s owner/n.p found them a new home/n.l .
+The mayor's/n.p.s speech/n.t lasted almost an hour/n.t .
+The orchestra/n.c tuned their instruments/n.t.pl before the concert/n.t .
+A colony/n.c of ants/n.a.pl carried crumbs/n.t.pl across the blanket/n.t .
+The committee/n.c will announce the winners/n.p.pl on {@day} .
+A gaggle/n.c of geese/n.a.pl.ir waddled across the field/n.l .
+The panel/n.c of judges/n.p.pl tasted every pie/n.t at the fair/n.l .
+The staff/n.c at the library/n.l planned a contest/n.t for the summer/n.t .
+A pod/n.c of whales/n.a.pl swam past the ferry/n.t near {@city} .
+The family/n.c of raccoons/n.a.pl lived under the old porch/n.t .
+`;
+const NOUN = gBank(NOUN_SRC);
+const isNoun = t => t.cat === 'n' || t.cat === 'N';
+const NOUN_KIND = { p: 'person', l: 'place', a: 'animal', t: 'thing' };
+const NOUN_ASK = {
+  any: gAsk('n-any', isNoun),
+  proper: gAsk('n-proper', t => t.cat === 'N'),
+  common: gAsk('n-common', t => t.cat === 'n', toks => gCount(toks, t => t.cat === 'N') >= 1),
+  cap: gAsk('n-cap', t => t.cat === 'N', toks => toks[0].cat !== 'N'), // the first word already has its capital
+  plural: gAsk('n-plural', t => isNoun(t) && t.fl.includes('pl'), toks => gCount(toks, isNoun) >= 2),
+  coll: gAsk('n-coll', t => isNoun(t) && t.fl.includes('c'), toks => !toks.find(t => t.fl.includes('c')).fl.includes('s')),
+  poss: gAsk('n-poss', t => isNoun(t) && t.fl.includes('s')),
+  abs: gAsk('n-abs', t => isNoun(t) && t.fl.includes('ab'), toks => gCount(toks, isNoun) >= 2),
+};
+for (const k in NOUN_KIND) NOUN_ASK['kind' + k] = gAsk('n-kind' + k, t => isNoun(t) && t.fl.includes(k), toks => gCount(toks, isNoun) >= 2);
+const NOUN_STEPS = [
+  [['any', '1']],
+  [['any', '1'], ['any', '1'], ['kind', '1']],
+  [['proper', '2'], ['common', '2'], ['cap', '2'], ['cap', '2']],
+  [['plural', '3'], ['plural', '3'], ['cap', '2'], ['plural', '3']],
+  [['plural', '3'], ['coll', '3'], ['plural', '3'], ['coll', '3']],
+  [['poss', '5'], ['poss', '5'], ['abs', '5'], ['abs', '5']],
+  [['poss', '5'], ['abs', '5'], ['poss', '57'], ['abs', '57']],
+  [['abs', '57'], ['poss', '7'], ['coll', '37'], ['abs', '7']],
+  [['abs', '7'], ['poss', '7'], ['coll', '7'], ['plural', '37']],
+];
+const NOUN_HINT = {
+  any: 'A noun names a person, place, animal or thing. Try putting "the" in front of a word: does "the ___" make sense?',
+  kind: k => `Find the naming words first. Then ask: which one is ${k === 'animal' ? 'an' : 'a'} ${k}?`,
+  proper: 'A proper noun is the name of one special person, place, day or month. It always starts with a capital letter.',
+  common: 'A common noun names any person, place or thing (city, girl, dog). It does not need a capital letter. The other naming words here are special names.',
+  cap: 'Names of people, places, days and months always start with a capital letter. Which word is a name?',
+  plural: 'Plural means more than one. Most plurals end in -s or -es, but some change instead: mouse → mice, child → children, leaf → leaves.',
+  coll: 'A collective noun names a whole group as one thing: a team of players, a flock of birds.',
+  poss: 'A possessive noun shows who something belongs to. Look for an apostrophe: the dog\'s bowl, the girls\' team.',
+  abs: 'An abstract noun names a feeling or an idea: something you cannot see, hear, touch, taste or smell, like joy or courage.',
+};
+GEN.nouns = (g, pos) => {
+  let [k, bands] = gStep(NOUN_STEPS[g], pos);
+  let ask = NOUN_ASK[k], kindName = '';
+  if (k === 'kind') { const kk = pick(Object.keys(NOUN_KIND)); ask = NOUN_ASK['kind' + kk]; kindName = NOUN_KIND[kk]; }
+  const { ws, ai, key } = gPick(NOUN, [...bands], ask), t = ws[ai];
+  const q = { any: g <= 1 ? 'Tap the naming word.' : 'Tap the noun.', kind: g <= 1 ? `Tap the word that names ${kindName === 'animal' ? 'an' : 'a'} ${kindName}.` : `Tap the noun that names ${kindName === 'animal' ? 'an' : 'a'} ${kindName}.`,
+    proper: 'Tap the proper noun.', common: 'Tap the common noun.', cap: 'One word needs a capital letter. Tap it.', plural: 'Tap the plural noun.',
+    coll: 'Tap the collective noun.', poss: 'Tap the possessive noun.', abs: 'Tap the abstract noun.' }[k];
+  const kindTag = 'noun-' + (NOUN_KIND[t.fl.find(f => NOUN_KIND[f])] || 'thing');
+  const tag = { any: kindTag, kind: kindTag, proper: 'noun-proper', common: 'noun-common', cap: 'noun-capital', plural: t.fl.includes('ir') ? 'noun-irregular' : 'noun-plural',
+    coll: 'noun-collective', poss: t.fl.includes('pl') ? 'noun-pluralposs' : 'noun-possessive', abs: 'noun-abstract' }[k];
+  const hint = k === 'kind' ? NOUN_HINT.kind(kindName) : NOUN_HINT[k];
+  return tapQuestion(q, ws, ai, [tag], hint, key, k === 'cap' ? w => w.cat === 'N' ? w.w.toLowerCase() : w.w : null);
+};
+
+/* ---------- Verbs & Tenses (1–8): 1 action words · 2 past with -ed, was/were · 3–4 irregular past, future (will) ·
+   5–6 helping verbs, perfect tenses · 7–8 subject-verb agreement traps, active vs passive.
+   Tags: v main verb · h helping verb (will, have, be, do, modal) · pr present, pa past, base (after will/to/can), pp past participle,
+   ing · ir irregular · act action · lk linking (is, are) · perf a perfect tense ---------- */
+const VERB_SRC = `
+#1
+The {frog|rabbit|kangaroo} hops/v.pr.act .
+The {baby|puppy} cries/v.pr.act .
+{@name} kicks/v.pr.act the ball .
+The bird sings/v.pr.act in the tree .
+The dog digs/v.pr.act in the sand .
+We clap/v.pr.act our hands .
+The fish swims/v.pr.act in the pond .
+{@name} reads/v.pr.act a book .
+The {boy|girl} climbs/v.pr.act the tree .
+The chef stirs/v.pr.act the soup .
+The kids run/v.pr.act to the bus .
+The horse eats/v.pr.act hay .
+{@name} throws/v.pr.act the ball .
+The puppy barks/v.pr.act at the cat .
+The baby claps/v.pr.act .
+The bee buzzes/v.pr.act .
+{@name} paints/v.pr.act a picture .
+I skip/v.pr.act to school .
+The {girl|boy} swims/v.pr.act fast .
+The cow eats/v.pr.act grass .
+The wind blows/v.pr.act .
+{@name} hugs/v.pr.act the puppy .
+The cat licks/v.pr.act its paw .
+The frog jumped/v.pa.act into the pond .
+{@name} kicked/v.pa.act the ball .
+The baby laughed/v.pa.act .
+We baked/v.pa.act a cake .
+The {dog|cat} sniffs/v.pr.act the flower .
+The kids dance/v.pr.act in the gym .
+#2
+Yesterday I played/v.pa.ed soccer , and today I play/v.pr hockey .
+Last night it rained/v.pa.ed , but now the sun shines/v.pr .
+{@name} jumped/v.pa.ed in the puddle , and now the boots are/v.pr.lk wet .
+The dog barked/v.pa.ed all night , so now we are/v.pr.lk tired .
+We walked/v.pa.ed to the park , and now we rest/v.pr on the grass .
+My sister cooked/v.pa.ed soup , and now I want/v.pr some .
+Yesterday we planted/v.pa.ed seeds , and today we water/v.pr them .
+I cleaned/v.pa.ed my room , so now it looks/v.pr great .
+The ice melted/v.pa.ed , and now the grass is/v.pr.lk wet .
+Grandma visited/v.pa.ed last week , and I miss/v.pr her already .
+Last winter we skated/v.pa.ed on the pond , but now we swim/v.pr in it .
+The kitten climbed/v.pa.ed the tree , and now it cries/v.pr for help .
+{@name} painted/v.pa.ed a picture , and now it hangs/v.pr in the hall .
+We picked/v.pa.ed apples , and now Dad bakes/v.pr a pie .
+I finished/v.pa.ed my book , so now I need/v.pr a new one .
+@v-was|Both girls *was* late for school .
+@v-was|The two puppies *was* sleepy .
+@v-was|My three friends *was* at the park .
+@v-was|I *were* tired after the race .
+@v-was|The cat *were* on the roof .
+@v-was|{@name} *were* first in line .
+@v-was|We *was* ready to go .
+@v-was|The apples *was* red and juicy .
+@v-was|You *was* right !
+@v-was|The bus *were* late today .
+@v-was|My boots *was* muddy .
+@v-was|The cookies *was* still warm .
+#3
+Yesterday I ate/v.pa.ir a pear , and today I eat/v.pr an apple .
+Every day I go/v.pr to school , but last {@day} I went/v.pa.ir to the dentist .
+My brother usually takes/v.pr the bus , but today he rode/v.pa.ir his bike .
+{#n:@name} usually sits/v.pr at the front , but yesterday {#n:@name} sat/v.pa.ir at the back .
+I often write/v.pr in pencil , but yesterday I wrote/v.pa.ir in pen .
+The kids sing/v.pr every morning , and yesterday they sang/v.pa.ir a new song .
+We swim/v.pr every week , and last week we swam/v.pa.ir two kilometres .
+The bell rings/v.pr at noon , but today it rang/v.pa.ir early .
+My dog usually sleeps/v.pr inside , but last night it slept/v.pa.ir on the porch .
+Grandpa told/v.pa.ir a funny story , and now everyone laughs/v.pr .
+I know/v.pr the answer now , but I forgot/v.pa.ir it yesterday .
+{#n:@name} usually brings/v.pr lunch , but today {#n:@name} bought/v.pa.ir pizza .
+The baby drinks/v.pr milk now , but last year she drank/v.pa.ir only juice .
+Yesterday it snowed/v.pa.ed , so today we will/h.will build/v.base a snowman .
+I lost/v.pa.ir my mitten , so Grandma will/h.will knit/v.base a new one .
+The movie starts/v.pr at seven , and we will/h.will bring/v.base popcorn .
+{@name} will/h.will help/v.base with the dishes after dinner .
+The plants need/v.pr water , so I will/h.will fill/v.base the can .
+We will/h.will visit/v.base the museum on {@day} .
+The team practised/v.pa.ed hard , so they will/h.will play/v.base well .
+My cat is/v.pr.lk hungry , so I will/h.will feed/v.base her .
+The library closes/v.pr at five , so we will/h.will hurry/v.base .
+It looks/v.pr like rain , so we will/h.will stay/v.base inside .
+Our class took/v.pa.ir a trip , and we will/h.will write/v.base about it .
+{@name} broke/v.pa.ir a plate , so Mom will/h.will buy/v.base a new one .
+#5
+The train has/h.have.perf left/v.pp the station .
+We are/h.be watching/v.ing a movie .
+{@name} can/h.modal swim/v.base across the lake .
+The kids have/h.have.perf finished/v.pp their homework .
+My grandparents had/h.have.perf already eaten/v.pp dinner .
+The baby is/h.be sleeping/v.ing in the crib .
+You should/h.modal wear/v.base a helmet .
+The snow was/h.be falling/v.ing all night .
+I have/h.have.perf read/v.pp that book twice .
+{@name} might/h.modal join/v.base the choir .
+The geese have/h.have.perf flown/v.pp south for the winter .
+The coach has/h.have.perf chosen/v.pp the team captain .
+We must/h.modal finish/v.base our chores first .
+The puppies were/h.be playing/v.ing in the snow .
+{@name} has/h.have.perf grown/v.pp five centimetres this year .
+The store had/h.have.perf closed/v.pp before we arrived/v.pa.ed .
+Did/h.do you see/v.base the eclipse ?
+The firefighters have/h.have.perf rescued/v.pp the cat .
+The river has/h.have.perf frozen/v.pp solid .
+My friends will/h.will meet/v.base us at the rink .
+The class could/h.modal hear/v.base the thunder .
+Our neighbours have/h.have.perf painted/v.pp their fence .
+The candles had/h.have.perf melted/v.pp by the end of the party .
+The bus has/h.have.perf already gone/v.pp .
+I have/h.have.perf never seen/v.pp a moose .
+#7
+@v-agree|The box of crayons *are* on the shelf .
+@v-agree|Each of the players *have* a new jersey .
+@v-agree|The list of chores *were* taped to the fridge .
+@v-agree|Everyone in the stands *were* cheering loudly .
+@v-agree|The bouquet of roses *smell* wonderful .
+@v-agree|One of the eggs *are* cracked .
+@v-agree|The students who finished early *was* allowed to read quietly .
+@v-agree|Where *is* my shoes ?
+@v-agree|There *is* three cookies left on the plate .
+@v-agree|The dog and the cat *sleeps* by the fire every night .
+@v-agree|My aunt , along with my cousins , *are* visiting this weekend .
+@v-agree|The news *are* good today .
+@v-agree|Either the twins or their dad *are* driving us to practice .
+@v-agree|The puppies in the window *wags* their tails when people walk by .
+@v-agree|The leader of the hikers *carry* the map .
+@v-agree|Every one of the windows *were* open .
+@v-doer:passive|The cookies were eaten by the *dog* .
+@v-doer:active|The *dog* ate the cookies .
+@v-doer:passive|The fence was painted by my *uncle* last summer .
+@v-doer:passive|The winning goal was scored by *{@name}* .
+@v-doer:passive|The letter was written by my *grandmother* .
+@v-doer:active|The *wind* knocked over the garbage bin .
+@v-doer:passive|The mouse was chased by the *cat* across the kitchen .
+@v-doer:passive|The tallest tower was built by the *students* .
+@v-doer:passive|Our garden was trampled by a hungry *moose* .
+@v-doer:active|The *raccoons* tipped over the recycling bin .
+@v-doer:passive|The trophy was presented to the team by the *mayor* .
+@v-doer:passive|The song was sung by the whole *choir* .
+@v-doer:passive|The bridge was designed by a young *engineer* .
+@v-doer:active|My *cousin* painted the mural on the school wall .
+@v-doer:passive|The pizza was delivered to our door by a *driver* .
+@v-doer:active|A *storm* knocked down the old tree .
+@v-doer:passive|The ball was caught by the *goalie* .
+`;
+const VERB = gBank(VERB_SRC);
+const isVerb = t => t.cat === 'v' || t.cat === 'h';
+const VERB_ASK = {
+  action: gAsk('v-action', t => t.cat === 'v', toks => gCount(toks, t => t.cat === 'h') === 0),
+  past: gAsk('v-past', t => isVerb(t) && t.fl.includes('pa'), toks => gCount(toks, isVerb) >= 2),
+  present: gAsk('v-present', t => isVerb(t) && t.fl.includes('pr'), toks => gCount(toks, isVerb) >= 2),
+  future: gAsk('v-future', t => t.cat === 'h' && t.fl.includes('will')),
+  help: gAsk('v-help', t => t.cat === 'h'),
+  main: gAsk('v-main', t => t.cat === 'v', toks => gCount(toks, t => t.cat === 'h') === 1),
+  was: gExplicit('v-was'), agree: gExplicit('v-agree'), doer: gExplicit('v-doer'),
+};
+const VERB_STEPS = [
+  [['action', '1']],
+  [['action', '1']],
+  [['past', '2'], ['past', '2'], ['was', '2'], ['was', '2']],
+  [['past', '3'], ['present', '3'], ['past', '3'], ['future', '3']],
+  [['past', '3'], ['future', '3'], ['present', '3'], ['future', '3']],
+  [['help', '5'], ['main', '5'], ['help', '5'], ['main', '5']],
+  [['help', '5'], ['main', '5'], ['help', '5'], ['main', '5']],
+  [['agree', '7'], ['doer', '7'], ['help', '5'], ['agree', '7']],
+  [['agree', '7'], ['doer', '7'], ['agree', '7'], ['doer', '7']],
+];
+const VERB_Q = { action: 'Tap the action word.', past: 'Tap the verb in the past tense.', present: 'Tap the verb in the present tense.',
+  future: 'Tap the word that makes a verb future.', help: 'Tap the helping verb.', main: 'Tap the main verb.',
+  was: 'One verb is wrong. Tap it.', agree: 'Tap the verb that does not agree with its subject.', doer: 'Tap the noun that did the action.' };
+const VERB_HINT = {
+  action: 'An action word tells what someone or something does. Can you act it out?',
+  past: 'Past tense tells what already happened: walked, jumped, ate, went. Find the verb that happened before now.',
+  present: 'Present tense tells what happens now or every day: walks, eats, is. Find the verb that is happening now.',
+  future: 'The future is what has not happened yet. A little helper word goes in front of the verb: ___ go, ___ eat.',
+  help: 'A helping verb comes before the main verb and helps it: HAS gone, IS running, CAN swim, WILL eat.',
+  main: 'The main verb tells the action. The helping verb just comes before it: has GONE, is RUNNING, can SWIM.',
+  was: '"Was" goes with one (I was, the cat was). "Were" goes with more than one, and with "you" (we were, you were).',
+  agree: 'Find who or what each verb is about. Ignore the words in between: "The box of crayons" is ONE box.',
+  doer: 'Who or what really did the action? In "The cake was eaten by the dog", the dog did the eating.',
+};
+GEN.verbs = (g, pos) => {
+  const [k, bands] = gStep(VERB_STEPS[g], pos), ask = VERB_ASK[k];
+  const { ws, ai, key, tpl } = gPick(VERB, [...bands], ask), t = ws[ai];
+  const tag = { action: 'verb-action', past: t.fl.includes('ir') ? 'verb-irregular' : 'verb-past', present: 'verb-present', future: 'verb-future',
+    help: ws.some(w => w.fl.includes('perf')) ? 'verb-perfect' : 'verb-helping', main: ws.some(w => w.fl.includes('perf')) ? 'verb-perfect' : 'verb-main',
+    was: 'verb-waswere', agree: 'verb-agreement', doer: tpl.arg === 'passive' ? 'verb-passive' : 'verb-active' }[k];
+  return tapQuestion(VERB_Q[k], ws, ai, [tag], VERB_HINT[k], key);
+};
+
+/* ---------- Adjectives & Adverbs (2–8): 2 describing words (colour, size) · 3–4 adjectives vs adverbs, -er/-est ·
+   5–8 what each one describes, adverbs of frequency, the order of adjectives, misplaced describing phrases.
+   Tags: a adjective (col colour, siz size, ly ends in -ly, cmp -er, sup -est) · d adverb (m how, f how often, i how much).
+   No my/his/this/that/numbers in these sentences: some books call them adjectives, so they would be a second answer. ---------- */
+const ADJ_SRC = `
+#2
+The {red|blue|green|yellow|purple}/a.col kite is in the tree .
+A {big|huge|tiny|little|small}/a.siz dog sat on the mat .
+We saw a {tall|short}/a.siz tree .
+The {pink|brown|grey|white|black}/a.col cat sleeps on the bed .
+{@name} has a {long|short}/a.siz scarf .
+The frog sat on a {big|small|wide}/a.siz rock .
+I like the {yellow|pink|red}/a.col flower .
+The {tiny|little}/a.siz mouse ran under the bed .
+The ball rolled under a {green|blue|red}/a.col car .
+The {huge|tall}/a.siz giraffe ate the leaves .
+{@name} wore a {red|purple|blue}/a.col hat to school .
+The {soft|fluffy}/a kitten purrs .
+The baby has {tiny|little}/a.siz feet .
+The {hot|warm}/a soup is in the pot .
+The {big|huge|little|tiny}/a.siz {red|blue|green|black}/a.col ball bounced .
+A {tall|short}/a.siz man wore a {brown|grey|blue}/a.col coat .
+The {small|little}/a.siz bird has {yellow|red|blue}/a.col wings .
+We have a {big|small}/a.siz {white|black|brown}/a.col dog .
+The {long|short}/a.siz {green|brown}/a.col snake hid in the grass .
+{@name} found a {tiny|small}/a.siz {pink|white|grey}/a.col shell on the beach .
+The {huge|giant}/a.siz {grey|brown}/a.col elephant splashed in the mud .
+A {little|tiny}/a.siz {green|brown}/a.col frog sat on the log .
+#3
+The {quiet|shy}/a cat walked slowly/d.m across the room .
+The happy/a children sang loudly/d.m .
+A loud/a truck drove quickly/d.m past the house .
+The brave/a firefighter climbed quickly/d.m up the ladder .
+The {old|tired}/a dog walked slowly/d.m to the bowl .
+The hungry/a bear ate the berries greedily/d.m .
+{@name} carefully/d.m carried the heavy/a box .
+The little/a puppy waited patiently/d.m by the door .
+The cold/a wind blew fiercely/d.m through the trees .
+The kind/a nurse spoke softly/d.m to the patient .
+The clever/a fox quietly/d.m crept into the barn .
+The new/a teacher smiled warmly/d.m at the class .
+The excited/a fans cheered wildly/d.m .
+The giraffe is taller/a.cmp than the zebra .
+A cheetah is faster/a.cmp than a horse .
+The whale is the biggest/a.sup animal in the ocean .
+{@name} is the tallest/a.sup kid in the class .
+Winter is colder/a.cmp than fall .
+Mount Logan is the highest/a.sup mountain in Canada .
+The library is quieter/a.cmp than the gym .
+Today is the hottest/a.sup day of the summer .
+A mouse is smaller/a.cmp than a rat .
+Lake Superior is the largest/a.sup of the Great Lakes .
+A turtle is slower/a.cmp than a rabbit .
+The pond is deeper/a.cmp than the puddle .
+#4
+The friendly/a.ly dog barked loudly/d.m .
+The lonely/a.ly owl hooted softly/d.m from the tree .
+A lovely/a.ly song played quietly/d.m on the radio .
+The silly/a.ly clown danced clumsily/d.m .
+The ugly/a.ly duckling swam slowly/d.m .
+The lively/a.ly puppy ran happily/d.m around the yard .
+The chilly/a.ly wind blew gently/d.m .
+The friendly/a.ly neighbour waved cheerfully/d.m .
+The fox is faster/a.cmp than the turtle , but the cheetah is the fastest/a.sup of all .
+The blue/a.col whale is bigger/a.cmp than the shark , and it is the biggest/a.sup animal on Earth .
+The red/a.col apple is sweeter/a.cmp than the green/a.col one .
+A pickup is heavier/a.cmp than a car , but a bus is the heaviest/a.sup of the three .
+The puppy is smaller/a.cmp than the cat , but the mouse is the smallest/a.sup pet in the house .
+July was hotter/a.cmp than June , but August was the hottest/a.sup month .
+The pine is taller/a.cmp than the maple , but the spruce is the tallest/a.sup tree in the park .
+The second/a puzzle was harder/a.cmp than the first , but the last/a puzzle was the hardest/a.sup .
+Of the three hills , the last/a one was the steepest/a.sup .
+The sunflower grew taller/a.cmp than the fence .
+#5
+@a-what:quickly|The fox *ran* quickly across the field .
+@a-what:hot|The *soup* was hot .
+@a-what:tired|The tired *hikers* rested by the river .
+@a-what:beautifully|{@name} *sang* beautifully at the concert .
+@a-what:loudly|The dog *barked* loudly at the noisy truck .
+@a-what:noisy|The dog barked loudly at the noisy *truck* .
+@a-what:calm|The *lake* looked calm this morning .
+@a-what:quietly|The children *whispered* quietly in the library .
+@a-what:creaky|The creaky *stairs* groaned under our feet .
+@a-what:happily|The baby *giggled* happily .
+@a-what:delicious|The *cookies* smelled delicious .
+@a-what:heavy|The heavy *rain* fell all afternoon .
+@a-what:noisily|The geese *honked* noisily overhead .
+@a-what:proud|The *coach* felt proud of the team .
+@a-what:carefully|{@name} carefully *poured* the milk .
+@a-what:icy|We slid down the icy *hill* on a sled .
+We always/d.f walk carefully/d.m across the busy/a street .
+{@name} rarely/d.f eats spicy/a food .
+The bus is usually/d.f late/a .
+The cat sometimes/d.f sleeps in the laundry basket .
+The coach never/d.f yells at the team .
+I often/d.f read quietly/d.m before bed .
+The geese usually/d.f fly south/d in the fall .
+Grandpa seldom/d.f drives at night .
+We sometimes/d.f skate on the frozen/a pond after school .
+The baby rarely/d.f cries loudly/d.m .
+The store is always/d.f busy/a .
+{@name} never/d.f forgets to feed the fish .
+The library is usually/d.f quiet/a .
+Raccoons often/d.f visit the garden at night .
+#6
+@a-what:very|The movie was very *long* .
+@a-what:incredibly|The runner moved incredibly *quickly* .
+@a-what:so|The singer spoke so *softly* that we leaned in .
+@a-what:surprisingly|The water was surprisingly *warm* .
+@a-what:too|The box was too *heavy* for one person .
+@a-what:extremely|The trail was extremely *steep* near the top .
+@a-what:quite|The test was quite *easy* .
+@a-what:really|The puppy wagged its tail really *fast* .
+@a-what:muddy|The *puppy* , muddy and wet , ran inside .
+@a-what:nervous|The *pilot* seemed nervous before the storm .
+@a-what:sour|The *lemonade* tasted sour .
+@a-what:slowly|The snail *crawled* slowly along the wet sidewalk .
+#7
+@a-order|We adopted a black *fluffy* kitten .
+@a-order|She wore a wool *lovely* sweater .
+@a-order|He drove a red *old* truck .
+@a-order|They live in a brick *big* house .
+@a-order|We ate at a Chinese *tiny* restaurant .
+@a-order|She has a silk *long* scarf .
+@a-order|I found a silver *beautiful* necklace .
+@a-order|The museum has an Egyptian *ancient* statue .
+@a-order|We bought a plastic *blue* bucket .
+@a-order|He wore a cotton *white* shirt .
+@a-order|The restaurant hired a Japanese *young* chef .
+@a-order|My uncle has a leather *brown* jacket .
+@a-order|She keeps her rings in a square *small* box .
+@a-order|The flowers stood in a glass *tall* vase .
+@a-order|We ordered an Italian *delicious* pizza .
+@a-order|The knight fought a green *huge* dragon .
+@a-order|The farm has a metal *rusty* gate .
+@a-order|We found an old *strange* map in the attic .
+@a-mis:Barking loudly|Barking loudly , the mail carrier ran from the *dog* .
+@a-mis:Wagging its tail|Wagging its tail , the boy patted the *puppy* .
+@a-mis:Full of fresh milk|Full of fresh milk , the farmer carried the *bucket* to the barn .
+@a-mis:Hanging from the ceiling|Hanging from the ceiling , we admired the sparkling *chandelier* .
+@a-mis:Flying south for the winter|Flying south for the winter , we watched the *geese* .
+@a-mis:Sizzling in the pan|Sizzling in the pan , Dad flipped the *pancakes* .
+@a-mis:Frosted with pink icing|Frosted with pink icing , the baker sold the *cupcakes* .
+@a-mis:Swimming in the bowl|Swimming in the bowl , {@name} fed the *goldfish* .
+@a-mis:Ringing loudly|Ringing loudly , I answered the *phone* .
+@a-mis:Dripping with butter|Dripping with butter , I ate the hot *toast* .
+@a-mis:Barking at the squirrels|Barking at the squirrels , we walked the *dog* through the park .
+@a-mis:Rusty and old|Rusty and old , the farmer fixed the *tractor* .
+@a-mis:Shining brightly|Shining brightly , we gazed at the *stars* .
+@a-mis:Glowing in the dark|Glowing in the dark , {@name} stuck the *stickers* on the ceiling .
+@a-what:fiercely|The wind *howled* fiercely all night .
+`;
+const ADJ = gBank(ADJ_SRC);
+const isAdj = t => t.cat === 'a', isAdv = t => t.cat === 'd';
+const ADJ_ASK = {
+  desc: gAsk('a-desc', isAdj, toks => gCount(toks, isAdv) === 0),
+  col: gAsk('a-col', t => isAdj(t) && t.fl.includes('col'), toks => gCount(toks, isAdj) >= 2),
+  siz: gAsk('a-siz', t => isAdj(t) && t.fl.includes('siz'), toks => gCount(toks, isAdj) >= 2),
+  adj: gAsk('a-adj', isAdj, toks => gCount(toks, isAdv) >= 1),
+  adv: gAsk('a-adv', isAdv, toks => gCount(toks, isAdj) >= 1),
+  cmp: gAsk('a-cmp', t => isAdj(t) && (t.fl.includes('cmp') || t.fl.includes('sup'))),
+  cmp2: gAsk('a-cmp2', t => isAdj(t) && t.fl.includes('cmp'), toks => gCount(toks, t => t.fl.includes('sup')) >= 1),
+  sup: gAsk('a-sup', t => isAdj(t) && t.fl.includes('sup'), toks => gCount(toks, t => t.fl.includes('cmp')) >= 1),
+  freq: gAsk('a-freq', t => isAdv(t) && t.fl.includes('f')),
+  what: gExplicit('a-what'), order: gExplicit('a-order'), mis: gExplicit('a-mis'),
+};
+const ADJ_STEPS = [
+  [['desc', '2']],
+  [['desc', '2']],
+  [['desc', '2'], ['desc', '2'], ['kind', '2'], ['kind', '2']],
+  [['adj', '3'], ['adv', '3'], ['cmp', '3'], ['adv', '3']],
+  [['adv', '4'], ['adj', '34'], ['cmp2', '4'], ['sup', '4']],
+  [['what', '5'], ['freq', '5'], ['what', '5'], ['freq', '5']],
+  [['what', '56'], ['freq', '5'], ['what', '6'], ['what', '6']],
+  [['order', '7'], ['what', '6'], ['freq', '5'], ['order', '7']],
+  [['order', '7'], ['mis', '7'], ['what', '67'], ['mis', '7']],
+];
+const ADJ_HINT = {
+  desc: 'A describing word tells more about a naming word: what colour, what size, or what it is like.',
+  col: 'Which word tells you what colour it is?', siz: 'Which word tells you how big or small it is?',
+  adj: 'An adjective describes a noun (a person, place or thing): WHICH one or WHAT KIND. The adverb in this sentence tells HOW something was done.',
+  adv: 'An adverb tells HOW something is done, and many end in -ly (quickly, softly). Careful: a few describing words end in -ly too, like friendly.',
+  cmp: 'Words that compare often end in -er (bigger) or -est (biggest).',
+  cmp2: 'To compare TWO things, add -er: big, bigger. To compare three or more, add -est: biggest.',
+  sup: 'To compare THREE OR MORE things, add -est: big, bigger, BIGGEST.',
+  freq: 'Ask "how often?" Words like always, never, often, sometimes, usually and rarely tell how often.',
+  what: w => `Ask: what is "${w}"? or what was done "${w}"? An adverb can describe a verb, an adjective or another adverb.`,
+  order: 'Describing words line up in an order: opinion (lovely), size (big), age (old), shape (round), colour (red), where from (Italian), what it is made of (wooden).',
+  mis: w => `A describing phrase at the start of a sentence describes the noun right after the comma. Who or what is really "${w.toLowerCase()}"?`,
+};
+GEN.adjectives = (g, pos) => {
+  let [k, bands] = gStep(ADJ_STEPS[g], pos);
+  if (k === 'kind') k = pick(['col', 'siz']);
+  const ask = ADJ_ASK[k], { ws, ai, key, tpl } = gPick(ADJ, [...bands], ask), t = ws[ai];
+  const ly = ws.some(w => w.fl.includes('ly'));
+  const q = { desc: 'Tap the describing word.', col: 'Tap the word that tells the colour.', siz: 'Tap the word that tells the size.',
+    adj: 'Tap the adjective.', adv: 'Tap the adverb.', cmp: 'Tap the word that compares.', cmp2: 'Tap the word that compares TWO things.',
+    sup: 'Tap the word that compares THREE OR MORE things.', freq: 'Tap the adverb that tells how often.', what: `Tap the word that "${tpl.arg}" describes.`,
+    order: 'Two describing words are in the wrong order. Tap the one that should come first.',
+    mis: `"${tpl.arg}" seems to describe the wrong thing. Tap the noun it should describe.` }[k];
+  const tag = { desc: t.fl.includes('col') ? 'adj-colour' : t.fl.includes('siz') ? 'adj-size' : 'adj-describe', col: 'adj-colour', siz: 'adj-size',
+    adj: ly ? 'adj-lytrap' : 'adj-adjective', adv: ly ? 'adj-lytrap' : 'adj-adverb', cmp: t.fl.includes('sup') ? 'adj-superlative' : 'adj-compare',
+    cmp2: 'adj-compare', sup: 'adj-superlative', freq: 'adj-frequency', what: 'adj-describes', order: 'adj-order', mis: 'adj-misplaced' }[k];
+  const hint = typeof ADJ_HINT[k] === 'function' ? ADJ_HINT[k](tpl.arg) : ADJ_HINT[k];
+  return tapQuestion(q, ws, ai, [tag], hint, key);
+};
+
+/* ---------- Word Jobs (2–8): 2–3 pronouns, joining with and/but · 4–5 prepositions, because/so, me vs I ·
+   6–8 relative pronouns (who/which/that), correlative pairs (either/or).
+   Tags: pro pronoun · pd my/your/his/her/its/our/their (never in a "tap the pronoun" sentence: they would be a second answer) ·
+   cj joining word (and, but, or, so, bec = because) · pre preposition · rel relative pronoun ---------- */
+const WJ_SRC = `
+#2
+{@name} gave me/pro a sticker .
+The puppy followed us/pro to/pre the park .
+They/pro played tag at/pre recess .
+The teacher thanked {them|him|her}/pro .
+We/pro built a snow fort .
+Can you/pro hold the door ?
+It/pro is raining again .
+The coach gave him/pro a high five .
+I/pro found a shiny rock .
+Grandma baked them/pro a pie .
+She/pro rides the bus to/pre school .
+He/pro plays the drums in/pre a band .
+The kids invited us/pro to/pre the party .
+{@name} waved at/pre me/pro .
+I/pro like apples , but/cj.but {@name} likes pears .
+We/pro can play outside or/cj.or stay inside .
+I/pro wanted pizza , but/cj.but we/pro had soup .
+{@name} grabbed a towel and/cj.and dried the dishes .
+It/pro was cold , but/cj.but the sun was shining .
+You/pro can have juice or/cj.or milk .
+The bell rang , and/cj.and everyone/pro ran outside .
+The puppy is small , but/cj.but it/pro is very loud .
+{@name} plays the piano and/cj.and sings in/pre the choir .
+The dog barked , and/cj.and the cat ran up/pre the tree .
+Do you/pro want a banana or/cj.or a pear ?
+The fish swam to/pre the top and/cj.and ate the food .
+Mom made soup , and/cj.and Dad baked bread .
+The sun came out , but/cj.but the wind was still cold .
+#3
+@wj-ante:the puppies|The puppies chewed my shoe , so I put *them* outside .
+@wj-ante:my grandparents|My grandparents live on a farm , and I visit *them* every summer .
+@wj-ante:the kids|The kids lost the ball , so *they* looked behind the shed .
+@wj-ante:Grandma|Grandma made soup , and *she* gave me a big bowl .
+@wj-ante:the geese|The geese flew over the lake , and we watched *them* land .
+@wj-ante:the cookies|When the cookies were ready , Dad put *them* on a plate .
+@wj-ante:the kitten|The kitten was scared , so *it* hid under the bed .
+@wj-ante:Grandpa|Grandpa could not find the glasses , so I helped *him* look .
+@wj-ante:My sister and I|My sister and I built a fort , and Mom let *us* sleep in it .
+@wj-ante:a story|The teacher read a story , and the class loved *it* .
+@wj-ante:the boots|The boots were muddy , so Dad washed *them* in the sink .
+@wj-ante:the bus driver|The bus driver smiled when *she* saw the kids .
+@wj-ante:the ducks|The ducks swam to the shore , and {@name} fed *them* some oats .
+#4
+The cat hid under/pre the bed .
+{@name} jumped into/pre the pool .
+The keys are on/pre the table .
+We/pro walked across/pre the bridge .
+The bird flew over/pre the fence .
+The ball rolled behind/pre the couch .
+The kids sat around/pre the campfire .
+The puppy slept beside/pre the fireplace .
+A spider crawled up/pre the wall .
+The train went through/pre the tunnel .
+The note is inside/pre the envelope .
+The plane flew above/pre the clouds .
+The snow fell during/pre the night .
+The museum is near/pre the river .
+{@name} found a coin beneath/pre the cushion .
+The skaters glided around/pre the rink .
+The book fell off/pre the shelf .
+The hockey game starts after/pre lunch .
+The cat sat between/pre the two dogs .
+We/pro stayed inside because/cj.bec it/pro was raining .
+The road was icy , so/cj.so we/pro drove slowly .
+{@name} wore a coat because/cj.bec the wind was cold .
+The store was closed , so/cj.so we/pro went home .
+The plants grew tall because/cj.bec we/pro watered them/pro .
+The baby was tired , so/cj.so she/pro took a nap .
+The dog barked because/cj.bec a squirrel was in/pre the yard .
+The ice was thin , so/cj.so nobody/pro skated on/pre the pond .
+I/pro wore boots because/cj.bec the trail was muddy .
+We/pro put on our/pd boots and/cj.and went outside because/cj.bec it/pro was snowing .
+{@name} smiled and/cj.and waved because/cj.bec the parade was starting .
+The game was cancelled , and/cj.and we/pro left because/cj.bec the field flooded .
+I/pro was tired but/cj.but happy because/cj.bec we/pro won the game .
+The puppy whined and/cj.and scratched at/pre the door because/cj.bec it/pro wanted a walk .
+#5
+@wj-mei|Mom took {@name} and *I* to the zoo .
+@wj-mei|*Me* and {@name} went skating .
+@wj-mei|The coach gave {@name} and *I* a high five .
+@wj-mei|{@name} and *me* built a robot .
+@wj-mei|Between you and *I* , this is the best pizza .
+@wj-mei|*Him* and his brother play hockey .
+@wj-mei|Grandpa sat between my sister and *I* .
+@wj-mei|*Us* kids want to help .
+@wj-mei|The teacher asked {@name} and *I* to hand out the books .
+@wj-mei|Can you and *me* share the snack ?
+@wj-mei|*Her* and I are best friends .
+@wj-mei|Please save a seat for {@name} and *I* .
+@wj-mei|*Them* and their cousins went camping .
+@wj-mei|Dad drove *we* kids to the rink .
+#6
+The girl who/rel won the race is my/pd cousin .
+The book that/rel I/pro borrowed was amazing .
+We/pro visited Banff , which/rel is in/pre the mountains .
+The dog that/rel lives next door barks all night .
+The man whose/rel car broke down called for/pre help .
+My/pd uncle , who/rel lives in/pre {@city} , is a chef .
+The cake that/rel {@name} baked won first prize .
+Players who/rel arrive late must run a lap .
+The movie , which/rel lasted three hours , was worth it/pro .
+The song that/rel we/pro sang at/pre the assembly is stuck in/pre my/pd head .
+The teacher whom/rel we/pro admire retired last year .
+The trail , which/rel winds through/pre the forest , ends at/pre a waterfall .
+I/pro met an author whose/rel books I/pro love .
+@wj-relref:who|The *girl* who won the race is my cousin .
+@wj-relref:that|The *dog* that lives next door barks all night .
+@wj-relref:whose|The *man* whose car broke down called for help .
+@wj-relref:that|We hiked to a *lake* that was full of trout .
+@wj-relref:who|The *players* who arrive late must run a lap .
+@wj-relref:which|The *painting* , which hangs in the hall , is very old .
+@wj-relref:who|The *coach* who trained us was strict but kind .
+@wj-relref:whose|I met an *author* whose books I love .
+@wj-relref:that|The *cake* that {@name} baked won first prize .
+@wj-relref:which|We visited *Banff* , which is in the mountains .
+@wj-relref:who|My *uncle* , who lives in {@city} , is a chef .
+@wj-corr:either|You can either walk *or* ride your bike .
+@wj-corr:neither|Neither the cat *nor* the dog wanted to go outside .
+@wj-corr:both|Both the coach *and* the players celebrated .
+@wj-corr:either|We can either play cards *or* watch a movie .
+@wj-corr:whether|Whether you win *or* lose , have fun .
+@wj-corr:neither|Neither {@name} *nor* I knew the answer .
+@wj-corr:either|Either the red team *or* the blue team will win .
+@wj-corr:both|Both my aunt *and* my uncle came to the concert .
+@wj-corr:neither|I want neither soup *nor* salad .
+@wj-corr:both|{@name} plays both hockey *and* soccer .
+@wj-corr:both|The trip was both fun *and* exciting .
+@wj-corr:either|You may either stay *or* go .
+@wj-corr:neither|The puppy would neither sit *nor* stay .
+`;
+const WJ = gBank(WJ_SRC);
+const WJ_ASK = {
+  pro: gAsk('wj-pro', t => t.cat === 'pro', toks => gCount(toks, t => t.cat === 'pd' || t.cat === 'rel') === 0),
+  and: gAsk('wj-and', t => t.cat === 'cj', toks => toks.some(t => t.cat === 'cj' && /and|but|or/.test(t.fl[0]))),
+  because: gAsk('wj-bec', t => t.cat === 'cj', toks => toks.some(t => t.cat === 'cj' && /bec|so/.test(t.fl[0]))),
+  why: gAsk('wj-why', t => t.cat === 'cj' && t.fl.includes('bec'), toks => gCount(toks, t => t.cat === 'cj') >= 2),
+  pre: gAsk('wj-pre', t => t.cat === 'pre'),
+  rel: gAsk('wj-rel', t => t.cat === 'rel'),
+  ante: gExplicit('wj-ante'), mei: gExplicit('wj-mei'), relref: gExplicit('wj-relref'), corr: gExplicit('wj-corr'),
+};
+const WJ_STEPS = [
+  [['pro', '2']],
+  [['pro', '2'], ['and', '2']],
+  [['pro', '2'], ['and', '2'], ['pro', '2'], ['and', '2']],
+  [['pro', '2'], ['ante', '3'], ['and', '2'], ['ante', '3']],
+  [['pre', '4'], ['because', '4'], ['pre', '4'], ['because', '4']],
+  [['mei', '5'], ['pre', '4'], ['why', '4'], ['mei', '5']],
+  [['rel', '6'], ['corr', '6'], ['rel', '6'], ['relref', '6']],
+  [['rel', '6'], ['relref', '6'], ['corr', '6'], ['mei', '5']],
+  [['relref', '6'], ['corr', '6'], ['mei', '5'], ['rel', '6']],
+];
+const WJ_HINT = {
+  pro: 'A pronoun takes the place of a noun: I, me, you, he, him, she, her, it, we, us, they, them.',
+  and: 'A joining word links two ideas together: and, but, or.',
+  because: 'A joining word links two ideas together. "Because" gives a reason; "so" tells what happened next.',
+  why: '"Because" tells WHY something happened. The other joining word just adds an idea.',
+  pre: 'A preposition tells where or when: under, over, into, behind, after. Picture a cat and a box: the cat is ___ the box.',
+  rel: 'A relative pronoun (who, whom, whose, which, that) starts a part of the sentence that tells more about a noun.',
+  ante: w => `Who or what is "${w}"? Find the little word later in the sentence that means the same one.`,
+  mei: 'Try the pronoun on its own: "Mom took me to the zoo", not "Mom took I". "I went skating", not "Me went".',
+  relref: w => `"${w}" tells more about the noun just before it. Which person or thing is being described?`,
+  corr: w => `Some joining words come in pairs: either … or, neither … nor, both … and, whether … or. What goes with "${w}"?`,
+};
+GEN.wordjobs = (g, pos) => {
+  const [k, bands] = gStep(WJ_STEPS[g], pos), ask = WJ_ASK[k];
+  const { ws, ai, key, tpl } = gPick(WJ, [...bands], ask), t = ws[ai];
+  const q = { pro: 'Tap the pronoun.', and: 'Tap the joining word.', because: 'Tap the joining word.', why: 'Tap the joining word that gives a reason.',
+    pre: 'Tap the preposition.', rel: 'Tap the relative pronoun.', ante: `Tap the pronoun that stands for "${tpl.arg}".`, mei: 'One pronoun is used the wrong way. Tap it.',
+    relref: `Tap the noun that "${tpl.arg}" tells about.`, corr: `Tap the word that pairs with "${tpl.arg}".` }[k];
+  const tag = { pro: 'wj-pronoun', and: 'wj-joining', because: 'wj-because', why: 'wj-because', pre: 'wj-preposition', rel: 'wj-relative', ante: 'wj-standsfor',
+    mei: 'wj-meI', relref: 'wj-relref', corr: 'wj-correlative' }[k];
+  const hint = typeof WJ_HINT[k] === 'function' ? WJ_HINT[k](tpl.arg) : WJ_HINT[k];
+  return tapQuestion(q, ws, ai, [tag], hint, key);
+};
+
+/* ---------- Sentence Sense (K–5), stacked-list multiple choice: K–1 complete thought or not (with a picture) ·
+   2–3 fragment vs sentence, telling/asking/exclaiming and their end marks · 4–5 run-ons, word order. ---------- */
+// K–1: picture | subject | things it does. Every "does" part starts with a verb ending in -s (or is/has), so on its own it can
+// never be read as a command: "Runs fast." is always a fragment.
+const SS_PIC = `dog|The dog|runs fast;digs a hole;wags its tail
+cat|The cat|naps in the sun;chases a ball;drinks milk
+frog|The frog|hops on a log;sits in the pond;eats a bug
+duck|The duck|swims in the pond;flaps its wings
+fish|The fish|swims in the tank;blows bubbles
+pig|The pig|rolls in the mud;eats corn
+bus|The bus|stops at the school;is yellow
+train|The train|goes fast;stops at the station
+boat|The boat|floats on the lake;has a sail
+kite|The kite|flies high;is stuck in a tree
+sun|The sun|is hot;shines in the sky
+moon|The moon|is round;comes out at night
+hen|The hen|lays an egg;pecks at the corn
+rabbit|The rabbit|hops away;eats a carrot
+monkey|The monkey|swings on a vine;eats a banana
+bike|The bike|has two wheels;is red
+ball|The ball|bounces high;rolls away
+cake|The cake|is sweet;has candles on top
+snail|The snail|is slow;has a shell
+elephant|The elephant|has a long trunk;sprays water
+giraffe|The giraffe|is tall;eats leaves
+kitten|The kitten|plays with yarn;naps on the bed
+puppy|The puppy|chews a bone;licks my hand
+sheep|The sheep|eats grass;has soft wool
+crab|The crab|walks sideways;hides in the sand
+fox|The fox|has a bushy tail;runs in the woods
+rocket|The rocket|blasts off;flies to space`.split('\n').map(l => { const [k, s, p] = l.split('|'); return { k, s, p: p.split(';') }; });
+// 2–3: subject | the rest, which always starts with its verb
+const SS_PAIR = `My little brother|rides his bike to school
+The yellow school bus|stops at the corner
+Our class|planted a garden in the spring
+A big storm|knocked down the old fence
+The hungry bear|ate all the berries
+Grandpa|tells funny stories at dinner
+The busy bees|buzzed around the flowers
+My best friend|lives across the street
+The old wooden boat|floated down the river
+The tall giraffe|ate leaves from the tree
+The kids on our street|built a snow fort
+Our dog|barks at the mail carrier
+The brave firefighter|climbed the tall ladder
+A family of ducks|swam across the pond
+The library|has a new book about sharks
+My grandma|knits warm mittens every winter
+The soccer team|practises after school
+The snowplow|cleared our road this morning
+The baby|giggled at the puppy
+A red fox|ran across the field
+The moon|glows in the night sky
+The teacher|read us a story about a dragon
+Two squirrels|chased each other up a tree
+The farmer|picked corn in the field
+The rain|tapped on the window`.split('\n').map(l => { const [s, p] = l.split('|'); return { s, p }; });
+const SS_KIND = {
+  tell: ['The bus is yellow.', 'My cat sleeps on my bed.', 'We have art on Fridays.', 'The leaves turn orange in the fall.', 'The library opens at nine.',
+    'I brushed my teeth.', 'The soup is in the pot.', 'Our class has a pet fish.', 'Grandma lives near the lake.', 'The game starts after lunch.'],
+  ask: ['Where is my hat?', 'Can we go to the park?', 'What time is it?', 'Do you like pizza?', 'Who ate the last cookie?', 'How old is your sister?',
+    'Is it snowing outside?', 'Why is the sky blue?', 'When does the bus come?', 'Which coat is yours?'],
+  excl: ['Wow, look at that rainbow!', 'Ouch, I stubbed my toe!', 'Hooray, we won the game!', 'What a huge fish that is!', 'Yikes, the milk spilled!',
+    'Oh no, I lost my mitten!', 'How beautiful the fireworks are!', 'Wow, that dog can skateboard!', 'Hooray, it is a snow day!', 'Ouch, that bee stung me!'],
+};
+// 4–5: two sentences that join well | the joining word. A capital in the second part stays (a name, or I).
+const SS_RUN = `I like pizza|my sister likes tacos|but
+The bell rang|we lined up at the door|so
+It was raining|we stayed inside|so
+Sam has a dog|Mia has a cat|and
+The puppy was tired|it fell asleep on the rug|so
+We went to the beach|the water was too cold|but
+My dad cooked dinner|I set the table|and
+The movie was long|it was very funny|but
+The snow was deep|we wore our tall boots|so
+Grandma knits scarves|she gives them away|and
+The store was closed|we went home|so
+I studied hard|the test was still tricky|but
+The geese flew south|the lake froze over|and
+Our car broke down|we took the bus|so
+The kitten is small|she is very brave|but
+The sun came out|the snow began to melt|and`.split('\n').map(l => { const [a, b, j] = l.split('|'); return { a, b, j }; });
+// 4–5: word order. The subject is two or three words ending in its noun; * marks the verb.
+const SS_ORDER = `The dog *chased the ball
+The baby *drank the milk
+My sister *rides a red bike
+The farmer *fed the hungry pigs
+The bird *built a nest in the tree
+Our class *visited the science centre
+The puppy *chewed my new shoe
+A big truck *drove down the road
+The children *played tag at recess
+The wind *blew the leaves away
+The cat *caught a mouse in the barn
+My grandpa *grows tomatoes in his garden
+The pilot *landed the plane safely
+The chef *baked fresh bread this morning`.split('\n');
+const ssCap = s => s[0].toUpperCase() + s.slice(1);
+const ssLow = s => /^(I|I'm|Sam|Mia|Grandma|Grandpa)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1); // names and I keep their capital
+const ssLong = (q, right, wrongs, tags, hint, key, pic, show) => {
+  const ans = mcAns(right, wrongs);
+  const view = () => h('div', { class: 'vars' }, pic ? enPic(pic) : null, show ? quoteEl(show, 'sent') : null, lines(q, true));
+  return { view, ans, reveal: right, key, tags, hint, text: q + (show ? ' ' + show : '') + ' ' + ans.choices.join(' / ') };
+};
+const SS_STEPS = [['pic'], ['pic', 'pic', 'isit'], ['whole', 'isit', 'kind', 'mark'], ['whole', 'kind', 'mark', 'isit'],
+  ['runon', 'order', 'whole', 'runon'], ['runon', 'fix', 'order', 'runon']];
+const SS_HINT = {
+  whole: 'A complete sentence tells WHO or WHAT, and what they DO or ARE. Is anything missing?',
+  isit: 'A sentence needs two parts: who or what it is about, and what they do. Does it have both?',
+  kind: 'Look at the mark at the end. A period tells, a question mark asks, and an exclamation mark shows strong feeling.',
+  mark: 'Does it ask something (who, what, where, can, do…)? Or does it show a big feeling (wow, ouch, hooray)?',
+  runon: 'A run-on squashes two sentences together with nothing between them, or only a comma. Read each one: where could you stop?',
+  fix: 'Two whole sentences can be joined with a comma AND a joining word (and, but, so), or split with a period and a capital letter.',
+  order: 'Read each one out loud. Which one sounds right? It should start with who or what, then what they did.',
+};
+GEN.sentences = (g, pos) => {
+  const form = gStep(SS_STEPS[Math.min(g, 5)], pos);
+  if (form === 'pic' || (form === 'isit' && g <= 1)) {
+    const it = pick(SS_PIC), p = pick(it.p), right = `${it.s} ${p}.`, subj = it.s + '.', pred = ssCap(p) + '.';
+    if (form === 'pic') return ssLong('Which one is a complete sentence?', right, [subj, pred], ['ss-whole'], SS_HINT.whole, 'ssp' + it.k + p, it.k);
+    const shown = pick([right, right, subj, pred]), yes = shown === right;
+    const ans = mcAns(yes ? 'Yes, it is complete.' : 'No, something is missing.', [yes ? 'No, something is missing.' : 'Yes, it is complete.']);
+    return { view: () => h('div', { class: 'vars' }, enPic(it.k), quoteEl(shown, 'sent'), lines('Is this a complete sentence?', true)), ans, reveal: ans.choices[ans.right],
+      key: 'ssi' + shown, tags: ['ss-whole'], hint: SS_HINT.isit, text: 'Is this a complete sentence? ' + shown + ' ' + ans.choices.join(' / ') };
+  }
+  if (form === 'whole' || form === 'isit') {
+    const it = pick(SS_PAIR), right = `${it.s} ${it.p}.`, rest = it.p.slice(it.p.indexOf(' ') + 1);
+    const frags = [it.s + '.', ssCap(it.p) + '.', `${it.s} ${rest}.`];
+    const because = g >= 3 && chance(0.6), bec = `Because ${ssLow(it.s)} ${it.p}.`;
+    if (because) frags[pick([0, 1, 2])] = bec;
+    const tags = [because ? 'ss-because' : 'ss-fragment'];
+    if (form === 'whole') return ssLong('Which one is a complete sentence?', right, frags, tags, SS_HINT.whole, 'ssw' + it.s);
+    const shown = pick([right, right, ...frags]), yes = shown === right;
+    const A = 'A complete sentence', B = 'A fragment (not complete)';
+    return ssLong('Is this a sentence or a fragment?', yes ? A : B, [yes ? B : A], [shown === bec ? 'ss-because' : 'ss-fragment'], SS_HINT.isit, 'ssf' + shown, null, shown);
+  }
+  if (form === 'kind') {
+    const kind = pick(['tell', 'ask', 'excl']), s = pick(SS_KIND[kind]);
+    const names = { tell: 'A telling sentence', ask: 'An asking sentence', excl: 'An exclaiming sentence' };
+    return ssLong('What kind of sentence is this?', names[kind], Object.values(names).filter(n => n !== names[kind]), ['ss-kind'], SS_HINT.kind, 'ssk' + s, null, s);
+  }
+  if (form === 'mark') { // only asking and exclaiming: a plain telling sentence could also take "!", so it is never asked here
+    const kind = pick(['ask', 'excl']), s = pick(SS_KIND[kind]), right = s.slice(-1), body = s.slice(0, -1);
+    const ans = mcAns(right, ['.', '?', '!'].filter(m => m !== right));
+    return { view: () => h('div', { class: 'vars' }, gapLine(body + ' ___', 'sent'), lines('Which mark goes at the end?', true)), ans, reveal: right,
+      key: 'ssm' + s, tags: ['ss-mark'], hint: SS_HINT.mark, text: 'Which mark goes at the end? ' + body + ' ___ ' + ans.choices.join(' / ') };
+  }
+  if (form === 'runon' || form === 'fix') {
+    const it = pick(SS_RUN), b = ssLow(it.b), joined = `${it.a}, ${it.j} ${b}.`, split = `${it.a}. ${ssCap(it.b)}.`;
+    const splice = g >= 5 && chance(0.5), run = splice ? `${it.a}, ${b}.` : `${it.a} ${b}.`;
+    if (form === 'runon') return ssLong('Which one is a run-on sentence?', run, [joined, split], [splice ? 'ss-splice' : 'ss-runon'], SS_HINT.runon, 'ssr' + it.a);
+    const shown = `${it.a} ${b}.`, wrongs = [`${it.a}, ${b}.`, `${it.a} ${it.j}, ${b}.`];
+    if (b !== it.b) wrongs.push(`${it.a}. ${b}.`); // a new sentence without its capital (only when the second part starts with a small letter)
+    return ssLong('Which one fixes the run-on correctly?', joined, wrongs, ['ss-fix'], SS_HINT.fix, 'ssx' + it.a, null, shown);
+  }
+  // word order: swap the first two words, put the verb first, or say it backwards (each one always breaks the sentence)
+  const src = pick(SS_ORDER), w = src.split(' '), vi = w.findIndex(x => x[0] === '*'), words = w.map(x => x.replace('*', ''));
+  const sent = arr => ssCap(arr.join(' ')) + '.', right = sent(words);
+  const lowered = words.map((x, i) => i ? x : x.toLowerCase()); // these sentences have no names, so only the first word had a capital
+  const s1 = sent([lowered[1], lowered[0], ...lowered.slice(2)]), s2 = sent([lowered[vi], ...lowered.slice(0, vi), ...lowered.slice(vi + 1)]), s3 = sent(lowered.slice().reverse());
+  return ssLong('Which words are in the right order?', right, [s1, s2, s3], ['ss-order'], SS_HINT.order, 'sso' + src);
+};
+
 /* Every word the banks use is real; EN_REAL adds the other real words the distractor rules could produce. */
 const EN_KNOWN = new Set([...Object.values(SW).flat(), ...SPELL.flat().map(e => e.word)]);
 const EN_REAL = new Set(`
@@ -2874,6 +3957,7 @@ SCREENS.question = () => {
 
   let q, attempts, state, boxes, values, active, done, clearAns, note, signVals, selSign, selSlot, slots, signBtns;
   let choiceBtns, choicesEl, tboxes, tileBtns, tileWrap, boxTile, tileAt; // multiple choice + letter tiles
+  let wordBtns, wordEl; // tap-a-word
 
   /* ---- number pad ---- */
   const key = (label, fn, cls, aria) => h('button', { class: 'btn white ' + (cls || ''), 'aria-label': aria || label, onclick: fn, html: label.length > 2 ? label : null }, label.length > 2 ? null : label);
@@ -2979,6 +4063,8 @@ SCREENS.question = () => {
     for (const row of tileWrap.children) row.style.maxWidth = (n * 1.36 * f + 2) + 'px';
   }
   function fit() {
+    qin.style.top = qin.style.position = '';
+    if (wordEl) return fitWords();
     sizeTiles(); sizeChoices();
     // Portrait: the answer sits in its own row below. Landscape: keep the question clear of the
     // bottom-right answer corner, either by side margins (stays centred) or by a bottom margin, whichever lets it be bigger.
@@ -3002,7 +4088,7 @@ SCREENS.question = () => {
   function render() {
     q = makeQuestion(S.g, S.types, S.seen, S.n / S.total);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
-    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = null;
+    boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
     pill.textContent = `Question ${S.n + 1} of ${S.total}`;
     qin.replaceChildren(q.view());
@@ -3013,11 +4099,12 @@ SCREENS.question = () => {
     const kind = q.ans.kind;
     let answerEl;
     if (kind === 'mc') { answerEl = buildChoices(); done.hidden = true; } // tapping a choice is the answer: no Done
+    else if (kind === 'word') { qin.firstChild.append(buildWords()); answerEl = null; done.style.visibility = 'hidden'; } // tapping a word is the answer; Next keeps its place
     else if (kind === 'tiles') answerEl = buildTiles();
     else if (kind === 'cmp') { buildSigns(); answerEl = h('div', { class: 'signs' }, signRow(), h('button', { class: 'btn white sm', onclick: resetSigns }, 'Reset')); }
     else { buildBoxes(); answerEl = ansRow(); }
     anscol.className = 'anscol ' + kind;
-    anscol.replaceChildren(note, answerEl, h('div', { class: 'donerow' }, clearAns, done));
+    anscol.replaceChildren(...[note, answerEl, h('div', { class: 'donerow' }, clearAns, done)].filter(Boolean));
     keypad.hidden = kbBtn.hidden = !boxes; // the number pad is only for typed answers
     nextKey.disabled = !(boxes && boxes.length > 1);
     if (tboxes) paintTiles();
@@ -3131,6 +4218,73 @@ SCREENS.question = () => {
     else note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
     note.hidden = false; done.hidden = false; done.disabled = false; done.replaceChildren('Next →');
     fit();
+  }
+
+  /* ---- tap-a-word (owner's Word buttons pick): every word of the sentence is a raised button, in reading order, and the tap
+     is the answer, scored like multiple choice: the first tap counts, a wrong word turns red and stays out, retries follow
+     Settings, the right word flashes green. Punctuation rides on the word before it, so a comma never starts a line. ---- */
+  function buildWords() {
+    const a = q.ans;
+    wordBtns = a.words.map((w, i) => h('button', { class: 'btn white wbtn', onclick: () => tapWord(i) }, w));
+    wordEl = h('div', { class: 'wordline', role: 'group', 'aria-label': 'The sentence: tap a word' },
+      wordBtns.map((b, i) => h('span', { class: 'wgrp' }, b, a.punct[i] ? h('span', { class: 'wp', 'aria-hidden': 'true' }, a.punct[i]) : null)));
+    return wordEl;
+  }
+  function tapWord(i) {
+    const b = wordBtns[i];
+    if (state !== 'answer' || b.classList.contains('bad')) return;
+    const ok = i === q.ans.right;
+    scoreFirst(ok, q.ans.words[i]);
+    attempts++;
+    if (ok) { state = 'done'; b.classList.add('good'); setTimeout(next, REDUCED.matches ? 350 : 650); return; }
+    b.classList.add('bad'); b.setAttribute('aria-disabled', 'true');
+    if (attempts <= triesAllowed()) return;
+    state = 'reveal'; // out of tries: the right word is lit up, and Next moves on when they are ready
+    wordBtns[q.ans.right].classList.add('shown');
+    note.replaceChildren('Good try! The answer was ', h('b', null, q.reveal), '.');
+    done.parentNode.prepend(note); // beside Next, so the sentence keeps its room
+    note.hidden = false; done.style.visibility = ''; done.disabled = false; done.replaceChildren('Next →');
+    fit();
+  }
+  /* The sentence wraps like real writing: rows sit two ruled lines apart and each row of buttons stands on a line of the paper.
+     The words shrink until the instruction and every row fit, but never below 20px (the buttons never below 44px tall).
+     Landscape keeps the sentence clear of the Next corner, below it or beside it, whichever lets the words be bigger. */
+  const WORD_MIN = 20;
+  function fitWords() {
+    const land = innerWidth > innerHeight, ln = parseFloat(getComputedStyle(scr).getPropertyValue('--ln')) || 32;
+    const H = Math.max(44, 2 * ln - 10), base = parseFloat(getComputedStyle(anscol).fontSize);
+    qin.style.fontSize = ''; qin.style.position = 'relative'; qin.style.top = '0px'; wordEl.style.width = '';
+    qin.style.setProperty('--wh', H + 'px'); qin.style.setProperty('--wgap', (2 * ln - H) + 'px');
+    const tryPad = pad => {
+      qarea.style.padding = pad;
+      const cs = getComputedStyle(qarea);
+      const W = qarea.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      const Hh = qarea.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4 - ln; // leaves room to slide onto a line
+      qin.style.setProperty('--qw', W + 'px');
+      let f = Math.min(40, Math.max(WORD_MIN, base * 0.78));
+      for (let i = 0; i < 40; i++) {
+        qin.style.setProperty('--wf', f + 'px');
+        if ((wordEl.scrollWidth <= W + 1 && qin.offsetHeight <= Hh) || f <= WORD_MIN) break;
+        f = Math.max(WORD_MIN, f * 0.93);
+      }
+      return f;
+    };
+    if (land) {
+      const below = `0 0 ${anscol.offsetHeight + 6}px`, side = `0 ${anscol.offsetWidth + 20}px`;
+      if (tryPad(side) <= tryPad(below)) tryPad(below); else tryPad(side);
+    } else tryPad('0');
+    // rows read left to right like writing; the block is as wide as its widest row, so it sits centred under the instruction
+    const rs = [...wordEl.children].map(c => c.getBoundingClientRect());
+    wordEl.style.width = (Math.max(...rs.map(r => r.right)) - Math.min(...rs.map(r => r.left)) + 1) + 'px';
+    // stand the rows on the ruled lines: the lines start at --top below the screen's top edge, one every --ln. The sentence only
+    // slides as far as the free room above or below it allows: on a very short screen fitting comes first, lining up second.
+    const top = scr.getBoundingClientRect().top + parseFloat(getComputedStyle(scr).getPropertyValue('--top'));
+    const qa = qarea.getBoundingClientRect(), qi = qin.getBoundingClientRect(), cs = getComputedStyle(qarea);
+    const up = qi.top - qa.top - parseFloat(cs.paddingTop), down = qa.bottom - parseFloat(cs.paddingBottom) - qi.bottom;
+    let d = (top - 0.5 - wordBtns[0].getBoundingClientRect().bottom) % ln;
+    if (d > ln / 2) d -= ln; else if (d <= -ln / 2) d += ln;
+    if (d > down || -d > up) d = d > 0 ? d - ln : d + ln; // the other nearest line, if that one has room
+    qin.style.top = (d <= down && -d <= up ? d : 0) + 'px'; // the instruction moves with the words, so they never overlap
   }
 
   /* ---- letter tiles: tap a tile to fill the next empty box, tap a placed letter to send it back.
@@ -3380,7 +4534,9 @@ SCREENS.question = () => {
 
   scr._key = e => {
     const k = e.key;
-    if (q.ans.kind === 'mc') {
+    if (q.ans.kind === 'word') { // the words are buttons: Tab moves between them and Enter or Space taps one
+      if (k === 'Enter' && state === 'reveal') next(); else return;
+    } else if (q.ans.kind === 'mc') {
       const i = /^[1-4]$/.test(k) ? +k - 1 : q.ans.choices.indexOf(k.toLowerCase());
       if (i >= 0 && i < q.ans.choices.length) choose(i);
       else if (k === 'Enter' && state === 'reveal') next();
