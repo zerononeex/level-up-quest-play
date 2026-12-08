@@ -127,9 +127,6 @@ button{font:inherit;color:inherit}
 .mm .types.fam .btn{min-height:40px;line-height:1.1;padding:.25em .4em}
 .famh{grid-column:1/-1;margin:8px 0 0 2px;font-size:clamp(12px,1.8vmin,14px);font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
 .famh:first-child{margin-top:0}
-/* a long family list (Financial Literacy since build-v22: 5 headings + 20 types) tightens its spacing so it still fits an iPad without scrolling */
-.mm .types.fam:has(> :nth-child(25)){gap:4px 7px}
-.mm .types.fam:has(> :nth-child(25)) .famh{margin-top:2px}
 .btn.soonbtn,.btn.soonbtn:disabled{background:rgba(255,255,255,.75);color:#97a3b8;box-shadow:none;border:2px dashed #c3cfe2;flex-direction:column;gap:0;cursor:default}
 .btn.soonbtn small{font-size:.66em;font-weight:700;letter-spacing:.02em}
 @media (orientation:portrait){ .mm .types{grid-template-columns:1fr} .mm .types.fam{grid-template-columns:1fr 1fr} .mm{grid-template-columns:minmax(110px,.8fr) 1.6fr 1.1fr} }
@@ -252,6 +249,16 @@ button{font:inherit;color:inherit}
 .choices.row.withpic .choice{flex-direction:column;justify-content:center;gap:.1em;padding:.2em .3em}
 .choices.row.two .choice{flex:1 1 calc(50% - 10px)}
 .anscol.mcrow{justify-self:stretch;align-items:stretch}
+/* a squeezed reveal (a phone on its side, only when the reveal would not fit otherwise: see fitNote) */
+.qs.squeeze .anscol{gap:6px}
+.qs.squeeze .reveal{font-size:14px;padding:3px 9px;line-height:1.2;max-width:22em}
+.qs.squeeze .donerow{align-items:flex-end}
+.qs.squeeze .donebtn{font-size:20px;min-height:1.7em;min-width:4.6em}
+.qs.squeeze .choices{gap:5px}
+.qs.squeeze .choices.words .choice{min-height:1.45em}
+.qs.squeeze .choices.long .choice{min-height:1.8em;padding:.2em .6em;line-height:1.15}
+.qs.squeeze2 .reveal{font-size:12.5px;padding:2px 8px}
+.qs.squeeze2 .choices:not(.row):not(.long){display:grid;grid-template-columns:1fr 1fr}
 .anscol.mcrow .reveal{align-self:flex-end}
 .choices.measure{width:auto}
 .choices.measure .choice{white-space:nowrap;width:auto}
@@ -438,6 +445,8 @@ button{font:inherit;color:inherit}
 .hintcard .txt{font-size:22px;font-weight:700;line-height:1.35;padding-top:6px}
 .hintpic{font-size:44px;margin-top:10px}
 .hintpic .nline{display:block;width:min(360px,100%);height:auto;margin:0 auto}
+/* a phone on its side: the hint's picture steps down so the whole card (and Got it) fits without scrolling inside it */
+@media (orientation:landscape) and (max-height:500px){ .scrim{padding:10px 20px} .hintpic{font-size:28px;margin-top:4px} }
 textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--card-edge);border-radius:12px;padding:10px;resize:vertical;color:var(--ink);word-break:break-all}
 .err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
 .ok{color:var(--green);font-weight:700}
@@ -635,9 +644,6 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .flpair .flsvg.chart{width:min(10em,var(--qw,100%))}
 .flsvg.candle{width:min(6em,var(--qw,100%))}
 .flsvg.pizza{width:3.6em}
-.flsvg.stairs{width:min(11.5em,var(--qw,100%))}
-.flsvg.shops{width:min(4.6em,var(--qw,100%))}
-.flsvg.shops.many{width:min(6.4em,var(--qw,100%))}
 /* the Sandbox */
 .sandbtn{flex-direction:column;gap:0;border:2px dashed var(--blue)}
 .sandbtn small{font-size:.72em;font-weight:700;color:var(--ink-soft)}
@@ -690,14 +696,21 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 .howbtn{font-size:15px;min-height:40px;padding:.35em .9em;border-radius:12px}
 .tour{position:fixed;inset:0;z-index:90;pointer-events:none}
 .tour .tblk{position:fixed;pointer-events:auto}
-.tour .tdim{position:fixed;inset:0;background:rgba(9,16,38,.62)}
-.tour .tring{position:fixed;border:3px dashed #ffd23f;border-radius:14px;box-shadow:0 0 0 200vmax rgba(9,16,38,.62);pointer-events:none}
-.tour .tcard{position:fixed;pointer-events:auto;width:min(440px,calc(100vw - 24px));background:#fff;border:2px solid var(--blue);border-radius:18px;padding:8px 12px 12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.tour .thead{display:flex;align-items:center;justify-content:space-between}
-.tour .tcnt{font-size:14px;font-weight:850;color:var(--blue);font-variant-numeric:tabular-nums}
-.tour .btn.tx{width:36px;height:36px;font-size:22px;line-height:1;border-radius:10px}
-.tour .tcap{margin:4px 0 12px;white-space:nowrap;overflow:hidden;font-weight:800;font-size:18px;line-height:1.3;color:var(--ink)}
-.tour .tacts{display:flex;justify-content:space-between;gap:10px}
+.tour .tdim{position:fixed;inset:0;width:100%;height:100%;fill:rgba(9,16,38,.62)}
+.tour .tring{position:fixed;border:3px dashed #ffd23f;border-radius:14px;pointer-events:none}
+.tour .tcard{position:fixed;pointer-events:auto;width:min(440px,calc(100vw - 24px));background:#fff;border:2px solid var(--blue);border-radius:18px;padding:8px 12px 12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta x" "cap cap" "acts acts";align-items:center}
+.tour .tmeta{grid-area:meta;display:flex;align-items:center;gap:8px;min-width:0}
+.tour .tsec{font-size:11.5px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--blue);border-radius:6px;padding:3px 7px;white-space:nowrap}
+.tour .tcnt{font-size:14px;font-weight:850;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tour .btn.tx{grid-area:x;width:36px;height:36px;font-size:22px;line-height:1;border-radius:10px}
+.tour .tcap{grid-area:cap;margin:4px 0 12px;white-space:nowrap;overflow:hidden;font-weight:800;font-size:18px;line-height:1.3;color:var(--ink)}
+.tour .tacts{grid-area:acts;display:flex;justify-content:space-between;gap:10px}
+.tour .tcard.row{width:min(820px,calc(100vw - 24px));grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"meta cap acts x";column-gap:12px;padding:8px 10px 8px 12px}
+.tour .tcard.row .tmeta{flex-direction:column;align-items:flex-start;gap:3px}
+.tour .tcard.row .tcap{margin:0}
+.tour .tcard.row .tacts .btn{min-width:5.5em}
+.tspacer{flex:none}
 .tour .tacts .btn{min-width:6.5em}
 </style>
 </head>
@@ -762,12 +775,11 @@ const EN_TYPES = EN_FAMILIES.flatMap(([, list]) => list).filter(([k]) => EN_BUIL
 const FL_FAMILIES = [
   ['First Money', [['store', 'At the Store'], ['jars', 'Three Jars']]],
   ['Growing Money', [['interest', 'Bank & Interest'], ['compound', 'Compound Snowball'], ['credit', 'Credit Cards']]],
-  ['Accounts with Rules', [['banking', 'Everyday Banking'], ['registered', 'Registered Accounts'], ['taxes', 'Taxes'], ['brackets', 'Tax Brackets'], ['cppei', 'CPP & EI']]],
-  ['Big Purchases', [['cars', 'Cars'], ['houses', 'Houses & Mortgages'], ['rentbuy', 'Mortgage vs Rent'], ['insurance', 'Insurance']]],
-  ['The Market', [['stocks', 'Stocks & Tickers'], ['charts', 'Charts'], ['news', 'Market News'], ['buffett', "Buffett's Rules"], ['investdeep', 'Investing Deeper'], ['sandbox', 'The Sandbox']]],
+  ['Accounts with Rules', [['banking', 'Everyday Banking'], ['registered', 'Registered Accounts'], ['taxes', 'Taxes']]],
+  ['Big Purchases', [['cars', 'Cars'], ['houses', 'Houses & Mortgages']]],
+  ['The Market', [['stocks', 'Stocks & Tickers'], ['charts', 'Charts'], ['news', 'Market News'], ['buffett', "Buffett's Rules"], ['sandbox', 'The Sandbox']]],
 ];
-const FL_BUILT = ['store', 'jars', 'interest', 'compound', 'credit', 'banking', 'registered', 'taxes', 'brackets', 'cppei', 'cars', 'houses', 'rentbuy', 'insurance',
-  'stocks', 'charts', 'news', 'buffett', 'investdeep'];
+const FL_BUILT = ['store', 'jars', 'interest', 'compound', 'credit', 'banking', 'registered', 'taxes', 'cars', 'houses', 'stocks', 'charts', 'news', 'buffett'];
 const FL_TYPES = FL_FAMILIES.flatMap(([, list]) => list).filter(([k]) => FL_BUILT.includes(k));
 const TYPE_NAME = Object.fromEntries([...TYPES, ...EN_TYPES, ...FL_TYPES]);
 const TYPE_SUBJ = Object.fromEntries([...TYPES.map(([k]) => [k, 'math']), ...EN_TYPES.map(([k]) => [k, 'english']), ...FL_TYPES.map(([k]) => [k, 'finlit'])]);
@@ -927,19 +939,6 @@ defTags('news', [['news-good', 'Good news and bad news'], ['news-expect', 'Bette
   ['news-priced', 'News everyone already expected']]);
 defTags('buffett', [['buf-understand', 'Buy what you understand'], ['buf-mrmarket', 'Mr. Market'], ['buf-value', 'Price vs value'], ['buf-long', 'Hold for the long term'],
   ['buf-basket', 'Buy the whole basket'], ['buf-bet', 'The $1 million bet']]);
-// build-v22: the five "adult money" types
-defTags('brackets', [['brk-stairs', 'Tax is a staircase'], ['brk-step', 'Which step a dollar is on'], ['brk-never', 'A raise never makes you poorer'],
-  ['brk-rate', 'Cents of each dollar on a step'], ['brk-onestep', 'Tax on one step'], ['brk-twostep', 'Tax across two steps'], ['brk-combined', 'Federal + BC on the next dollar'],
-  ['brk-raise', 'What you keep from a raise'], ['brk-credit', 'The basic personal amount'], ['brk-return', 'Why you file a tax return']]);
-defTags('cppei', [['cpp-what', 'What CPP is'], ['cpp-match', 'Your boss matches CPP'], ['cpp-amt', 'About $60 of every $1,000 (CPP)'], ['cpp-calc', 'A year of CPP'],
-  ['cpp-cpp2', 'CPP2'], ['ei-what', 'What EI is'], ['ei-amt', 'About $16 of every $1,000 (EI)'], ['ei-calc', 'A year of EI'], ['ei-boss', 'Your boss pays 1.4× your EI'],
-  ['pay-gross', 'Gross pay vs net pay'], ['pay-net', 'What lands in your account'], ['pay-max', 'The yearly maximums']]);
-defTags('insurance', [['ins-what', 'What insurance is'], ['ins-pool', 'Many people, one pot'], ['ins-premium', 'Premiums'], ['ins-deduct', 'Deductibles'],
-  ['ins-claim', 'Making a claim'], ['ins-why', 'Why car and home insurance are required'], ['ins-choice', 'Choosing a deductible']]);
-defTags('rentbuy', [['rvb-own', 'Renting vs owning: what you keep'], ['rvb-split', 'Interest vs principal in a payment'], ['rvb-rentsum', 'Rent over the years'],
-  ['rvb-paid', 'Mortgage payments over the years'], ['rvb-balance', 'What is still owed after 10 years'], ['rvb-fair', 'What each path builds']]);
-defTags('investdeep', [['inv-diverse', 'One shop vs the basket'], ['inv-drip', 'Dividends that buy more shares'], ['inv-time', 'Time in the market'],
-  ['inv-fees', 'Spot the fee'], ['inv-risk', 'Prices can go down']]);
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
 const KEY = 'levelUpQuest.v1';
 const TOUR = { on: false };
@@ -1319,11 +1318,11 @@ const DEFAULT_EN = [['lettersounds', 'rhyming', 'sightwords', 'sentences'],
 
 /* Financial Literacy defaults: each grade starts on the types aimed at it (the layer map runs youngest first).
    Every type can still be picked at any grade: below its range it plays its first rung, above it its top rung. */
-const DEFAULT_FL = [['store', 'jars'], ['store', 'jars'], ['store', 'jars', 'interest'], ['store', 'jars', 'interest'], ['jars', 'interest', 'compound', 'banking', 'stocks', 'insurance'],
-  ['interest', 'compound', 'credit', 'banking', 'insurance', 'rentbuy', 'stocks', 'charts', 'news', 'buffett', 'investdeep'],
-  ['compound', 'credit', 'banking', 'registered', 'taxes', 'brackets', 'cppei', 'cars', 'houses', 'rentbuy', 'insurance', 'stocks', 'charts', 'news', 'buffett', 'investdeep'],
-  ['credit', 'banking', 'registered', 'taxes', 'brackets', 'cppei', 'cars', 'houses', 'rentbuy', 'insurance', 'stocks', 'charts', 'news', 'buffett', 'investdeep'],
-  ['credit', 'banking', 'registered', 'taxes', 'brackets', 'cppei', 'cars', 'houses', 'rentbuy', 'insurance', 'stocks', 'charts', 'news', 'buffett', 'investdeep']];
+const DEFAULT_FL = [['store', 'jars'], ['store', 'jars'], ['store', 'jars', 'interest'], ['store', 'jars', 'interest'], ['jars', 'interest', 'compound', 'banking', 'stocks'],
+  ['interest', 'compound', 'credit', 'banking', 'stocks', 'charts', 'news', 'buffett'],
+  ['compound', 'credit', 'banking', 'registered', 'taxes', 'cars', 'houses', 'stocks', 'charts', 'news', 'buffett'],
+  ['credit', 'banking', 'registered', 'taxes', 'cars', 'houses', 'stocks', 'charts', 'news', 'buffett'],
+  ['credit', 'banking', 'registered', 'taxes', 'cars', 'houses', 'stocks', 'charts', 'news', 'buffett']];
 
 /* ---------- answer specs ---------- */
 const numAns = (v, o) => ({ kind: 'num', v, ...o });
@@ -6764,7 +6763,7 @@ const flSay = s => quoteEl(s, 'flsay');
 const flAskQ = s => quoteEl(s, 'flask');
 // the picture slots: a slot only appears once its file has loaded (checked when the subject opens), so a missing picture
 // never leaves a hole or a fake drawing, and the question never changes size after it is fitted
-const FL_PICS = ['bank', 'piggy-bank', 'snowball', 'atm', 'house', 'newspaper', 'candy-shop', 'car-keys', 'graduation-cap', 'umbrella', 'costume'];
+const FL_PICS = ['bank', 'piggy-bank', 'snowball', 'atm', 'house', 'newspaper', 'candy-shop', 'car-keys', 'graduation-cap'];
 const flPicOK = new Set();
 const flPicCheck = () => FL_PICS.forEach(n => probe('images/fl-' + n + '.png').then(ok => { if (ok) flPicOK.add(n); }));
 const flPic = n => flPicOK.has(n) ? h('div', { class: 'flpic' }, h('img', { src: 'images/fl-' + n + '.png', alt: '', draggable: 'false' })) : null;
@@ -7929,545 +7928,6 @@ const BF = {
 };
 GEN.buffett = flGen(BUF_FORMS, BF, 5);
 
-/* ============================================================
-   build-v22 · five "adult money" types brought down into K–8 (owner 2026-12-06/07): every concept gets a simple
-   metaphor and a kid storyline, definitions come before numbers, and each type climbs from story questions to real
-   calculations. No age gating. Every figure is the owner's VERIFIED FACT SHEET (2026, CRA / Government of BC);
-   anything else is a clearly generic round number ("about", "for many families"), listed in the build report.
-   ============================================================ */
-// the 2026 tax stairs: [top of the step, rate %]. A dollar AT x is on the first step whose top is x or more.
-const FED_STEPS = [[58523, 14], [117045, 20.5], [181440, 26], [258482, 29], [Infinity, 33]];
-const BC_STEPS = [[50363, 5.6], [100728, 7.7], [115648, 10.5], [140430, 12.29], [190405, 14.7], [265545, 16.8], [Infinity, 20.5]];
-const FED_BPA = 16452, BC_BPA = 13216;
-const stepOf = (tbl, x) => tbl.findIndex(([top]) => x <= top);
-const rateAt = (tbl, x) => tbl[stepOf(tbl, x)][1];
-const stairTax = (tbl, x) => { let t = 0, lo = 0; for (const [top, r] of tbl) { if (x > lo) t += (Math.min(x, top) - lo) * r / 100; lo = top; } return cents(t); };
-const pctS = r => r + '%';
-const centsS = r => r + '¢';
-const stepRange = (tbl, i) => i === tbl.length - 1 ? ['over', fmtD(tbl[i - 1][0])] : ['up to', fmtD(tbl[i][0])];
-/* The federal stairs, drawn: five steps rising left to right, each with its rate (cents of each $1 at the low rungs, % above)
-   on its face and its top under it. hl = a step to colour orange. */
-function stairsSVG(o = {}) {
-  const n = FED_STEPS.length, sw = 96, W = 14 + n * sw, H = 236, base = 176, rise = 26;
-  let s = `<line x1="6" y1="${base}" x2="${W - 6}" y2="${base}" stroke="${FLC.ink}" stroke-width="3"/>`;
-  FED_STEPS.forEach(([, r], i) => {
-    const x = 8 + i * sw, top = base - rise * (i + 1) - 30, col = i === o.hl ? FLC.orange : [FLC.green, FLC.teal, FLC.blue, FLC.purple, FLC.red][i];
-    s += `<rect x="${x}" y="${top}" width="${sw - 4}" height="${base - top}" rx="4" fill="${col}" stroke="${FLC.ink}" stroke-width="2.5"/>`;
-    s += T(x + (sw - 4) / 2, top + 22, 'Step ' + (i + 1), { fs: 13, c: '#fff' });
-    s += T(x + (sw - 4) / 2, top + 42, o.cents ? centsS(r) + ' of $1' : pctS(r), { fs: o.cents ? 14 : 17, c: '#fff' });
-    const [a, b] = stepRange(FED_STEPS, i);
-    s += T(x + (sw - 4) / 2, base + 20, a, { fs: 12, c: FLC.soft, fw: 700 }) + T(x + (sw - 4) / 2, base + 38, b, { fs: 13, c: FLC.ink });
-  });
-  return SV(W, H, s, 'stairs');
-}
-const STAIRS_SEE = 'Federal tax stairs: ' + FED_STEPS.map(([top, r], i) => `step ${i + 1} ${pctS(r)} ${stepRange(FED_STEPS, i).join(' ')}`).join(', ') + '.';
-const FED_LINE = 'Federal steps: *14%* up to $58,523 · *20.5%* up to $117,045 · *26%* up to $181,440 · *29%* up to $258,482 · *33%* above.';
-const BC_LINE = 'BC steps: *5.60%* up to $50,363 · *7.70%* up to $100,728 · *10.50%* up to $115,648 · *12.29%* up to $140,430 · *14.70%* up to $190,405.';
-const stepName = i => 'Step ' + (i + 1);
-
-/* ---------- Tax Brackets (Gr 3–8; extends Taxes) ----------
-   The metaphor is STAIRS: pay climbs the steps, and only the money ON a step pays that step's rate. The lesson at every
-   grade: earning more never makes you poorer. 3: which step a dollar is on, which step costs more · 4: cents of each $1 ·
-   5: the tax on part of a step · 6: a whole step (about $8,193) · 7: two steps, federal + BC on the next dollar ·
-   8: the $1,000 raise, the basic personal amount, and the tax return in story form. */
-const BRK_CONCEPTS = [ // [first rung, ask, right, wrongs, tag]
-  [0, 'Tax works like stairs. Your pay climbs the steps, and each step has its own rate. Which dollars pay the top step’s rate?', 'Only the dollars that are on the top step', ['Every dollar you earned', 'Only the very first dollar', 'None of them'], 'brk-stairs'],
-  [0, 'Leo gets a raise, and his pay climbs onto a higher step. What happens to the money on his lower steps?', 'It still pays the lower steps’ rates, just like before', ['It all pays the new higher rate', 'It is taken away', 'It stops being taxed'], 'brk-never'],
-  [0, 'Can earning more money ever leave you with less after tax?', 'No: each new dollar pays only its own step’s rate, so you keep part of it', ['Yes: a raise can push all your pay up a step', 'Yes, if the raise is small', 'Only in the summer'], 'brk-never'],
-  [0, 'On the tax stairs, which steps take more from each dollar?', 'The higher steps', ['The lower steps', 'Every step takes the same', 'Only the first step takes anything'], 'brk-stairs'],
-  [1, 'Mia says: “Don’t take that raise, it will put you in a higher bracket and you’ll take home less!” Is she right?', 'No: only the new dollars on the higher step pay the higher rate', ['Yes: all her pay would be taxed more', 'Yes, but only in BC', 'Nobody can tell'], 'brk-never'],
-  [1, 'Who collects the tax from the tax stairs?', 'The federal government and the province (BC) each have their own stairs', ['Your boss keeps it', 'The bank keeps it', 'Only the city'], 'brk-stairs'],
-  [2, 'Why does Canada use stairs instead of one rate for everyone?', 'People who earn more pay a bigger share of their top dollars, and everyone’s first dollars are taxed lightly', ['So that raises make people poorer', 'To make tax impossible to work out', 'Because every province has the same rate'], 'brk-stairs'],
-  [3, 'All year, your paycheques took off tax as a guess. Why do you file a tax return in the spring?', 'To do the real math for the whole year: then you get a refund or owe the rest', ['To ask for a raise', 'To open a bank account', 'To pay your rent'], 'brk-return'],
-  [3, 'Kai’s tax return shows his paycheques took off MORE tax than he really owed. What happens?', 'He gets the extra back as a refund', ['He owes the extra too', 'The extra is lost', 'His boss keeps it'], 'brk-return'],
-];
-const BRK_FORMS = [['story', 'stepof', 'costlier'], ['story', 'stepof', 'costlier', 'cents'], ['cents', 'part', 'stepof', 'story'],
-  ['part', 'fullstep', 'cents', 'story'], ['fullstep', 'twostep', 'nextdollar', 'filing', 'story'], ['twostep', 'nextdollar', 'raise', 'bpa', 'filing', 'story']];
-const BRK_AMTS = [20000, 30000, 40000, 50000, 70000, 80000, 90000, 100000, 130000, 150000, 160000, 200000, 220000, 240000, 300000, 400000];
-const BRK_NEXT = [30000, 40000, 45000, 55000, 60000, 70000, 80000, 90000, 105000, 110000, 120000, 130000, 150000];
-const BRK_HINT = 'Tax is a staircase: each step has its own rate, and only the dollars ON a step pay that step’s rate.';
-const BK2 = {
-  story(r) {
-    const [, ask, right, wrongs, tag] = pick(BRK_CONCEPTS.filter(c => c[0] <= Math.min(r, 3)));
-    return flq({ sub: 'The tax stairs', ask, ans: mcN(right, wrongs), key: 'brs' + ask.slice(0, 30), tags: [tag], hint: BRK_HINT + ' Earning more never makes you poorer.' });
-  },
-  stepof(r) { // which step is the dollar at $X on? (the stairs are drawn)
-    const x = pick(BRK_AMTS), i = stepOf(FED_STEPS, x);
-    return flq({ sub: 'The tax stairs', body: ['Your pay climbs the {{tax brackets|tax bracket}} like stairs. Each step has its own rate.', () => stairsSVG({ cents: r <= 1 })], see: STAIRS_SEE,
-      ask: `The dollar at ${fmtD(x)} is on which step?`, ans: mcN(stepName(i), FED_STEPS.map((_, k) => stepName(k)).filter(k => k !== stepName(i))), key: 'brp' + x, tags: ['brk-step', 'brk-stairs'],
-      hint: `Read the numbers under the steps. Find the first step whose top is ${fmtD(x)} or more.` });
-  },
-  costlier(r) { // two dollars, which pays more tax?
-    let [a, b] = take(BRK_AMTS, 2); if (a > b) [a, b] = [b, a];
-    const ia = stepOf(FED_STEPS, a), ib = stepOf(FED_STEPS, b), right = ia === ib ? 'They pay the same' : `The dollar at ${fmtD(b)}`;
-    return flq({ sub: 'Which dollar pays more?', body: [() => stairsSVG({ cents: r <= 1 })], see: STAIRS_SEE, ask: `Which pays more tax: the dollar at ${fmtD(a)} or the dollar at ${fmtD(b)}?`,
-      ans: mcN(right, [`The dollar at ${fmtD(a)}`, `The dollar at ${fmtD(b)}`, 'They pay the same']), key: 'brc' + a + b, tags: ['brk-step'],
-      hint: `${fmtD(a)} is on step ${ia + 1}. ${fmtD(b)} is on step ${ib + 1}. A higher step takes more from each dollar.` });
-  },
-  cents(r) { // how many cents of a dollar go to federal tax (or are kept)
-    const x = pick(BRK_AMTS), i = stepOf(FED_STEPS, x), rt = FED_STEPS[i][1], keep = r >= 2 && chance(.4);
-    const body = ['Each step takes a few cents from every dollar on it.', () => stairsSVG({ cents: r <= 1 })];
-    if (r <= 1) return flq({ sub: 'Cents of each dollar', body, see: STAIRS_SEE, ask: `The dollar at ${fmtD(x)}: how much of it goes to federal tax?`,
-      ans: mcN(centsS(rt), FED_STEPS.map(([, q]) => centsS(q)).filter(c => c !== centsS(rt))), key: 'brk1' + x, tags: ['brk-rate', 'brk-step'],
-      hint: `${fmtD(x)} is on step ${i + 1}. Read its rate.` });
-    const v = keep ? cents(100 - rt) : rt;
-    return flq({ sub: 'Cents of each dollar', body, see: STAIRS_SEE, ask: keep ? `The dollar at ${fmtD(x)}: how many cents of it do you KEEP (before provincial tax)?` : `The dollar at ${fmtD(x)}: how many cents of it go to federal tax?`,
-      ans: { ...numAns(v, { post: '¢' }), show: String(v) }, key: 'brk2' + x + keep, tags: ['brk-rate', ...(keep ? ['brk-never'] : [])],
-      hint: keep ? `Step ${i + 1} takes ${rt}¢ of each dollar. 100¢ − ${rt}¢.` : `${fmtD(x)} is on step ${i + 1}: ${pctS(rt)} means ${rt}¢ of each $1.` });
-  },
-  part(r) { // tax on part of one step (typed, exact)
-    const amt = pick([1000, 2000, 5000, 10000, 20000]), i = ri(0, 4), rt = FED_STEPS[i][1];
-    return flq({ sub: 'Tax on one step', body: [`*${fmtD(amt)}* of Ava’s pay sits on step ${i + 1}, which is taxed at *${pctS(rt)}*.`],
-      ask: 'How much federal tax does that money pay?', ans: dolAns(amt * rt / 100), key: 'brt' + amt + i, tags: ['brk-onestep'],
-      hint: `${pctS(rt)} is ${rt}¢ of every $1, so $${rt} of every $100. ${fmtD(amt)} has ${fmtK(amt / 100)} hundreds.` });
-  },
-  fullstep(r) { // a whole step, or pay that sits all on step 1
-    const k = r <= 3 ? ri(0, 1) : ri(0, 2);
-    if (k === 0) { const x = pick([20000, 30000, 40000, 50000]);
-      return flq({ sub: 'Tax on one step', body: [`Leo earns *${fmtD(x)}*. All of it is on the first step of the federal stairs, taxed at *14%*.`, '(This is the stairs’ tax before any credits.)'],
-        ask: 'How much federal tax do the stairs charge?', ans: dolAns(x * 0.14), key: 'brf0' + x, tags: ['brk-onestep'], hint: `14% of ${fmtD(x)}: $14 for every $100.` }); }
-    const i = k === 1 ? 0 : ri(1, 2), lo = i ? FED_STEPS[i - 1][0] : 0, width = FED_STEPS[i][0] - lo, rt = FED_STEPS[i][1], t = width * rt / 100;
-    const near = [width * 0.14, width * 0.205, width * 0.26, width * 0.33, FED_STEPS[i][0] * rt / 100].filter(v => Math.round(v) !== Math.round(t));
-    return flq({ sub: 'A whole step', body: [FED_LINE, i ? `Step ${i + 1} holds the dollars from ${fmtD(lo + 1)} to ${fmtD(FED_STEPS[i][0])}: that is *${fmtD(width)}* of pay.` : 'Step 1 holds the first *$58,523* of pay.'],
-      ask: `About how much tax does a FULL step ${i + 1} pay?`, ans: amtMC(Math.round(t), near.map(Math.round)), reveal: 'about ' + fmtD(Math.round(t)), key: 'brz' + i, tags: ['brk-onestep'],
-      hint: `${pctS(rt)} of ${fmtD(width)}. Round to the nearest dollar.` });
-  },
-  twostep(r) { // pay that climbs onto step 2: two parts, added
-    const x = pick([70000, 75000, 80000, 90000, 100000, 110000]), a = 58523 * 0.14, b = (x - 58523) * 0.205, t = Math.round(a + b);
-    const near = [x * 0.205, x * 0.14, b, a, a + (x - 58523) * 0.26].map(Math.round).filter(v => v !== t);
-    return flq({ sub: 'Two steps', body: [FED_LINE, `Nora earns *${fmtD(x)}*. Her first $58,523 is on step 1; the other *${fmtD(x - 58523)}* is on step 2.`],
-      ask: 'About how much federal tax do the stairs charge (before credits)?', ans: amtMC(t, near), reveal: 'about ' + fmtD(t), key: 'brw' + x, tags: ['brk-twostep'],
-      hint: `Step 1: 14% of $58,523 ≈ $8,193. Step 2: 20.5% of ${fmtD(x - 58523)} ≈ ${fmtD(Math.round(b))}. Add them.` });
-  },
-  nextdollar(r) { // federal + BC on the next dollar (typed %)
-    const x = pick(BRK_NEXT), f = rateAt(FED_STEPS, x + 1), p = rateAt(BC_STEPS, x + 1), v = +(f + p).toFixed(2);
-    return flq({ sub: 'The next dollar', body: [FED_LINE, BC_LINE, `Omar earns *${fmtD(x)}* in BC. Both sets of stairs tax his next dollar.`],
-      ask: 'What percent of his next dollar goes to income tax, federal and BC together?', ans: { ...numAns(v, { post: '%' }), show: String(v) }, key: 'brn' + x, tags: ['brk-combined'],
-      hint: `Find ${fmtD(x)} on each set of stairs: federal ${pctS(f)} + BC ${pctS(p)}.` });
-  },
-  raise(r) { // a $1,000 raise: do you keep it, and how much?
-    const x = pick(BRK_NEXT.filter(v => stepOf(FED_STEPS, v + 1) === stepOf(FED_STEPS, v + 1000) && stepOf(BC_STEPS, v + 1) === stepOf(BC_STEPS, v + 1000)));
-    const f = rateAt(FED_STEPS, x + 1), p = rateAt(BC_STEPS, x + 1), keep = cents(1000 * (100 - f - p) / 100), N = nm();
-    const body = [FED_LINE, BC_LINE, `${N} earns *${fmtD(x)}* in BC. The boss offers a *$1,000* raise.`];
-    if (chance(.4)) return flq({ sub: 'The $1,000 raise', body, ask: `Does ${N} keep all of the raise?`,
-      ans: mcN(`No, but ${N} keeps ${fmtD(keep)} of it, which is more than before`, [`Yes, all $1,000`, `No: ${N} ends up with less money than before`, `No, ${N} keeps only ${fmtD(cents(1000 - keep))}`]),
-      key: 'bra0' + x, tags: ['brk-raise', 'brk-never'], hint: `The raise sits on the steps ${N} is already on: ${pctS(f)} federal + ${pctS(p)} BC come off it. Only income tax counts here.` });
-    return flq({ sub: 'The $1,000 raise', body, ask: 'Counting only income tax, how much of the raise does ' + N + ' keep?', ans: dolAns(keep), key: 'bra1' + x, tags: ['brk-raise', 'brk-combined'],
-      hint: `${pctS(f)} + ${pctS(p)} = ${pctS(+(f + p).toFixed(2))} comes off. 1,000 × (100 − ${+(f + p).toFixed(2)}) ÷ 100.` });
-  },
-  bpa(r) { // the basic personal amount: the first slice of income each year is tax-free (given back as a credit). FACT SHEET $50,000 example.
-    const fedC = FED_BPA * 0.14, bcC = BC_BPA * 0.056, k = ri(0, 2), fed = 7000 - fedC, bc = 2800 - bcC;
-    const intro = `Everyone gets a {{basic personal amount}}: federal *$16,452* and BC *$13,216*. The tax on it comes back as a credit.`;
-    if (k === 0) return flq({ sub: 'The basic personal amount', body: [intro, 'Leo earns *$50,000*. The federal stairs charge *$7,000*; the credit gives back 14% of $16,452.'],
-      ask: 'About how much federal tax does Leo really pay?', ans: amtMC(Math.round(fed), [7000, Math.round(fedC), Math.round(7000 + fedC), 5600]), reveal: 'about ' + fmtD(Math.round(fed)), key: 'brb0', tags: ['brk-credit'],
-      hint: '14% of $16,452 ≈ $2,303. $7,000 − $2,303.' });
-    if (k === 1) return flq({ sub: 'The basic personal amount', body: [intro, 'Leo earns *$50,000* in BC. BC’s first step is *5.60%*, so BC’s stairs charge *$2,800*; the credit gives back 5.60% of $13,216.'],
-      ask: 'About how much BC tax does Leo really pay?', ans: amtMC(Math.round(bc), [2800, Math.round(bcC), Math.round(2800 + bcC), 2530]), reveal: 'about ' + fmtD(Math.round(bc)), key: 'brb1', tags: ['brk-credit'],
-      hint: '5.60% of $13,216 ≈ $740. $2,800 − $740.' });
-    return flq({ sub: 'The basic personal amount', body: [intro, 'On *$50,000* in BC: federal tax about *$4,697*, BC tax about *$2,060*.'],
-      ask: 'About how much income tax is that in all?', ans: amtMC(6757, [4697, 2060, 9800, 2637]), reveal: 'about $6,757', key: 'brb2', tags: ['brk-credit'], hint: '$4,697 + $2,060.' });
-  },
-  filing(r) { // the tax return as a story: the paycheques guessed all year; the return does the real math
-    const real = pick([6757, 4697, 5200, 8100]), d = pick([143, 200, 243, 300, 357, 450]), ref = chance(.5), took = ref ? real + d : real - d, N = nm();
-    const body = [`All year, ${N}’s paycheques took off *${fmtD(took)}* of income tax: a guess, made one paycheque at a time.`, `In the spring ${N} files a {{tax return}}. The real math for the whole year says ${N} owed *${fmtD(real)}*.`];
-    if (r <= 4) return flq({ sub: 'The tax return', body, ask: 'What happens?', ans: mcN(ref ? `A refund of ${fmtD(d)}` : `${N} owes ${fmtD(d)} more`,
-      [ref ? `${N} owes ${fmtD(d)} more` : `A refund of ${fmtD(d)}`, `A refund of ${fmtD(took)}`, `${N} owes ${fmtD(real)} more`]), key: 'brr0' + real + d + ref, tags: ['brk-return'],
-      hint: 'Compare the guess with the real math. Too much taken = refund. Too little = owe the rest.' });
-    return flq({ sub: 'The tax return', body, ask: ref ? `How big is ${N}’s {{refund}}?` : `How much more does ${N} owe?`, ans: dolAns(d), key: 'brr1' + real + d + ref, tags: ['brk-return'],
-      hint: `${fmtD(Math.max(took, real))} − ${fmtD(Math.min(took, real))}.` });
-  },
-};
-GEN.brackets = flGen(BRK_FORMS, BK2, 3);
-
-/* ---------- CPP & EI (Gr 4–8): the paycheque ----------
-   Words first: CPP = a piggy bank your future self owns (your boss puts in the same), EI = a shared safety net.
-   4: what they are · 5: about $60 and $16 of every $1,000 · 6: the paycheque's slices, gross vs net ·
-   7: a year of CPP (5.95% above the $3,500 exemption) and EI (1.63%) · 8: yearly maximums, take-home on $50,000
-   (FACT SHEET: CPP ≈ $2,767, EI $815, income tax ≈ $6,757, ≈ $39,661 lands), and at most one CPP2 question per set. */
-const CPP_CONCEPTS = [ // [first rung, ask, right, wrongs, tag]
-  [0, 'What does CPP stand for?', 'Canada Pension Plan', ['Canada Paycheque Plan', 'Canada Piggy Plan', 'Car Parking Pass'], 'cpp-what'],
-  [0, 'CPP is like a piggy bank that your future self owns. When does it pay you back?', 'Every month, when you are older and stop working', ['Right away, on payday', 'Only if you lose your job', 'Never: the money is gone'], 'cpp-what'],
-  [0, 'You put money into CPP from your paycheque. What must your boss do?', 'Put in the same amount as you', ['Nothing at all', 'Take some of it back', 'Put in only a dollar'], 'cpp-match'],
-  [0, 'What does EI stand for?', 'Employment Insurance', ['Extra Income', 'Earned Interest', 'Every Invoice'], 'ei-what'],
-  [0, 'EI is a safety net that everyone with a job pays into. When does it help you?', 'If you lose your job through no fault of your own, it pays you while you find a new one', ['Every birthday', 'When you want a holiday', 'When you buy a house'], 'ei-what'],
-  [0, 'The job pays $500, but less than $500 lands in your bank account. Why?', 'Tax, CPP and EI come off first', ['The bank keeps some', 'The boss forgot', 'Money shrinks overnight'], 'pay-net'],
-  [0, 'Which one is like a piggy bank for your future self?', 'CPP', ['EI', 'Rent', 'A credit card'], 'cpp-what'],
-  [0, 'Which one is like a safety net if you lose your job?', 'EI', ['CPP', 'Rent', 'A credit card'], 'ei-what'],
-  [0, 'Who puts money into your CPP piggy bank?', 'You and your boss: the same amount each', ['Only you', 'Only your boss', 'Nobody'], 'cpp-match'],
-  [0, 'Sam quits his job to go on a long holiday. Does EI pay him while he is away?', 'No: EI helps when you lose a job through no fault of your own', ['Yes, EI pays for holidays', 'Yes, but only in summer', 'Only if he flies'], 'ei-what'],
-  [1, 'What is the difference between gross pay and net pay?', 'Gross is the whole pay; net is what lands in your account', ['Gross is what lands in your account; net is the whole pay', 'They are the same', 'Net is only your tax'], 'pay-gross'],
-  [1, 'Maya’s shop closes and she loses her job. Which one helps while she looks for a new job?', 'EI', ['CPP', 'Her credit card', 'A tax return'], 'ei-what'],
-  [1, 'Grandpa stopped working at 65. Which one sends him money every month?', 'CPP', ['EI', 'His old boss', 'The bank, for free'], 'cpp-what'],
-  [2, 'Is CPP money just gone, like a fee?', 'No: it comes back to you as a monthly pension when you are older', ['Yes, it is gone for good', 'Yes, it goes to your boss', 'No, you get it back next week'], 'cpp-what'],
-  [2, 'Who pays more into EI for you: you, or your boss?', 'Your boss: 1.4 times what you pay', ['You pay more', 'You pay the same', 'Nobody pays EI'], 'ei-boss'],
-  [3, 'Why does CPP skip the first $3,500 you earn each year?', 'It is the basic exemption: CPP is only taken on earnings above it', ['That money goes to EI instead', 'It is a fee for the bank', 'Your boss pays it all'], 'cpp-calc'],
-];
-const CPP_FORMS = [['vocab', 'netkid', 'vocab', 'match'], ['vocab', 'per1000', 'match'], ['per1000', 'slices', 'match', 'vocab'], ['slices', 'yearcpp', 'yearei', 'match', 'vocab'],
-  ['yearcpp', 'yearei', 'takehome', 'caps', 'cpp2', 'slices']];
-const cppYear = s => cents(Math.min(Math.max(0, Math.min(s, 74600) - 3500) * 0.0595, 4230.45));
-const eiYear = s => cents(Math.min(s, 68900) * 0.0163);
-const paySVG = rows => hbarsSVG(rows, { w: 440, lw: 150, room: 96, fs: 14 });
-const CE = {
-  vocab(r) {
-    const [, ask, right, wrongs, tag] = pick(CPP_CONCEPTS.filter(c => c[0] <= Math.min(r, 3)));
-    return flq({ sub: 'CPP & EI', ask, ans: mcN(right, wrongs), key: 'cev' + ask.slice(0, 30), tags: [tag],
-      hint: 'CPP = Canada Pension Plan: a piggy bank your future self owns, and your boss puts in the same. EI = Employment Insurance: a safety net if you lose your job.' });
-  },
-  per1000(r) { // about $60 (CPP) and $16 (EI) of every $1,000
-    const k = pick([1, 2, 3, 4, 5]) * (r >= 2 ? pick([1, 2]) : 1), ei = chance(.5), per = ei ? 16 : 60;
-    return flq({ sub: ei ? 'EI off the paycheque' : 'CPP off the paycheque', body: [ei ? '{{EI}} takes about *$16* of every *$1,000* you earn.' : '{{CPP}} takes about *$60* of every *$1,000* you earn.', `Leo earns *${fmtD(k * 1000)}* this month.`],
-      ask: `About how much ${ei ? 'EI' : 'CPP'} comes off?`, ans: dolAns(k * per), key: 'ce1' + k + ei, tags: [ei ? 'ei-amt' : 'cpp-amt'],
-      hint: `${fmtD(k * 1000)} is ${k} thousands. ${k} × $${per}.` });
-  },
-  match(r) { // the boss puts in the same CPP; 1.4× your EI
-    if (r >= 3 && chance(.5)) { const s = pick([30000, 40000, 50000, 60000]), e = eiYear(s), b = cents(e * 1.4);
-      return flq({ sub: 'Your boss pays too', body: [`On a *${fmtD(s)}* salary you pay *${fmtD(e)}* of {{EI}} in a year.`, 'Your {{employer}} pays *1.4 times* what you pay.'], ask: 'How much EI does your boss pay for you?',
-        ans: dolAns(b), key: 'cem1' + s, tags: ['ei-boss'], hint: `1.4 × ${fmtD(e)} = ${fmtD(e)} + 0.4 × ${fmtD(e)}.` }); }
-    const you = r === 0 ? pick([5, 10, 20, 25, 50]) : pick([60, 120, 180, 240, 300, 600, 1200]);
-    return flq({ sub: 'Your boss matches CPP', body: [`This year *${fmtD(you)}* came off your paycheques for {{CPP}}.`, 'Your boss must put in the same amount as you.'],
-      ask: 'How much went into your CPP piggy bank in all?', ans: dolAns(you * 2), key: 'cem0' + you, tags: ['cpp-match'], hint: `You put in ${fmtD(you)}, and your boss matches it: ${fmtD(you)} + ${fmtD(you)}.` });
-  },
-  netkid(r) { // gross vs net with small story numbers (definitions first: the words, then a subtraction)
-    const g = pick([50, 100, 200, 300]), off = g / pick([5, 10]), N = nm();
-    return flq({ sub: 'The paycheque', body: [`${N}’s job pays *${fmtD(g)}* this week.`, `Tax, CPP and EI take *${fmtD(off)}* off before the money lands.`], ask: `How much lands in ${N}’s bank account?`,
-      ans: dolAns(g - off), key: 'cen' + g + off, tags: ['pay-net', 'pay-gross'], hint: `The whole pay minus what comes off: ${fmtD(g)} − ${fmtD(off)}.` });
-  },
-  slices(r) { // one paycheque in slices (round story numbers: about $60 CPP and $16 EI per $1,000; the tax slice is given)
-    const k = pick([1, 2, 3, 4]), g = k * 1000, cpp = 60 * k, ei = 16 * k, tax = pick([10, 12, 14]) * 10 * k, net = g - cpp - ei - tax, N = nm();
-    const rows = [{ l: 'Gross pay', v: g, t: fmtD(g), c: FLC.blue }, { l: 'Income tax', v: tax, t: '− ' + fmtD(tax), c: FLC.red }, { l: 'CPP', v: cpp, t: '− ' + fmtD(cpp), c: FLC.purple }, { l: 'EI', v: ei, t: '− ' + fmtD(ei), c: FLC.orange }];
-    const see = `Paycheque: gross ${fmtD(g)}, income tax ${fmtD(tax)}, CPP ${fmtD(cpp)}, EI ${fmtD(ei)}.`;
-    if (chance(.5)) return flq({ sub: 'The paycheque', body: [`${N}’s paycheque, slice by slice:`, () => paySVG(rows)], see, ask: `How much is ${N}’s {{net pay}}: the money that lands in the account?`,
-      ans: dolAns(net), key: 'ces0' + g + tax, tags: ['pay-net', 'pay-gross'], hint: `Start with the gross pay and take off every slice: ${fmtD(g)} − ${fmtD(tax)} − ${fmtD(cpp)} − ${fmtD(ei)}.` });
-    return flq({ sub: 'The paycheque', body: [`${N}’s paycheque, slice by slice:`, () => paySVG(rows)], see, ask: 'How much comes off in all, before the money lands?',
-      ans: dolAns(tax + cpp + ei), key: 'ces1' + g + tax, tags: ['pay-gross', 'pay-net'], hint: `Add the slices that come off: ${fmtD(tax)} + ${fmtD(cpp)} + ${fmtD(ei)}.` });
-  },
-  yearcpp(r) { // 5.95% of earnings above the $3,500 exemption
-    if (chance(.3)) return flq({ sub: 'A year of CPP', body: ['{{CPP}}: *5.95%* of what you earn above the first *$3,500*.', 'Ava’s salary is *$50,000*.'], ask: 'About how much CPP comes off in the year?',
-      ans: amtMC(2767, [2975, 2559, 815, 3000]), reveal: 'about $2,767', key: 'cey1', tags: ['cpp-calc'], hint: '$50,000 − $3,500 = $46,500. 5.95% of $46,500 ≈ $2,767.' });
-    const s = pick([23500, 33500, 43500, 53500, 63500]), v = cppYear(s);
-    return flq({ sub: 'A year of CPP', body: ['{{CPP}}: *5.95%* of what you earn above the first *$3,500*.', `Ava’s salary is *${fmtD(s)}*.`], ask: 'How much CPP comes off in the year?',
-      ans: dolAns(v), key: 'cey0' + s, tags: ['cpp-calc'], hint: `${fmtD(s)} − $3,500 = ${fmtD(s - 3500)}. 5.95% of that: ${fmtK((s - 3500) / 100)} hundreds × $5.95.` });
-  },
-  yearei(r) { // 1.63% of the whole salary
-    const s = pick([30000, 40000, 50000, 60000]), v = eiYear(s);
-    return flq({ sub: 'A year of EI', body: ['{{EI}}: *1.63%* of what you earn (up to $68,900).', `Leo’s salary is *${fmtD(s)}*.`], ask: 'How much EI comes off in the year?',
-      ans: dolAns(v), key: 'cee' + s, tags: ['ei-calc'], hint: `1.63% is $1.63 for every $100. ${fmtD(s)} has ${fmtK(s / 100)} hundreds.` });
-  },
-  caps(r) { // the yearly maximums
-    const s = pick([80000, 90000, 100000, 120000]), ei = chance(.5);
-    const body = [ei ? '{{EI}} is *1.63%* of earnings up to *$68,900*, so the most anyone pays in a year is *$1,123.07*.' : '{{CPP}} is *5.95%* of earnings between *$3,500* and *$74,600*, so the most anyone pays in a year is *$4,230.45*.', `Nora’s salary is *${fmtD(s)}*.`];
-    return flq({ sub: 'The yearly maximum', body, ask: `How much ${ei ? 'EI' : 'CPP'} does Nora pay for the year?`, ans: amtMC(ei ? 1123.07 : 4230.45, ei ? [cents(s * 0.0163), 815, 1572.2] : [cents((s - 3500) * 0.0595), 2767, 5000]),
-      key: 'cec' + s + ei, tags: ['pay-max', ei ? 'ei-calc' : 'cpp-calc'], hint: `${fmtD(s)} is above ${ei ? '$68,900' : '$74,600'}, so only the part up to there is counted: the maximum.` });
-  },
-  cpp2(r) { // CPP2: 4% on earnings from $74,600 to $85,000 (max $416)
-    const s = pick([78600, 80000, 82000, 85000, 90000]), v = cents(Math.min(Math.max(0, s - 74600), 10400) * 0.04);
-    return flq({ sub: 'CPP2', body: ['Above *$74,600* a second, smaller CPP slice starts: {{CPP2}} is *4%* of earnings from $74,600 up to *$85,000*.', `Omar earns *${fmtD(s)}*.`],
-      ask: 'How much CPP2 does Omar pay for the year?', ans: dolAns(v), key: 'ce2' + s, tags: ['cpp-cpp2'],
-      hint: s > 85000 ? 'Only the earnings from $74,600 to $85,000 count: $10,400. 4% of that.' : `${fmtD(s)} − $74,600 = ${fmtD(s - 74600)}. 4% of that.` });
-  },
-  takehome(r) { // end to end on $50,000 (FACT SHEET)
-    const k = ri(0, 2), rows = [{ l: 'Salary', v: 50000, t: '$50,000', c: FLC.blue }, { l: 'Income tax', v: 6757, t: '− $6,757', c: FLC.red }, { l: 'CPP', v: 2767, t: '− $2,767', c: FLC.purple }, { l: 'EI', v: 815, t: '− $815', c: FLC.orange }];
-    const body = ['A *$50,000* job in BC, for a whole year (amounts rounded to the dollar):', () => paySVG(rows)], see = 'Salary $50,000; income tax about $6,757; CPP about $2,767; EI $815.';
-    if (k === 0) return flq({ sub: 'Take-home pay', body, see, ask: 'About how much lands in the bank account for the year?', ans: dolAns(39661), reveal: 'about $39,661', key: 'cet0', tags: ['pay-net'],
-      hint: '$6,757 + $2,767 + $815 = $10,339 comes off. $50,000 − $10,339.' });
-    if (k === 1) return flq({ sub: 'Take-home pay', body, see, ask: 'About how many cents of every dollar earned land in the account?', ans: { ...numAns(79, { post: '¢' }), show: '79' }, reveal: 'about 79¢', key: 'cet1', tags: ['pay-net', 'pay-gross'],
-      hint: 'About $39,661 lands out of $50,000. $39,661 ÷ $50,000 ≈ 0.79.' });
-    return flq({ sub: 'Take-home pay', body, see, ask: 'Why is the money that lands less than the $50,000 the job pays?', ans: mcN('Income tax, CPP and EI come off before it lands', ['The bank keeps about $10,000', 'The boss pays only part of it', 'It is a mistake every year']),
-      key: 'cet2', tags: ['pay-gross', 'pay-net'], hint: 'The $50,000 is the gross pay. Three slices come off before the net pay lands.' });
-  },
-};
-const CE_ONCE = ['cpp2', 'takehome']; // CPP2 (owner: at most one question) and the $50,000 take-home story come at most once a set
-GEN.cppei = (g, pos, seen) => {
-  const r = rungOf(g, 4, CPP_FORMS.length), used = seen ? (seen.ceOnce ||= new Set()) : new Set();
-  let f = flForm(CPP_FORMS[r], pos);
-  for (let i = 0; CE_ONCE.includes(f) && used.has(f) && i < 30; i++) f = flForm(CPP_FORMS[r], pos);
-  if (CE_ONCE.includes(f)) { if (used.has(f)) f = 'yearei'; else used.add(f); }
-  return capT(CE[f](r));
-};
-
-/* ---------- Insurance (Gr 3–8): car and home ----------
-   What it is (everyone in class puts a loonie in a jar, so one broken bike doesn't ruin anyone's summer) → the words
-   (PREMIUM, DEDUCTIBLE, CLAIM) → premiums as monthly slices → deductible decisions → why it is required. No fear stories:
-   insurance is boring on purpose. Premiums are norms ("about", "for many families"): car about $125–$165 a month for many
-   BC drivers, home about $90–$150 a month. */
-const INS_CONCEPTS = [ // [first rung, ask, right, wrongs, tag]
-  [0, 'Everyone in the class puts a loonie in a jar. When someone’s bike breaks, the jar pays for the fix. What is the jar like?', 'Insurance: many people each pay a little, so one big problem is covered', ['A piggy bank for one kid', 'A prize for the fastest bike', 'A store that sells bikes'], 'ins-what'],
-  [0, 'Insurance is like a team umbrella. What does it keep off you?', 'A big cost that would be too much to pay alone', ['Every small cost, like snacks', 'All rain forever', 'Homework'], 'ins-what'],
-  [0, 'Why can a jar of loonies fix a $100 bike when each kid only put in $1?', 'Lots of kids put in, and only a few need the jar', ['Loonies grow inside the jar', 'The bike shop gives it away', 'Every kid’s bike breaks'], 'ins-pool'],
-  [0, 'Most years, nothing bad happens to your car or your home. Was the insurance wasted?', 'No: you paid for the promise that a big problem would be covered', ['Yes, you should stop paying', 'Yes, the money is lost forever', 'No, you get it all back each year'], 'ins-what'],
-  [0, 'Which of these do many families insure?', 'Their car and their home', ['Their lunch', 'Their pencils', 'Their homework'], 'ins-what'],
-  [1, 'What do you call the small amount you pay every month to stay in the pot?', 'The premium', ['The deductible', 'The claim', 'The refund'], 'ins-premium'],
-  [1, 'What do you call asking the pot to pay for something that happened?', 'Making a claim', ['Paying a premium', 'Filing a tax return', 'Opening an account'], 'ins-claim'],
-  [1, 'What do you call the part YOU pay first, before the pot helps?', 'The deductible', ['The premium', 'The claim', 'The interest'], 'ins-deduct'],
-  [3, 'In BC, why must every car on the road have insurance?', 'It is the law, so people and cars hurt in a crash can be paid for', ['It makes the car faster', 'It replaces the driving test', 'It pays for the gas'], 'ins-why'],
-  [3, 'Why does the bank that lends you a mortgage make you insure the home?', 'The home is the promise for the loan, so it must be protected', ['The bank owns your furniture', 'Insurance pays the mortgage every month', 'It is a gift to the bank'], 'ins-why'],
-  [3, 'Why does a higher deductible usually mean a lower premium?', 'You agree to pay more yourself, so the pot pays out less', ['The pot likes round numbers', 'Higher deductibles are the law', 'It never changes the premium'], 'ins-choice'],
-];
-const INS_FORMS = [['story', 'jar', 'story'], ['story', 'words', 'jar'], ['words', 'yearly', 'pays', 'story'], ['yearly', 'pays', 'words', 'why', 'jar'],
-  ['pays', 'choice', 'yearly', 'why'], ['choice', 'pays', 'yearly', 'why', 'jar']];
-const INS_HINT = 'Insurance: many people each pay a small premium into one pot. When something big goes wrong for one of them, they make a claim, pay the deductible first, and the pot pays the rest.';
-const IN = {
-  story(r) {
-    const [, ask, right, wrongs, tag] = pick(INS_CONCEPTS.filter(c => c[0] <= Math.min(r, 2)));
-    return flq({ sub: 'Insurance', pic: r <= 1 && tag === 'ins-what' ? 'umbrella' : null, ask, ans: mcN(right, wrongs), key: 'ins' + ask.slice(0, 30), tags: [tag], hint: INS_HINT });
-  },
-  why(r) {
-    const [, ask, right, wrongs, tag] = pick(INS_CONCEPTS.filter(c => c[0] === 3));
-    return flq({ sub: 'Why you need it', ask, ans: mcN(right, wrongs), key: 'inw' + ask.slice(0, 30), tags: [tag], hint: INS_HINT });
-  },
-  jar(r) { // the pot: many people, small amounts
-    if (r >= 3) { const n = pick([1000, 2000, 5000]), p = pick([1200, 1500, 1800]);
-      return flq({ sub: 'One big pot', body: [`*${fmtK(n)}* drivers each pay a {{premium}} of *${fmtD(p)}* a year into one pot.`], ask: 'How much is in the pot?', ans: dolAns(n * p), key: 'inj2' + n + p, tags: ['ins-pool'],
-        hint: `${fmtK(n)} × ${fmtD(p)}.` }); }
-    const n = ri(18, 30);
-    if (r === 0) return flq({ sub: 'The class jar', body: [`There are *${n}* kids in the class. Each one puts *one loonie ($1)* in the jar.`], ask: 'How much is in the jar?', ans: dolAns(n), key: 'inj0' + n, tags: ['ins-pool'],
-      hint: 'Each loonie is $1. Count one dollar for each kid.' });
-    const fix = ri(5, Math.min(n, 15) - 1);
-    return flq({ sub: 'The class jar', body: [`*${n}* kids each put *$1* in the jar: *${fmtD(n)}* in all.`, `Ruby’s bike chain breaks. The fix costs *${fmtD(fix)}*, and the jar pays it.`], ask: 'How much is left in the jar?',
-      ans: dolAns(n - fix), key: 'inj1' + n + fix, tags: ['ins-pool'], hint: `${fmtD(n)} − ${fmtD(fix)}.` });
-  },
-  words(r) { // pick out the premium, the deductible, the claim from a story
-    const N = nm(), prem = pick([125, 130, 140, 150, 160, 165]), ded = pick([500, 1000]), cost = pick([2000, 2500, 3000, 4000]), k = ri(0, 2);
-    const body = [`${N} pays *${fmtD(prem)} every month* for car insurance.`, `A tree branch dents the car. The repair costs *${fmtD(cost)}*. ${N} calls the insurance company and asks it to pay.`, `${N} pays the first *${fmtD(ded)}*, and insurance pays the rest.`];
-    const all = [`${fmtD(prem)} every month`, fmtD(ded), fmtD(cost), fmtD(cost - ded)];
-    if (k === 0) return flq({ sub: 'Insurance words', body, ask: 'Which amount is the premium?', ans: mcN(all[0], all.slice(1)), key: 'inw0' + prem + ded + cost, tags: ['ins-premium'],
-      hint: 'The premium is what you pay regularly to stay in the pot, whether or not anything happens.' });
-    if (k === 1) return flq({ sub: 'Insurance words', body, ask: 'Which amount is the deductible?', ans: mcN(all[1], [all[0], all[2], all[3]]), key: 'inw1' + prem + ded + cost, tags: ['ins-deduct'],
-      hint: 'The deductible is the part YOU pay first, before the pot helps.' });
-    return flq({ sub: 'Insurance words', body, ask: `When ${N} asked the insurance company to pay, what did ${N} make?`, ans: mcN('A claim', ['A premium', 'A deductible', 'A refund']), key: 'inw2' + prem + ded + cost, tags: ['ins-claim'],
-      hint: 'Asking the pot to pay for something that happened is called a claim.' });
-  },
-  yearly(r) { // a monthly premium, for the year
-    const car = chance(.5), m = car ? pick([125, 130, 140, 145, 150, 160, 165]) : pick([90, 100, 110, 120, 135, 150]);
-    return flq({ sub: car ? 'Car insurance' : 'Home insurance', body: [`For many ${car ? 'BC drivers' : 'families'}, ${car ? 'car' : 'home'} insurance is about *${fmtD(m)} a month*.`],
-      ask: 'About how much is that {{premium}} for a whole year?', ans: dolAns(m * 12), key: 'iny' + car + m, tags: ['ins-premium'], hint: `12 months × ${fmtD(m)}.` });
-  },
-  pays(r) { // what insurance pays after the deductible
-    const ded = pick([500, 1000]), under = r === 2 ? chance(.6) : chance(.3);
-    const cost = under ? pick(ded === 500 ? [200, 300, 400, 450] : [400, 600, 800, 900]) : pick([1500, 2000, 2500, 3000, 4500, 6000]);
-    const body = [`Your {{deductible}} is *${fmtD(ded)}*.`, `A repair costs *${fmtD(cost)}*.`];
-    if (under) return flq({ sub: 'The deductible', body, ask: 'Does insurance pay anything?', ans: mcN(`No: the whole ${fmtD(cost)} is under the deductible, so you pay it`, [`Yes, all ${fmtD(cost)}`, `Yes, ${fmtD(ded - cost)}`, `Yes, half of it`]),
-      key: 'inp0' + ded + cost, tags: ['ins-deduct'], hint: `You pay the first ${fmtD(ded)} of any repair. Is ${fmtD(cost)} more than ${fmtD(ded)}?` });
-    if (r <= 2) return flq({ sub: 'The deductible', body, ask: 'You pay the deductible first. How much does insurance pay?', ans: dolAns(cost - ded), key: 'inp1' + ded + cost, tags: ['ins-deduct', 'ins-claim'],
-      hint: `${fmtD(cost)} − ${fmtD(ded)}.` });
-    const c2 = pick([300, 700, 2000].filter(c => c !== cost)), you = Math.min(cost, ded) + Math.min(c2, ded), pot = cost + c2 - you;
-    return flq({ sub: 'Two claims', body: [`Your {{deductible}} is *${fmtD(ded)}* for each claim.`, `This year: one repair costs *${fmtD(cost)}*, another costs *${fmtD(c2)}*.`], ask: 'How much does insurance pay in all for the 2 repairs?',
-      ans: dolAns(pot), key: 'inp2' + ded + cost + c2, tags: ['ins-deduct', 'ins-claim'],
-      hint: `Each repair: you pay up to ${fmtD(ded)} first. ${fmtD(cost)} → insurance pays ${fmtD(Math.max(0, cost - ded))}. ${fmtD(c2)} → insurance pays ${fmtD(Math.max(0, c2 - ded))}.` });
-  },
-  choice(r) { // $500 deductible + higher premium, or $1,000 deductible + lower premium
-    const pa = pick([1800, 1900, 2000, 2100]), save = pick(r >= 5 ? [100, 125, 250] : [120, 180, 240, 300]), pb = pa - save, k = r >= 5 ? ri(0, 3) : ri(0, 2);
-    const body = [`Plan A: *${fmtD(500)}* {{deductible}}, *${fmtD(pa)}* a year.`, `Plan B: *${fmtD(1000)}* deductible, *${fmtD(pb)}* a year.`];
-    if (k === 0) return flq({ sub: 'Pick a deductible', body, ask: 'How much less a year does Plan B cost?', ans: dolAns(save), key: 'inc0' + pa + save, tags: ['ins-choice'], hint: `${fmtD(pa)} − ${fmtD(pb)}.` });
-    if (k === 1) return flq({ sub: 'Pick a deductible', body, ask: 'In a year with NO claims, which plan costs less in all?', ans: mcN('Plan B', ['Plan A', 'They cost the same']), key: 'inc1' + pa + save, tags: ['ins-choice'],
-      hint: 'With no claims you only pay the premium. Which premium is smaller?' });
-    if (k === 2) { const a = pa + 500, b = pb + 1000;
-      return flq({ sub: 'Pick a deductible', body, ask: 'In a year with ONE $3,000 claim, how much does Plan B cost you in all (premium + deductible)?', ans: dolAns(b), key: 'inc2' + pa + save, tags: ['ins-choice', 'ins-deduct'],
-        hint: `${fmtD(pb)} premium + ${fmtD(1000)} deductible. (Plan A would be ${fmtD(pa)} + $500 = ${fmtD(a)}.)` }); }
-    return flq({ sub: 'Pick a deductible', body, ask: 'Plan B’s deductible is $500 more. How many claim-free years of Plan B’s savings cover that $500?', ans: { ...numAns(500 / save, { post: ' years' }), show: String(500 / save) }, key: 'inc3' + pa + save, tags: ['ins-choice'],
-      hint: `Plan B saves ${fmtD(save)} a year. $500 ÷ ${fmtD(save)}.` });
-  },
-};
-GEN.insurance = flGen(INS_FORMS, IN, 3);
-
-/* ---------- Mortgage vs Rent (Gr 3–8; the head-to-head frame on Houses & Mortgages' machinery) ----------
-   Renting is paying to borrow a costume every Halloween: you had it, then you give it back. A mortgage is buying the costume
-   a piece at a time: each payment is part fee to the bank (INTEREST) and part a piece you KEEP (PRINCIPAL). Fair to both:
-   rent buys a place to live with no repairs, no property tax and the freedom to move. Mortgage numbers = MORT (FACT SHEET
-   $500,000 at 5% over 25 years, $2,908 a month, semi-annual compounding); rents are round story numbers. */
-const MORT10 = (() => { // after 10 years (120 payments) of MORT: balance, interest paid, principal paid
-  const P = 500000, r = Math.pow(1.025, 1 / 6) - 1, pay = P * r / (1 - Math.pow(1 + r, -300));
-  let b = P, int = 0; for (let m = 1; m <= 120; m++) { const i = b * r; int += i; b -= pay - i; }
-  return { bal: b, int, prin: P - b, paid: 120 * MORT.pay };
-})();
-const r1000 = v => Math.round(v / 1000) * 1000;
-const RVB_CONCEPTS = [ // [first rung, ask, right, wrongs, tag]
-  [0, 'You rent a costume every Halloween and give it back the next day. After 10 Halloweens, how many costumes do you own?', 'None: you had one each year, then gave it back', ['Ten', 'Five', 'One'], 'rvb-own'],
-  [0, 'You buy a costume a piece at a time: the mask, then the cape, then the boots. When the last piece is paid for, who owns it?', 'You do: all of it', ['The store', 'Nobody', 'Your friend'], 'rvb-own'],
-  [0, 'A family rents an apartment for 10 years. What do they own at the end?', 'None of the apartment, but they had a home to live in the whole time', ['Half of the apartment', 'The whole apartment', 'The landlord’s car'], 'rvb-own'],
-  [0, 'A family pays a mortgage for 10 years. What do they own at the end?', 'Part of the home: the part they have paid off', ['The whole home', 'Nothing at all', 'The bank'], 'rvb-own'],
-  [1, 'Each mortgage payment has two parts. What are they?', 'A fee to the bank (interest) and a piece of the home you keep (principal)', ['Rent and tax', 'Two fees to the bank', 'A tip and a gift'], 'rvb-split'],
-  [1, 'In a mortgage payment, which part do you keep?', 'The principal', ['The interest', 'Neither part', 'Both parts'], 'rvb-split'],
-  [2, 'Is renting “throwing money away”?', 'No: rent buys a place to live, with no repair bills or property tax, and you can move easily', ['Yes, always', 'Yes, unless you rent a castle', 'No, because renters own the building'], 'rvb-fair'],
-  [2, 'Which costs does a home owner pay that a renter does not?', 'Repairs, property tax and insurance on the building', ['Groceries', 'Their phone bill', 'Nothing: owners pay less for everything'], 'rvb-fair'],
-  [2, 'What does renting give you that owning does not?', 'Freedom to move easily, and no surprise repair bills', ['A piece of the home with every payment', 'A smaller grocery bill', 'Free furniture'], 'rvb-fair'],
-  [3, 'Which sentence is fair?', 'Each path builds something different: rent buys flexibility; a mortgage slowly buys a home', ['Renting is always throwing money away', 'Buying is always the better choice', 'Renting is always the better choice'], 'rvb-fair'],
-];
-const RVB_FORMS = [['story', 'costume', 'story'], ['story', 'costume', 'rentyear'], ['rentyear', 'payment', 'story', 'costume'], ['rentyear', 'payment', 'tenyears', 'story'],
-  ['tenyears', 'split', 'payment', 'story'], ['split', 'compare', 'tenyears', 'story']];
-const RVB_HINT = 'Rent pays to USE a home. A mortgage payment is part interest (the bank’s fee) and part principal (a piece of the home you keep).';
-const RB = {
-  story(r) {
-    const [, ask, right, wrongs, tag] = pick(RVB_CONCEPTS.filter(c => c[0] <= Math.min(r, 3)));
-    return flq({ sub: 'Mortgage vs rent', pic: ask.includes('costume') ? 'costume' : null, ask, ans: mcN(right, wrongs), key: 'rbs' + ask.slice(0, 30), tags: [tag], hint: RVB_HINT });
-  },
-  costume(r) { // the costume story with small numbers
-    if (chance(.5)) { const c = pick([5, 8, 10, 12, 15]), y = ri(3, 10);
-      return flq({ sub: 'The costume story', pic: 'costume', body: [`Renting a costume costs *${fmtD(c)}* each Halloween. You rent one for *${y}* Halloweens.`], ask: 'How much did you pay in all?', ans: dolAns(c * y), key: 'rbc0' + c + y, tags: ['rvb-rentsum', 'rvb-own'],
-        hint: `${y} × ${fmtD(c)}. And you own no costume at the end: each one went back.` }); }
-    const each = pick([5, 10]), n = pick([4, 5, 6, 8]), price = each * n;
-    return flq({ sub: 'The costume story', pic: 'costume', body: [`A costume costs *${fmtD(price)}*. You buy it a piece at a time: *${fmtD(each)}* each Halloween.`], ask: 'After how many Halloweens is the whole costume yours?',
-      ans: { ...numAns(n, { post: ' Halloweens' }), show: String(n) }, key: 'rbc1' + price + each, tags: ['rvb-own'], hint: `${fmtD(price)} ÷ ${fmtD(each)}.` });
-  },
-  rentyear(r) { // rent over a year, or over years (and $0 of the home owned)
-    const rent = r <= 1 ? pick([800, 1000, 1200, 1500]) : ri(15, 24) * 100, yrs = r <= 1 ? 1 : pick([1, 5, 10]);
-    if (r >= 3 && chance(.3)) return flq({ sub: 'Renting', body: [`The Lee family pays *${fmtD(rent)}* a month in {{rent}} for 10 years.`], ask: 'How much of the home do they own after 10 years?',
-      ans: mcN('None of it: rent pays to use a home, not to buy it', ['All of it', 'Half of it', `${fmtD(rent * 120)} of it`]), key: 'rbo' + rent, tags: ['rvb-own', 'rvb-rentsum'], hint: RVB_HINT });
-    return flq({ sub: 'Renting', body: [`The Lee family pays *${fmtD(rent)}* a month in {{rent}}.`], ask: yrs === 1 ? 'How much rent is that in one year?' : `How much rent is that over ${yrs} years?`,
-      ans: dolAns(rent * 12 * yrs), key: 'rby' + rent + yrs, tags: ['rvb-rentsum'], hint: yrs === 1 ? `12 months × ${fmtD(rent)}.` : `One year is 12 × ${fmtD(rent)} = ${fmtD(rent * 12)}. Then × ${yrs}.` });
-  },
-  payment(r) { // one payment, split into interest and principal
-    if (r <= 2) { const pay = pick([1000, 1500, 2000]), i = pay * pick([0.6, 0.7, 0.8]), p = pay - i, k = ri(0, 1);
-      const body = [`A {{mortgage}} payment of *${fmtD(pay)}* is split in two: *${fmtD(i)}* is {{interest}} (the bank’s fee) and the rest is {{principal}} (a piece of the home you keep).`];
-      if (k === 0) return flq({ sub: 'One payment, two parts', body, ask: 'How much of the payment do you keep as principal?', ans: dolAns(p), key: 'rbp0' + pay + i, tags: ['rvb-split'], hint: `${fmtD(pay)} − ${fmtD(i)}.` });
-      return flq({ sub: 'One payment, two parts', body, ask: 'Which part is bigger in this payment?', ans: mcN('The interest', ['The principal', 'They are the same']), key: 'rbp1' + pay + i, tags: ['rvb-split'],
-        hint: `Interest ${fmtD(i)}, principal ${fmtD(p)}. Early mortgage payments are mostly interest.` }); }
-    const y = pick(MORT.years), [i, p] = MORT.at[y], askP = chance(.5);
-    return flq({ sub: 'One payment, two parts', body: [`A *$500,000* {{mortgage}} at 5% over 25 years: *${fmtD(MORT.pay)}* a month.`, `In year ${y}, one payment holds *${fmtD(askP ? i : p)}* of ${askP ? 'interest' : 'principal'}.`],
-      ask: askP ? 'How much of that payment is principal, the part you keep?' : 'How much of that payment is interest, the bank’s fee?', ans: dolAns(askP ? p : i), key: 'rbp2' + y + askP, tags: ['rvb-split'],
-      hint: `The two parts add up to the payment: ${fmtD(MORT.pay)} − ${fmtD(askP ? i : p)}.` });
-  },
-  tenyears(r) { // 10 years of rent vs 10 years of mortgage payments (typed totals)
-    const k = ri(0, 1), rent = pick([1800, 1800, 1600, 2000, 2200]);
-    if (k === 0) return flq({ sub: '10 years of rent', body: [`Rent is *${fmtD(rent)}* a month. A family rents for *10 years*.`], ask: 'How much rent do they pay in all?', ans: dolAns(rent * 120), key: 'rbt0' + rent, tags: ['rvb-rentsum'],
-      hint: `${fmtD(rent)} × 12 months × 10 years = ${fmtD(rent)} × 120.` });
-    return flq({ sub: '10 years of mortgage', body: [`A *$500,000* mortgage costs *${fmtD(MORT.pay)}* a month. A family pays it for *10 years*.`], ask: 'How much do they pay in all?', ans: dolAns(MORT10.paid), key: 'rbt1', tags: ['rvb-paid'],
-      hint: `${fmtD(MORT.pay)} × 120 months.` });
-  },
-  split(r) { // the principal-vs-interest chart (the Houses & Mortgages drawing), and what 10 years builds
-    const k = ri(0, 3), body = [`A *$500,000* {{mortgage}} at 5% over 25 years: *${fmtD(MORT.pay)}* a month. Each bar is one payment, split into {{interest}} (red) and {{principal}} (green):`, splitSVG];
-    const paidS = fmtD(MORT10.paid), bal = r1000(MORT10.bal), int = r1000(MORT10.int), prin = r1000(MORT10.prin);
-    if (k === 0) return flq({ sub: 'Where the payments go', body, see: SPLIT_SEE, ask: 'Early payments are mostly which part?', ans: mcN('Interest: the bank’s fee', ['Principal: the part you keep', 'Half and half', 'Property tax']),
-      key: 'rbs0', tags: ['rvb-split'], hint: 'Look at the Year 1 bar: the red part is much bigger.' });
-    const body2 = [`A *$500,000* {{mortgage}} at 5% over 25 years: *${fmtD(MORT.pay)}* a month. After 10 years (120 payments) the family has paid *${paidS}*.`];
-    if (k === 1) return flq({ sub: 'After 10 years', body: body2, ask: 'About how much of the $500,000 do they still owe?', ans: amtMC(bal, [500000 - r1000(MORT10.paid), 250000, 500000, prin]), reveal: 'about ' + fmtD(bal), key: 'rbs1', tags: ['rvb-balance'],
-      hint: `Early payments are mostly interest, so only about ${fmtD(prin)} of the loan is paid off. $500,000 − ${fmtD(prin)}.` });
-    if (k === 2) return flq({ sub: 'After 10 years', body: [...body2, `They still owe about *${fmtD(bal)}*.`], ask: 'About how much of the home have they paid off: the principal they keep?', ans: amtMC(prin, [int, r1000(MORT10.paid), bal, 50000]), reveal: 'about ' + fmtD(prin),
-      key: 'rbs2', tags: ['rvb-balance', 'rvb-split'], hint: `$500,000 − about ${fmtD(bal)} still owed.` });
-    return flq({ sub: 'After 10 years', body: [...body2, `About *${fmtD(prin)}* of it paid off the loan.`], ask: 'About how much of what they paid was interest?', ans: amtMC(int, [prin, r1000(MORT10.paid), bal, 100000]), reveal: 'about ' + fmtD(int),
-      key: 'rbs3', tags: ['rvb-split'], hint: `What they paid minus the principal: ${paidS} − about ${fmtD(prin)}.` });
-  },
-  compare(r) { // head to head: what each path builds (not counting the down payment, property tax, repairs or price changes)
-    const k = ri(0, 2), diff = MORT.pay - 1800, prin = r1000(MORT10.prin);
-    const bars = () => barsSVG([{ x: 'Rent: paid', v: 216000, t: '$216,000', c: FLC.orange }, { x: 'Rent: kept', v: 0, t: '$0', c: FLC.orange },
-      { x: 'Mortgage: paid', v: MORT10.paid, t: fmtD(r1000(MORT10.paid)), c: FLC.blue }, { x: 'Mortgage: kept', v: MORT10.prin, t: 'about ' + fmtD(prin), c: FLC.green }], { bw: 84, gap: 26, h: 190, fs: 12, xfs: 11 });
-    const body = ['10 years, side by side. Rent: *$1,800* a month. Mortgage: *$500,000* at 5%, *$2,908* a month. (Not counting the down payment, property tax, repairs or price changes.)', bars];
-    const see = `Rent: $216,000 paid, $0 of a home kept. Mortgage: about ${fmtD(r1000(MORT10.paid))} paid, about ${fmtD(prin)} of the home paid off.`;
-    if (k === 0) return flq({ sub: 'Head to head', body, see, ask: 'How much more does the owner pay each month than the renter?', ans: dolAns(diff), key: 'rbh0', tags: ['rvb-fair'],
-      hint: `${fmtD(MORT.pay)} − $1,800.` });
-    if (k === 1) return flq({ sub: 'Head to head', body, see, ask: `The renter saves that ${fmtD(diff)} a month instead. What could it build?`, ans: mcN('Savings or investments, if the renter really saves it every month', ['Nothing: renting is throwing money away', 'A piece of the landlord’s home', 'A bigger rent bill']),
-      key: 'rbh1', tags: ['rvb-fair'], hint: 'Each path builds something: the owner builds a home a piece at a time; the renter can build savings with the difference.' });
-    return flq({ sub: 'Head to head', body, see, ask: 'After 10 years, what has each path built?', ans: mcN(`The owner has paid off about ${fmtD(prin)} of a home; the renter has had a home without repairs and can build savings`, ['The renter owns half the home', 'Both have built exactly the same', 'The owner owns the whole home']),
-      key: 'rbh2', tags: ['rvb-fair', 'rvb-balance'], hint: 'Read the "kept" bars, and remember what renting gives: no repairs, no property tax, freedom to move.' });
-  },
-};
-GEN.rentbuy = flGen(RVB_FORMS, RB, 3);
-
-/* ---------- Investing Deeper (Gr 5–8; builds on Stocks & Tickers, Charts and Buffett's Rules) ----------
-   (a) DIVERSIFICATION: one candy shop vs a basket of 500 shops (the index fund) · (b) DIVIDENDS REINVESTED: dividends buy
-   more shares, which pay more dividends (snowball bars with share counts; the price is held still in the story) ·
-   (c) TIME IN THE MARKET: same $ a month, one starts at 25, one at 35, at the game's scripted 6% a year ·
-   (d) FEES, ROUND 2: spot the fee (FACT SHEET: $10,000 at 6% for 30 years ≈ $56,100 at 0.08% vs ≈ $32,400 at 2%).
-   Risk honesty throughout: stocks can go down, the game's prices are scripted, real investing is slow and boring. */
-function shopsSVG(n, cols) { // a grid of n shops; the first one is closed (red with an X)
-  const rows = Math.ceil(n / cols), c = n > 50 ? 10 : 28, g = n > 50 ? 2 : 6, W = cols * (c + g) + g, H = rows * (c + g) + g;
-  let s = '';
-  for (let i = 0; i < n; i++) { const x = g + (i % cols) * (c + g), y = g + Math.floor(i / cols) * (c + g), shut = i === 0;
-    s += `<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="${n > 50 ? 1.5 : 4}" fill="${shut ? FLC.red : FLC.green}" stroke="${FLC.ink}" stroke-width="${n > 50 ? .8 : 2}"/>`;
-    if (shut && n <= 50) s += `<path d="M${x + 7} ${y + 7}L${x + c - 7} ${y + c - 7}M${x + c - 7} ${y + 7}L${x + 7} ${y + c - 7}" stroke="#fff" stroke-width="3.5"/>`; }
-  return SV(W, H, s, 'shops' + (n > 50 ? ' many' : ''));
-}
-const dripVals = (n, d, p, yrs) => { const v = [n]; for (let i = 1; i <= yrs; i++) v.push(v[i - 1] * (1 + d / p)); return v; };
-// two savers, $a a month ($12a a year, put in at the start of each year), scripted 6% a year, both measured at 65
-const saverAt65 = (a, from, to) => { let v = 0; for (let age = 25; age < 65; age++) { if (age >= from && age < to) v += 12 * a; v *= 1.06; } return v; };
-const r100 = v => Math.round(v / 100) * 100;
-const INV_CONCEPTS = [ // [first rung, ask, right, wrongs, tag]
-  [0, '“Don’t put all your eggs in one basket.” What does it mean for investing?', 'Spread your money over many companies, so one bad one can’t sink it all', ['Buy only one company you love', 'Keep all your money in eggs', 'Never invest at all'], 'inv-diverse'],
-  [0, 'Can the price of a stock or a fund go down?', 'Yes: prices go up and down, and sometimes fall a lot for a while', ['No, never', 'Only on weekends', 'Only for small companies'], 'inv-risk'],
-  [0, 'In this game, stock prices are scripted (written ahead of time). What about real life?', 'Real prices are not known ahead of time: nobody can promise what they will do', ['Real prices are scripted too', 'Real prices only go up', 'Real prices never change'], 'inv-risk'],
-  [0, 'What does it mean to reinvest your dividends?', 'Use them to buy more shares, which then pay more dividends', ['Spend them on candy', 'Give them back to the company', 'Pay your income tax with them'], 'inv-drip'],
-  [1, 'Real investing is slow and boring. Why is that a good thing?', 'Growth comes from years of patience, not from exciting quick trades', ['It means you will lose money', 'Boring investments never go down', 'It is not a good thing'], 'inv-risk'],
-  [1, 'A basket of 500 shops (an index fund) drops in a bad year. What usually happens over many years?', 'It wobbles, but the whole basket has usually grown back over time, with no promise', ['It always goes to $0', 'It is guaranteed to double every year', 'It never moves at all'], 'inv-risk'],
-  [2, 'Why does starting to invest early help so much?', 'Money put in early has more years to grow on its growth', ['Early money gets a higher price', 'Banks pay young people double', 'It doesn’t help at all'], 'inv-time'],
-];
-const INV_FORMS = [['basket', 'risk', 'drip', 'time', 'fees'], ['basket', 'drip', 'time', 'fees', 'risk'], ['drip', 'time', 'fees', 'basket', 'risk'], ['time', 'fees', 'drip', 'basket', 'risk']];
-const ID = {
-  risk(r) {
-    const [, ask, right, wrongs, tag] = pick(INV_CONCEPTS.filter(c => c[0] <= Math.min(r, 2)));
-    return flq({ sub: 'Investing, one level deeper', ask, ans: mcN(right, wrongs), key: 'idr' + ask.slice(0, 30), tags: [tag],
-      hint: 'Spread money over many companies, let dividends buy more shares, start early, keep fees low, and remember prices can go down.' });
-  },
-  basket(r) { // one shop vs the basket, when one company fails
-    if (r === 0) { const amt = pick([100, 200, 500]), n = 10, each = amt / n;
-      const body = [`Ava puts *${fmtD(amt)}* into ONE candy shop. Leo spreads *${fmtD(amt)}* over *10* shops: *${fmtD(each)}* in each.`, () => shopsSVG(10, 5), 'One shop closes, and its shares are worth *$0*. It is the shop Ava picked, and one of Leo’s ten.'];
-      if (chance(.5)) return flq({ sub: 'One basket or many?', body, see: '10 shops, one closed.', ask: 'Who still has most of their money?', ans: mcN('Leo', ['Ava', 'Neither of them']), key: 'idb0' + amt, tags: ['inv-diverse'],
-        hint: 'Ava had everything in the shop that closed. Leo had only one tenth of his money there.' });
-      return flq({ sub: 'One basket or many?', body, see: '10 shops, one closed.', ask: 'How much does Leo still have (if his other shops stay the same)?', ans: dolAns(amt - each), key: 'idb1' + amt, tags: ['inv-diverse'],
-        hint: `Leo loses only the ${fmtD(each)} in the closed shop: ${fmtD(amt)} − ${fmtD(each)}.` }); }
-    const amt = pick([1000, 2000, 5000]), each = amt / 500, k = ri(0, 2);
-    const body = [`Path 1: *${fmtD(amt)}* in ONE company. Path 2: *${fmtD(amt)}* in an {{index fund}} that holds *500* companies equally: *${fmtD(each)}* in each.`, () => shopsSVG(500, 25), 'One company fails, and its shares fall to *$0*. Both paths held it.'];
-    const see = '500 companies, one failed.';
-    if (k === 0) return flq({ sub: 'Diversification', body, see, ask: 'How much does Path 2 lose (if the other 499 stay the same)?', ans: dolAns(each), key: 'idb2' + amt, tags: ['inv-diverse'],
-      hint: `${fmtD(amt)} ÷ 500 companies = ${fmtD(each)} in each. Only one failed.` });
-    if (k === 1) return flq({ sub: 'Diversification', body, see, ask: 'How much is left in Path 1?', ans: dolAns(0), reveal: '$0', key: 'idb3' + amt, tags: ['inv-diverse'],
-      hint: 'Path 1 had all its money in the company that failed.' });
-    return flq({ sub: 'Diversification', body, see, ask: 'What does this show about the basket?', ans: mcN('One company can fail, but the basket wobbles and survives', ['The basket loses everything too', 'One company is always safer', 'Baskets never lose a cent']),
-      key: 'idb4', tags: ['inv-diverse', 'inv-risk'], hint: `Path 2 kept ${fmtD(amt - each)} of its ${fmtD(amt)}.` });
-  },
-  drip(r) { // dividends that buy more shares: the snowball with share counts (price held still)
-    const [n, d, p] = pick([[1000, 0.4, 10], [500, 0.5, 10], [2000, 0.8, 20], [1000, 1, 20]]), pc = Math.round(d / p * 100), yrs = 5, v = dripVals(n, d, p, yrs);
-    const show = x => fmtK(Math.round(x));
-    const body = [`You own *${fmtK(n)}* shares at *${fmtD(p)}* each. Each share pays a {{dividend}} of *${fmtD(d)}* a year (${pc}%), and every dividend buys more shares. (In this story the price stays ${fmtD(p)}.)`,
-      () => barsSVG(v.map((x, i) => ({ x: i ? 'Year ' + i : 'Start', v: x, t: show(x), c: FLC.blue })), { snow: true, bw: 58, gap: 14, fs: 12, max: v[yrs] * 1.02, cls: 'bars snowg' })];
-    const see = 'Shares: ' + v.map((x, i) => (i ? 'year ' + i : 'start') + ' about ' + show(x)).join(', ') + '.';
-    const k = r === 0 ? 0 : r === 1 ? ri(0, 1) : ri(0, 2);
-    if (k === 0) return flq({ sub: 'Dividends reinvested', body, see, ask: 'What happens to the number of shares each year?', ans: mcN('It grows a little more each year, because more shares pay more dividends', ['It grows by the same amount every year', 'It stays the same', 'It shrinks']),
-      key: 'idd0' + n + d, tags: ['inv-drip'], hint: `Year 1 adds ${show(v[1] - v[0])} shares; year 2 adds about ${show(v[2] - v[1])}. The new shares pay dividends too.` });
-    if (k === 1) { const y = ri(2, yrs);
-      return flq({ sub: 'Dividends reinvested', body, see, ask: `About how many shares after year ${y}?`, ans: mcN(show(v[y]) + ' shares', [...v.filter((_, i) => i !== y).map(x => show(x) + ' shares'), show(n + y * (v[1] - n)) + ' shares']),
-        reveal: 'about ' + show(v[y]) + ' shares', key: 'idd1' + n + d + y, tags: ['inv-drip'], hint: `Find the bar marked Year ${y}.` }); }
-    const ny = n * d / p;
-    return flq({ sub: 'Dividends reinvested', body, see, ask: 'How many new shares does the year-1 dividend buy?', ans: { ...numAns(ny, { post: ' shares' }), show: String(ny) }, key: 'idd2' + n + d, tags: ['inv-drip'],
-      hint: `Dividend: ${fmtK(n)} × ${fmtD(d)} = ${fmtD(n * d)}. Each share costs ${fmtD(p)}: ${fmtD(n * d)} ÷ ${fmtD(p)}.` });
-  },
-  time(r) { // two savers: one starts at 25 (and stops at 45), one starts at 35 (and keeps going to 65)
-    const a = pick([100, 200, 300]), [n1, n2] = take(NAMES, 2), both = r >= 3 && chance(.35);
-    const A = r100(saverAt65(a, 25, both ? 65 : 45)), B = r100(saverAt65(a, 35, 65)), inA = 12 * a * (both ? 40 : 20), inB = 12 * a * 30;
-    const body = [both ? `${n1} saves *${fmtD(a)}* a month from age 25 to 65. ${n2} saves the same *${fmtD(a)}* a month from age 35 to 65.`
-      : `${n1} saves *${fmtD(a)}* a month from age 25, then stops at 45 (20 years). ${n2} saves the same *${fmtD(a)}* a month from age 35 to 65 (30 years).`,
-    'Both grow at the game’s scripted *6%* a year.', () => barsSVG([{ x: n1, v: A, t: 'about ' + fmtD(A), c: FLC.green }, { x: n2, v: B, t: 'about ' + fmtD(B), c: FLC.orange }], { bw: 96, gap: 40, h: 170, fs: 12 })];
-    const see = `At 65: ${n1} about ${fmtD(A)}, ${n2} about ${fmtD(B)}.`;
-    const k = r === 0 ? 0 : r === 1 ? ri(0, 1) : ri(0, 3);
-    if (k === 0) return flq({ sub: 'Time in the market', body, see, ask: 'Who has more at 65?', ans: mcN(n1, [n2, 'They have the same']), key: 'idt0' + a + both, tags: ['inv-time'],
-      hint: `Read the bars. ${n1} started 10 years earlier, so ${n1}’s money had more years to grow.` });
-    if (k === 1) { const who = chance(.5);
-      return flq({ sub: 'Time in the market', body, see, ask: `How much did ${who ? n1 : n2} put in, in all?`, ans: dolAns(who ? inA : inB), key: 'idt1' + a + both + who, tags: ['inv-time'],
-        hint: `${fmtD(a)} a month is ${fmtD(12 * a)} a year, for ${(who ? inA : inB) / (12 * a)} years.` }); }
-    if (k === 2) return flq({ sub: 'Time in the market', body, see, ask: `About how much more does ${n1} have at 65?`, ans: amtMC(A - B, [inA - inB, inB - inA, A, B].filter(v => v > 0)), reveal: 'about ' + fmtD(A - B), key: 'idt2' + a + both, tags: ['inv-time'],
-      hint: `${fmtD(A)} − ${fmtD(B)}.` });
-    return flq({ sub: 'Time in the market', body, see, ask: both ? `${n1} put in ${fmtD(inA - inB)} more than ${n2}. Why is ${n1}’s pile so much bigger than that?` : `${n1} put in LESS money than ${n2}. Why does ${n1} still end with more?`,
-      ans: mcN(`${n1}’s early money had 10 more years to grow on its growth`, [`${n1} got a higher rate`, `${n2} took money out`, `${n1} picked better shops`]), key: 'idt3' + a + both, tags: ['inv-time'],
-      hint: `Same 6% for both. ${n1}’s first dollars grew for 40 years; ${n2}’s for 30.` });
-  },
-  fees(r) { // spot the fee: same fund, same growth, different fees
-    const amt = pick([10000, 20000, 5000]), g = amt * 0.06, fa = cents(amt * 0.0008), fb = amt * 0.02, ka = cents(amt + g - fa), kb = amt + g - fb, k = r === 0 ? ri(0, 1) : r === 1 ? ri(0, 2) : ri(1, 4);
-    const body = [`Two funds hold the same 500 companies and both grew *6%* this year before fees. Each started with *${fmtD(amt)}*.`, `Fund A ended with *${fmtD(ka)}*. Fund B ended with *${fmtD(kb)}*.`];
-    if (k === 0) return flq({ sub: 'Spot the fee', body, ask: 'Which fund charged the bigger fee?', ans: mcN('Fund B', ['Fund A', 'They charged the same']), key: 'idf0' + amt, tags: ['inv-fees'],
-      hint: 'Same companies, same growth. The fund that kept less took a bigger fee.' });
-    if (k === 1) return flq({ sub: 'Spot the fee', body, ask: 'How many dollars did Fund B’s fee take?', ans: dolAns(fb), key: 'idf1' + amt, tags: ['inv-fees'],
-      hint: `6% growth on ${fmtD(amt)} is ${fmtD(g)}, so the fund reached ${fmtD(amt + g)} before fees. ${fmtD(amt + g)} − ${fmtD(kb)}.` });
-    if (k === 2) return flq({ sub: 'Spot the fee', body: [`Fund B’s fee took *${fmtD(fb)}* of your *${fmtD(amt)}* this year.`], ask: 'What is its fee as a percent (its {{MER}})?', ans: { ...numAns(2, { post: '%' }), show: '2' }, key: 'idf2' + amt, tags: ['inv-fees'],
-      hint: `${fmtD(fb)} out of ${fmtD(amt)} is $${fb / (amt / 100)} for every $100.` });
-    if (k === 3) return flq({ sub: 'Fees over 30 years', body: ['*$10,000* for 30 years, growing about 6% a year before fees:', () => barsSVG([{ x: 'Fee 0.08%', v: 56100, t: '≈ $56,100', c: FLC.green }, { x: 'Fee 2%', v: 32400, t: '≈ $32,400', c: FLC.red }], { bw: 96, gap: 40, h: 170, fs: 13, xfs: 12 })],
-      see: 'After 30 years: about $56,100 with a 0.08% fee, about $32,400 with a 2% fee.', ask: 'About how much did the 2% fee cost over 30 years, compared with 0.08%?', ans: amtMC(23700, [192, 56100, 32400, 8000]), reveal: 'about $23,700', key: 'idf3', tags: ['inv-fees'],
-      hint: 'Read the two bars: about $56,100 − $32,400.' });
-    return flq({ sub: 'Spot the fee', body: [`Fund A’s yearly statement: started *${fmtD(amt)}* · growth before fees *+${fmtD(g)}* · management fee, MER 0.08% *−${fmtD(fa)}* · ended *${fmtD(ka)}*.`],
-      ask: 'Which line is the fee?', ans: mcN(`Management fee: −${fmtD(fa)}`, [`Growth before fees: +${fmtD(g)}`, `Started: ${fmtD(amt)}`, `Ended: ${fmtD(ka)}`]), key: 'idf4' + amt, tags: ['inv-fees'],
-      hint: 'A fee is taken out, so it has a minus sign. The MER is a fund’s yearly fee.' });
-  },
-};
-GEN.investdeep = flGen(INV_FORMS, ID, 5);
-
 /* ---------- teach on a miss: the English rule (definition + rule) for each Trends tag, and the money fact for each Financial
    Literacy tag (owner 2026-12-07). A question that ends wrong shows the line for its first tag that has one, unless its
    generator gives a sharper one built from the question itself (homophone meanings, the root's meaning, the child's pick).
@@ -8621,37 +8081,6 @@ const TEACH = {
   'buf-understand': 'Buffett buys businesses he understands, so he can judge if they will do well.', 'buf-mrmarket': 'Mr. Market’s mood swings change prices, not the business’s real value.',
   'buf-value': 'Price is what you pay; value is what you get.', 'buf-long': 'Great businesses grow over many years, so Buffett holds for the long term.',
   'buf-basket': 'For most people, a low-fee index fund (the whole basket) is the best choice.', 'buf-bet': 'Buffett bet $1 million that a cheap index fund would beat expensive experts over 10 years, and won.',
-  'brk-stairs': 'Tax is a staircase: each step has its own rate, and only the dollars ON a step pay that step’s rate.',
-  'brk-step': 'A dollar is on the first step whose top is that amount or more; higher steps take more of each dollar.',
-  'brk-never': 'Earning more never makes you poorer: only the new dollars pay the higher step’s rate, and you keep the rest.',
-  'brk-rate': 'A step’s rate is cents of each dollar on it: 14% means 14¢ of every $1.', 'brk-onestep': 'Tax on a step = the dollars on that step × its rate.',
-  'brk-twostep': 'Tax across steps = each step’s dollars × its own rate, added up.', 'brk-combined': 'Your next dollar pays the federal step’s rate plus the BC step’s rate.',
-  'brk-raise': 'A raise keeps (100% − your next-dollar rate) of every dollar: you always keep most of it.',
-  'brk-credit': 'Everyone’s first slice of income (the basic personal amount) is given back as a credit.',
-  'brk-return': 'Paycheques guess your tax all year; the tax return does the real math, so you get a refund or owe the rest.',
-  'cpp-what': 'CPP (Canada Pension Plan) comes off your pay now and pays you every month when you are older and stop working.',
-  'cpp-match': 'Your boss must put in the same amount of CPP as you do.', 'cpp-amt': 'CPP takes about $60 of every $1,000 you earn (5.95%).',
-  'cpp-calc': 'CPP is 5.95% of what you earn above the first $3,500, up to $74,600.', 'cpp-cpp2': 'CPP2 is a second, smaller slice: 4% of earnings from $74,600 to $85,000.',
-  'ei-what': 'EI (Employment Insurance) is a shared safety net: it pays you if you lose your job through no fault of your own.',
-  'ei-amt': 'EI takes about $16 of every $1,000 you earn (1.63%).', 'ei-calc': 'EI is 1.63% of what you earn, up to $68,900.', 'ei-boss': 'Your boss pays 1.4 times your EI.',
-  'pay-gross': 'Gross pay is the whole pay; net pay is what is left after tax, CPP and EI come off.', 'pay-net': 'What lands in your account = gross pay − income tax − CPP − EI.',
-  'pay-max': 'CPP and EI stop at a yearly maximum: earnings above the top are not counted.',
-  'ins-what': 'Insurance: many people each pay a little into one pot, so one person’s big problem gets paid for.',
-  'ins-pool': 'The pot is everyone’s small payments added together; only a few people need it each year.',
-  'ins-premium': 'The premium is what you pay every month or year to stay in the pot.', 'ins-deduct': 'The deductible is the part YOU pay first; insurance pays only what is above it.',
-  'ins-claim': 'A claim is asking your insurance to pay for something that happened.',
-  'ins-why': 'In BC car insurance is the law, and a mortgage lender requires home insurance to protect the home.',
-  'ins-choice': 'A higher deductible lowers the premium: you save every year, but pay more yourself when something happens.',
-  'rvb-own': 'Rent pays to use a home; mortgage payments slowly buy a home you keep.',
-  'rvb-split': 'Each mortgage payment is part interest (the bank’s fee) and part principal (the piece you keep).',
-  'rvb-rentsum': 'Rent adds up: monthly rent × 12 × years.', 'rvb-paid': 'Mortgage payments add up: monthly payment × 12 × years.',
-  'rvb-balance': 'Early mortgage payments are mostly interest, so the balance owed shrinks slowly at first.',
-  'rvb-fair': 'Neither path is wasted: rent buys flexibility with no repairs or property tax; a mortgage slowly buys a home.',
-  'inv-diverse': 'Spreading money over many companies means one failure costs only a small slice.',
-  'inv-drip': 'Reinvested dividends buy more shares, and those shares pay dividends too.',
-  'inv-time': 'Money invested early has more years to grow on its growth, so starting early wins.',
-  'inv-fees': 'A fee is taken every year, so a small fee keeps far more of your money over time.',
-  'inv-risk': 'Prices can go down; real investing is slow, patient and a bit boring, and that is the point.',
 };
 function teachByTag(q) {
   for (const t of q.tags || []) if (own(TEACH, t)) return TEACH[t];
@@ -8669,7 +8098,7 @@ const GLOSSARY = {
 need|Something you must have to live and stay healthy, like food or a warm coat.|jars
 want|Something nice to have that you can live without, like a toy or a treat.|jars
 goal|Something you are saving up for.|jars
-interest|Money paid for using money. A bank pays you interest on savings; you pay interest when you borrow.|interest,compound,credit,cars,houses,rentbuy
+interest|Money paid for using money. A bank pays you interest on savings; you pay interest when you borrow.|interest,compound,credit,cars,houses
 rate|How much interest is paid each year, as a percent. 5% a year means $5 for every $100.|interest
 loan|Money you borrow and must pay back, usually with interest.|interest,cars
 balance|How much money is in an account, or how much is still owed on a card.|credit,banking
@@ -8680,41 +8109,31 @@ credit score|A number from 300 to 900 that shows lenders how well you pay back w
 chequing|A bank account for everyday spending and paying bills.|banking
 savings|A bank account for money you keep, which often pays a little interest.|banking
 e-Transfer|Money sent from your bank account to someone else's, using their email or phone number.|banking
-fee|A charge for a service, like a bank plan or a fund.|banking,stocks,investdeep
+fee|A charge for a service, like a bank plan or a fund.|banking,stocks
 RESP|Registered Education Savings Plan: an account that saves for school after high school. The government adds a grant.|registered
 grant|Free money the government adds, which never has to be paid back.|registered
 TFSA|Tax-Free Savings Account: what your money earns inside it is never taxed.|registered
 RRSP|Registered Retirement Savings Plan: saves for when you stop working, and lowers your income tax now.|registered
 contribution room|How much you are still allowed to put into an account.|registered
 deduction|An amount taken off your income before tax is worked out, so less of it is taxed.|taxes
-tax credit|An amount taken straight off the tax you owe.|taxes,brackets
-tax return|The form you send each spring that works out the tax you really owed for the year.|taxes,brackets
-refund|Money paid back to you when too much tax was taken.|taxes,brackets
-tax bracket|One step of the tax stairs: a range of income taxed at its own rate.|brackets
-basic personal amount|A slice of income everyone can earn each year without paying income tax on it. It is given back as a tax credit.|brackets
-CPP|Canada Pension Plan: money that comes off each paycheque now and pays you every month when you are older and stop working.|cppei
-CPP2|A second, smaller CPP slice, taken only on earnings above $74,600.|cppei
-EI|Employment Insurance: money off each paycheque into a shared safety net that pays you if you lose your job through no fault of your own.|cppei
-net pay|The pay that lands in your account after tax, CPP and EI come off. Also called take-home pay.|cppei
-employer|The person or company you work for: your boss.|cppei
+tax credit|An amount taken straight off the tax you owe.|taxes
+tax return|The form you send each spring that works out the tax you really owed for the year.|taxes
+refund|Money paid back to you when too much tax was taken.|taxes
 down payment|The part of the price you pay yourself at the start. A loan covers the rest.|cars,houses
 lease|Paying to use a car for a set time, then giving it back.|cars
 budget|A plan for how much money you can spend each month.|cars
-mortgage|A loan to buy a home. The home is the promise that you will pay it back.|houses,rentbuy
-insurance|Paying a small amount so that a big loss, like a fire or a crash, gets paid for.|houses,insurance
-premium|The price you pay for insurance, or for an option.|houses,charts,insurance
-deductible|The part of a repair YOU pay first, before insurance pays the rest.|insurance
-principal|The money borrowed, not counting the interest. Paying it down is the part of the home you keep.|houses,rentbuy
-rent|Money paid to use a home (or a thing) that belongs to someone else.|rentbuy
+mortgage|A loan to buy a home. The home is the promise that you will pay it back.|houses
+insurance|Paying a small amount so that a big loss, like a fire or a crash, gets paid for.|houses
+premium|The price you pay for insurance, or for an option.|houses,charts
+principal|The money borrowed, not counting the interest.|houses
 term|How long a mortgage's rate and rules last before it is renewed, often 5 years.|houses
 property tax|A tax a home owner pays the city or town every year.|houses
 share|A small piece of a company that you can own.|stocks,charts,news
 profit|The money a company has left after paying all its costs.|stocks,charts
-dividend|Part of a company's profit paid out to the people who own its shares.|stocks,investdeep
-MER|Management expense ratio: a fund's yearly fee, as a percent of your money.|investdeep
+dividend|Part of a company's profit paid out to the people who own its shares.|stocks
 option|A deal that gives you the right, but not the duty, to buy or sell shares at a set price.|charts
 headline|The big title at the top of a news story.|news
-index fund|One fund that owns small pieces of many companies at once, for a low fee.|buffett,investdeep`,
+index fund|One fund that owns small pieces of many companies at once, for a low fee.|buffett`,
   english: `vowel|The letters a, e, i, o and u (and sometimes y).|lettersounds
 rhyme|Words rhyme when they end with the same sound, like cat and hat.|rhyming
 opposite|A word that means the reverse, like hot and cold.|vocabulary
@@ -9259,7 +8678,7 @@ SCREENS.question = () => {
     const W = qmain.clientWidth * (land ? 0.62 : 0.94) - 30, nt = tileBtns.length;
     if (q.ans.parts) { // word tiles wrap into as many rows as they need; shrink until the whole block fits its share of the screen
       // word tiles take the full width and up to 60% of the height, so they stay big enough for a finger on a phone
-      let H = qmain.clientHeight * 0.6, WW = Math.min(qmain.clientWidth * 0.94 - 30, anscol.getBoundingClientRect().right - qmain.getBoundingClientRect().left - 60);
+      let H = qmain.clientHeight * (scr.classList.contains('squeeze') ? 0.4 : 0.6), WW = Math.min(qmain.clientWidth * 0.94 - 30, anscol.getBoundingClientRect().right - qmain.getBoundingClientRect().left - 60);
       // ordered steps on a short landscape screen: the boxes go in two columns and the block keeps to the right, so the question has the left side
       const short = q.ans.steps && land && qmain.clientHeight < 420;
       tileWrap.classList.toggle('short', short);
@@ -9280,6 +8699,8 @@ SCREENS.question = () => {
   }
   function fit() {
     qin.style.top = qin.style.position = '';
+    // the parents' tour gave its caption a strip of this screen (a phone on its side): a pad too tall for what is left steps down to its smallest size
+    if (S.demo && !UI.padK && boxes && scr.querySelector('.tspacer') && keypad.offsetHeight > qmain.clientHeight) sizePad(0);
     if (q && q.passage) return fitRead();
     if (wordEl) return fitWords();
     if (spotEl) return fitSpots();
@@ -9291,8 +8712,10 @@ SCREENS.question = () => {
       // an open number pad (not moved by the child) keeps its strip on the left: the question fits to its right, never under it
       const kl = boxes && UI.keypadOn && !UI.padPos ? parseFloat(getComputedStyle(scr).getPropertyValue('--mx')) + 20 + keypad.offsetWidth - qarea.offsetLeft : 0;
       const side = kl ? `0 ${anscol.offsetWidth + 20}px 0 ${Math.max(kl, anscol.offsetWidth + 20)}px` : `0 ${anscol.offsetWidth + 20}px`, below = `0 0 ${anscol.offsetHeight + 12}px ${Math.max(0, kl)}px`;
-      f = fitIn(side);
-      if (fitIn(below) <= f + 0.5) fitIn(side); else f = parseFloat(qin.style.fontSize);
+      // (side margins wider than the screen leave the question no room at all: then only the bottom margin is tried)
+      const sideOk = Math.max(kl, anscol.offsetWidth + 20) + anscol.offsetWidth + 20 < qmain.clientWidth - 40;
+      f = sideOk ? fitIn(side) : 0;
+      if (sideOk && fitIn(below) <= f + 0.5) fitIn(side); else f = fitIn(below);
       // a list of sentence choices (or the money tray) is wide: the question may then also sit to its left, if that lets it be bigger
       if ((choicesEl && choicesEl.kind === 'long') || payWrap || (tileWrap && tileWrap.classList.contains('short'))) { const best = qin.style.padding || qarea.style.padding, fb = fitIn(`0 ${anscol.offsetWidth + 20}px 0 0`); if (fb > f + 0.5) f = fb; else { qarea.style.padding = best; f = fitIn(best); } }
     } else {
@@ -9313,7 +8736,11 @@ SCREENS.question = () => {
     const m = qmain.getBoundingClientRect(), kw = keypad.offsetWidth, kh = keypad.offsetHeight;
     if (!kw) return 0;
     const rel = r => [r.left - m.left, r.top - m.top, r.right - m.left, r.bottom - m.top];
+    // the tour's demo question keeps room for the answer's Clear (it appears after a wrong try), so the pad never half-hides it
+    const clr = S.demo && clearAns && clearAns.hidden && (state === 'answer' || state === 'wrong');
+    if (clr) { clearAns.style.visibility = 'hidden'; clearAns.hidden = false; }
     const answer = [...anscol.children].filter(c => !c.hidden && c.offsetWidth).map(c => rel(c.getBoundingClientRect()));
+    if (clr) { clearAns.hidden = true; clearAns.style.visibility = ''; }
     const qr = rel(qin.getBoundingClientRect());
     const lines = [], tw = document.createTreeWalker(qin, NodeFilter.SHOW_TEXT), rng = document.createRange();
     while (tw.nextNode()) if (tw.currentNode.textContent.trim()) { rng.selectNodeContents(tw.currentNode); for (const r of rng.getClientRects()) if (r.width && r.height) lines.push(rel(r)); }
@@ -9338,6 +8765,7 @@ SCREENS.question = () => {
   function render() {
     q = S.demo ? S.demo() : makeQuestion(S.g, S.types, S.seen, S.n / S.total, S.total - S.n);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
+    scr.classList.remove('squeeze', 'squeeze2');
     boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = payWrap = counterEl = wallBtns = jarBtns = jarItem = null;
     jarSelItem = false; jarSelJar = null;
     title.textContent = gradeName(S.grade) + ' · ' + TYPE_NAME[q.type];
@@ -10028,15 +9456,24 @@ SCREENS.question = () => {
   function offScreen() {
     const H = innerHeight, W = innerWidth, qr = qin.getBoundingClientRect();
     if (qr.top < -1 || (qr.height && qr.bottom > H + 1) || qr.height < 12 || parseFloat(getComputedStyle(qin).fontSize) < 13) return true; // the question must stay readable
+    if (!note.hidden && !note.classList.contains('srnote')) { const nr = note.getBoundingClientRect(); if (nr.bottom > H + 1 || nr.top < -1 || nr.right > W + 1 || nr.left < -1) return true; } // and the note, the why included
     return [...scr.querySelectorAll('button')].some(b => { if (!b.offsetParent || b.closest('.keypad') || getComputedStyle(b).visibility === 'hidden') return false;
       const r = b.getBoundingClientRect(); return r.bottom > H + 1 || r.top < -1 || r.right > W + 1; });
   }
+  /* A phone on its side (844×390) is too short for some reveals: there, and only when something would fall off, the reveal
+     squeezes before anything is dropped (owner 2026-12-08: the teach line, the answer and Next are always all on screen):
+     the note moves up beside Next, then the reveal block tightens (smaller type, less spacing), then tighter still. */
   function fitNote() {
     const over = offScreen;
     note.style.fontSize = '';
     if (!over()) return;
+    if (innerWidth > innerHeight && innerHeight < 500) {
+      if (note.parentNode === anscol && !done.hidden) { done.parentNode.prepend(note); fit(); }
+      for (const c of ['squeeze', 'squeeze2']) if (over()) { scr.classList.add(c); fit(); }
+    }
     let f = parseFloat(getComputedStyle(note).fontSize);
-    while (over() && f > 13) { f -= 1; note.style.fontSize = f + 'px'; fit(); }
+    const floor = scr.classList.contains('squeeze') ? 11 : 13;
+    while (over() && f > floor) { f -= 1; note.style.fontSize = f + 'px'; fit(); }
     const wrote = [...note.childNodes].find(n => n.nodeType === 3 && n.textContent.startsWith('You wrote'));
     if (over() && wrote) { wrote.remove(); fit(); }
     const t = note.querySelector('.teach');
@@ -10190,6 +9627,8 @@ SCREENS.question = () => {
     e.preventDefault();
   };
   scr._resize = () => { sizeInk(); fit(); };
+  // the tour's Next on its demo question: the same entry and Done a parent's own taps make
+  if (S.demo) scr._demoSolve = () => { if (state !== 'answer' && state !== 'wrong') return; clearAll(); [...String(q.ans.v)].forEach(typeChar); submit(); };
   scr._mount = () => { setPad(UI.keypadOn); render(); sizeInk(); requestAnimationFrame(fit); };
   return scr;
 };
@@ -10537,30 +9976,55 @@ function pasteCode() {
    ============================================================ */
 const TOUR_STEPS = 7;
 const tourRow = i => () => cur.querySelectorAll('.set .srow')[i]; // Settings rows: Music, Sound effects, Set size, Wrong answer, Pencil
+const tourMath = () => [...cur.querySelectorAll('.subjcard')].find(b => b.textContent === TOPIC_NAMES.math);
+const tourTool = n => () => cur.querySelector(`.toolbar .btn:nth-child(${n})`); // Dashboard, Calendar, Settings
+// the Math menu as the script has it: Kindergarten, and the question types the parent has picked so far (changed: re-draw it)
+const tourMenu = types => () => {
+  const P = UI.pick.math, want = types.join();
+  if (UI.gi === 0 && P.touched && P.types && [...P.types].sort().join() === want) return false;
+  UI.gi = 0; UI.pick.math = { types: new Set(types), touched: true };
+  return true;
+};
+/* Each beat: sec = where you are (the card's label), screen, at = the outlined part, text = its one line.
+   act = the real control that does this beat's job: tapping it advances the tour exactly as Next does (owner 2026-12-08).
+     nav: it opens another screen, so the tour opens that screen itself, the same way for the tap and for Next;
+     otherwise the tap goes through to the control, and Next taps that same control; 'answer' = type the answer and press Done.
+   Only the act control can be touched; a beat without one keeps Next only. prep() puts the screen in the beat's own state
+   (true = it had to change it, so the screen is drawn again): Back and Next land on the same state however you got there.
+   The first beat on each screen says where the tour has arrived. */
 const TOUR_BEATS = [
-  { step: 1, screen: 'title', at: '.btn.giant', text: 'Tap Start, then pick a subject —' },
-  { step: 1, screen: 'subjects', at: '.subjgrid', text: 'Math, English, Financial Literacy or Science.' },
-  { step: 2, screen: 'mathMenu', at: '.grades', text: 'Pick a grade on the left,' },
-  { step: 2, screen: 'mathMenu', at: '.types', text: 'tap the question types you want,' },
-  { step: 2, screen: 'mathMenu', at: '.btn.start', text: 'then hit the big Start.' },
-  { step: 3, screen: 'question', at: ['.anscol', '.keypad:not(.off)'], text: 'Your child answers here.', answer: true, pen: false },
-  { step: 3, screen: 'question', at: '.labbtn[aria-label="Draw"]', text: 'Draw lets them work it out on screen,', pen: false },
-  { step: 3, screen: 'question', at: '.labbtn[aria-label^="Clear"]', text: 'Clear wipes the drawing.', pen: true },
-  { step: 3, screen: 'question', at: '.kphead', text: 'The number pad can be dragged,', pad: true },
-  { step: 3, screen: 'question', at: '.kpsize', text: 'resized,', pad: true },
-  { step: 3, screen: 'question', at: '.kpx', text: 'or closed.', pad: true },
-  { step: 3, screen: 'question', at: '.hintpill', text: 'Stuck? The Hint button always helps.' },
-  { step: 4, screen: 'dashboard', at: '.dhero', text: 'See how they’re doing —' },
-  { step: 4, screen: 'dashboard', at: '.stat', text: 'how many they got right and wrong.' },
-  { step: 5, screen: 'trends', at: '.trends', text: 'Every question they got wrong is saved here,' },
-  { step: 5, screen: 'trends', at: '.tgroup', text: 'grouped so you can see the patterns.', open: true },
-  { step: 6, screen: 'calendar', at: '.calscroll', text: 'Each day shows their score.' },
-  { step: 6, screen: 'calendar', at: '.detail', text: 'Tap a day to see that day’s questions.' },
-  { step: 7, screen: 'settings', at: tourRow(0), text: 'Music,' },
-  { step: 7, screen: 'settings', at: tourRow(3), text: 'how many tries before the answer is shown,' },
-  { step: 7, screen: 'settings', at: tourRow(2), text: 'and how many questions per set —' },
-  { step: 7, screen: 'settings', at: '.set .sec', text: 'it’s all in Settings.' },
-  { step: 7, screen: 'settings', at: null, text: 'That’s everything — hand it over and let them play!' }];
+  { step: 1, sec: 'Main Menu', screen: 'title', at: '.btn.giant', act: '.btn.giant', nav: true, text: 'This is the start screen: tap Start,' },
+  { step: 1, sec: 'Main Menu', screen: 'subjects', at: '.subjgrid', text: 'This is the Main Menu: pick a subject —' },
+  { step: 1, sec: 'Main Menu', screen: 'subjects', at: '.subjgrid', act: tourMath, nav: true, text: 'Math, English, Financial Literacy or Science.' },
+  { step: 2, sec: 'Set up a game', screen: 'mathMenu', at: '.grades > :first-child', act: '.grades > :first-child', prep: tourMenu([]), text: 'This is the Math menu: pick a grade,' },
+  { step: 2, sec: 'Set up a game', screen: 'mathMenu', at: '.types [data-t="addition"]', act: '.types [data-t="addition"]', prep: tourMenu([]), text: 'tap the question types you want,' },
+  { step: 2, sec: 'Set up a game', screen: 'mathMenu', at: '.btn.start', act: '.btn.start', nav: true, prep: tourMenu(['addition']), text: 'then hit the big Start.' },
+  { step: 3, sec: 'The game', screen: 'question', at: ['.anscol', '.keypad:not(.off):not([hidden])'], act: 'answer', prep: () => true, text: 'This is the game: your child answers here.', pen: false },
+  { step: 3, sec: 'The game', screen: 'question', at: '.labbtn[aria-label="Draw"]', act: '.labbtn[aria-label="Draw"]', text: 'Draw lets them work it out on screen,', pen: false },
+  { step: 3, sec: 'The game', screen: 'question', at: '.labbtn[aria-label^="Clear"]', act: '.labbtn[aria-label^="Clear"]', text: 'Clear wipes the drawing.', pen: true },
+  { step: 3, sec: 'The game', screen: 'question', at: '.kphead', text: 'The number pad can be dragged,', pad: true },
+  { step: 3, sec: 'The game', screen: 'question', at: '.kpsize', text: 'resized,', pad: true },
+  { step: 3, sec: 'The game', screen: 'question', at: '.kpx', act: '.kpx', text: 'or closed.', pad: true },
+  { step: 3, sec: 'The game', screen: 'question', at: '.hintpill', text: 'Stuck? The Hint button always helps.' },
+  { step: 4, sec: 'Main Menu', screen: 'subjects', at: tourTool(1), act: tourTool(1), nav: true, text: 'Back on the Main Menu: tap Dashboard.' },
+  { step: 4, sec: 'Dashboard', screen: 'dashboard', at: '.dhero', text: 'This is the Dashboard: how they’re doing —' },
+  { step: 4, sec: 'Dashboard', screen: 'dashboard', at: '.stat', text: 'how many they got right and wrong.' },
+  { step: 5, sec: 'Dashboard', screen: 'dashboard', at: '.trendsbtn', act: '.trendsbtn', nav: true, text: 'Tap Trends to see what they missed.' },
+  { step: 5, sec: 'Trends', screen: 'trends', at: '.trends', text: 'This is Trends: every miss is saved here,' },
+  { step: 5, sec: 'Trends', screen: 'trends', at: '.tgroup', text: 'grouped so you can see the patterns.', open: true },
+  { step: 6, sec: 'Main Menu', screen: 'subjects', at: tourTool(2), act: tourTool(2), nav: true, text: 'Back on the Main Menu: tap Calendar.' },
+  { step: 6, sec: 'Calendar', screen: 'calendar', at: '.calscroll', text: 'And this is the Calendar: each day’s score.' },
+  { step: 6, sec: 'Calendar', screen: 'calendar', at: '.detail', text: 'Tap a day to see that day’s questions.' },
+  { step: 7, sec: 'Main Menu', screen: 'subjects', at: tourTool(3), act: tourTool(3), nav: true, text: 'Back on the Main Menu: tap Settings.' },
+  { step: 7, sec: 'Settings', screen: 'settings', at: tourRow(0), text: 'And here are the Settings: Music,' },
+  { step: 7, sec: 'Settings', screen: 'settings', at: tourRow(3), text: 'how many tries before the answer is shown,' },
+  { step: 7, sec: 'Settings', screen: 'settings', at: tourRow(2), text: 'and how many questions per set —' },
+  { step: 7, sec: 'Settings', screen: 'settings', at: '.set .sec', text: 'it’s all in Settings.' },
+  { step: 7, sec: 'Settings', screen: 'settings', at: null, text: 'That’s everything — hand it over and let them play!' }];
+// on the game step the question, the answer box and Done (and the pad, when open) stay in plain view beside every caption
+const TOUR_KEEP = { question: ['.qin', '.anscol', '.keypad:not(.off):not([hidden])'] };
+// and the card stays off the top bar there too, whose buttons the next beats outline: so the card keeps one place for the whole step
+const TOUR_CLEAR = { question: ['header.top'] };
 // the one scripted question: identical on every run, quick to get right
 function tourQuestion() {
   return { type: 'addition', key: 'tour', tags: [], text: '2 + 3', reveal: '5', ans: numAns(5),
@@ -10582,95 +10046,134 @@ const tourDemoUI = () => ({ gi: 0, pick: { math: { types: null, touched: false }
 function swapIn(target, obj) { for (const k of Object.keys(target)) delete target[k]; Object.assign(target, obj); }
 // what each screen needs before the tour shows it
 function tourPrep(name) {
-  if (name === 'question') UI.session = { s: 'math', g: 0, grade: 'K', types: ['addition'], n: 0, correct: 0, total: 1, seen: new Set(), demo: tourQuestion };
+  if (name === 'question') { // a fresh, unanswered demo question with the pad open where it opens by itself
+    UI.session = { s: 'math', g: 0, grade: 'K', types: ['addition'], n: 0, correct: 0, total: 1, seen: new Set(), demo: tourQuestion };
+    UI.keypadOn = true; delete UI.padPos; delete UI.padK;
+  }
   if (name === 'dashboard') Object.assign(UI.dash, { range: 'pick', from: dayKey(), to: dayKey() }); // today: the question just answered
   if (name === 'trends') Object.assign(UI.dash, { range: 'week', from: null, to: null });
 }
 
 let tourEl = null;
 const TU = {}; // the tour's overlay parts
+const SVGNS = 'http://www.w3.org/2000/svg';
 function tourStart() {
   if (TOUR.on) return;
   glHide(); if (openModal) openModal();
-  Object.assign(TOUR, { on: true, db: { ...DB }, ui: { ...UI }, i: -1, answered: false, last: '' });
+  Object.assign(TOUR, { on: true, db: { ...DB }, ui: { ...UI }, i: -1, last: '', dock: null, self: false });
   Object.assign(DB, tourDemoDB(DB.settings));
   swapIn(UI, tourDemoUI());
   TU.blk = [0, 1, 2, 3].map(() => h('div', { class: 'tblk' }));
-  TU.ring = h('div', { class: 'tring', 'aria-hidden': 'true' });
-  TU.dim = h('div', { class: 'tdim', 'aria-hidden': 'true' });
+  TU.rings = [0, 1].map(() => h('div', { class: 'tring', 'aria-hidden': 'true', hidden: true })); // one outline per part (the answer beat has two: the answer and the pad)
+  // the dim: the whole screen but the outlined part and what must stay in view (the question on the game step)
+  TU.dim = document.createElementNS(SVGNS, 'svg'); TU.dim.setAttribute('class', 'tdim'); TU.dim.setAttribute('aria-hidden', 'true');
+  TU.dim.innerHTML = '<defs><mask id="tmask" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#fff"/><path fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#tmask)"/>';
+  TU.hole = TU.dim.querySelector('path');
+  TU.sec = h('span', { class: 'tsec' });
   TU.cnt = h('span', { class: 'tcnt' });
   TU.cap = h('p', { class: 'tcap', 'aria-live': 'polite' });
   TU.back = h('button', { class: 'btn white sm', onclick: () => tourGo(TOUR.i - 1) }, '← Back');
   TU.next = h('button', { class: 'btn sm', onclick: tourNext }, 'Next →');
   TU.card = h('div', { class: 'tcard', role: 'dialog', 'aria-label': 'How to Play — for Parents' },
-    h('div', { class: 'thead' }, TU.cnt, h('button', { class: 'btn white icon tx', 'aria-label': 'Exit the tour', title: 'Exit the tour', onclick: tourEnd }, '×')),
+    h('div', { class: 'tmeta' }, TU.sec, TU.cnt), h('button', { class: 'btn white icon tx', 'aria-label': 'Exit the tour', title: 'Exit the tour', onclick: tourEnd }, '×'),
     TU.cap, h('div', { class: 'tacts' }, TU.back, TU.next));
-  tourEl = h('div', { class: 'tour' }, ...TU.blk, TU.dim, TU.ring, TU.card);
+  TU.spacer = h('div', { class: 'tspacer', 'aria-hidden': 'true' });
+  tourEl = h('div', { class: 'tour' }, ...TU.blk, TU.dim, ...TU.rings, TU.card);
   document.body.append(tourEl);
   addEventListener('keydown', tourKey, true);
-  addEventListener('resize', tourFitCap);
+  addEventListener('resize', tourResize);
+  document.addEventListener('click', tourClick, true);
   tourGo(0);
   TOUR.raf = requestAnimationFrame(tourFrame);
 }
 function tourEnd() {
   if (!TOUR.on) return;
   cancelAnimationFrame(TOUR.raf);
-  removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourFitCap);
+  removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourResize);
+  document.removeEventListener('click', tourClick, true);
+  tourUndock();
   tourEl.remove(); tourEl = null; app.inert = false;
   glHide(); if (openModal) openModal();
   Object.assign(DB, TOUR.db); swapIn(UI, TOUR.ui); // the family's own objects, exactly as they were
   TOUR.on = false; TOUR.db = TOUR.ui = null;
   go('subjects');
 }
+const tourAct = b => !b.act || b.act === 'answer' ? null : typeof b.act === 'function' ? b.act() : cur.querySelector(b.act);
+// Next: on a beat with an action, do that action (so Next and the tap land on the same state); otherwise just move on
 function tourNext() {
   const b = TOUR_BEATS[TOUR.i];
-  if (b.answer && !TOUR.answered) return;
-  if (TOUR.i === TOUR_BEATS.length - 1) tourEnd(); else tourGo(TOUR.i + 1);
+  if (b.act === 'answer') { if (cur._demoSolve) cur._demoSolve(); return; } // the answer goes in and Done is pressed: the tour moves on from there
+  if (b.act && !b.nav) { const el = tourAct(b); if (el) { el.click(); return; } }
+  tourAdvance();
 }
-// the demo question was answered (right: the demo allows as many tries as it takes)
+function tourAdvance() { if (TOUR.i === TOUR_BEATS.length - 1) tourEnd(); else tourGo(TOUR.i + 1); }
+// a tap during the tour: only the beat's own control works; screen-opening controls are opened by the tour itself
+function tourClick(e) {
+  if (!TOUR.on || TOUR.self || tourEl.contains(e.target) || !app.contains(e.target)) return;
+  const b = TOUR_BEATS[TOUR.i];
+  if (b.act === 'answer' && cur && e.target.closest && e.target.closest('.anscol, .keypad')) return;
+  const el = tourAct(b);
+  if (!el || !el.contains(e.target)) { e.preventDefault(); e.stopPropagation(); return; }
+  if (b.nav) { e.preventDefault(); e.stopPropagation(); tourAdvance(); return; }
+  const i = TOUR.i; // the control does its job first, then the tour moves on
+  setTimeout(() => { if (TOUR.on && TOUR.i === i) tourAdvance(); });
+}
+// the demo question was answered right (the demo allows as many tries as it takes): that is the answer beat's action
 function tourAnswered() {
-  if (!TOUR.on) return;
-  TOUR.answered = true;
-  if (TOUR_BEATS[TOUR.i].answer) { tourCard(); TU.next.focus({ preventScroll: true }); }
+  if (TOUR.on && TOUR_BEATS[TOUR.i].act === 'answer') tourAdvance();
 }
 function tourGo(i) {
   if (i < 0 || i >= TOUR_BEATS.length) return;
   const b = TOUR_BEATS[i];
   TOUR.i = i;
   app.inert = false; // set-up taps below must reach the screen
-  if (curName !== b.screen) { tourPrep(b.screen); go(b.screen); }
+  TOUR.self = true;
+  const fresh = curName !== b.screen, redo = b.prep && b.prep();
+  if (fresh || redo) { tourUndock(); tourPrep(b.screen); go(b.screen); }
   const btn = sel => cur.querySelector(sel);
   if (b.pen != null) { const p = btn('.labbtn[aria-label="Draw"]'); if (p && (p.getAttribute('aria-pressed') === 'true') !== b.pen) p.click(); }
   if (b.pad && !UI.keypadOn) { const k = btn('[aria-label="Show or hide the number pad"]'); if (k) k.click(); }
   if (b.open) { const r = btn('.trow'); if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }
-  app.inert = !b.answer; // only the demo answer can be touched; everything else is show-and-tell
+  TOUR.self = false;
+  app.inert = !b.act; // a beat without an action is show-and-tell: nothing on the screen takes a tap or a key
   tourCard();
   requestAnimationFrame(() => { const t = tourTargets(b)[0]; if (t) tourReveal(t); });
-  if (b.answer && !TOUR.answered) { if (document.activeElement && tourEl.contains(document.activeElement)) document.activeElement.blur(); }
+  if (b.act === 'answer') { if (document.activeElement && tourEl.contains(document.activeElement)) document.activeElement.blur(); }
   else TU.next.focus({ preventScroll: true });
 }
 function tourCard() {
-  const b = TOUR_BEATS[TOUR.i], gated = b.answer && !TOUR.answered, last = TOUR.i === TOUR_BEATS.length - 1;
+  const b = TOUR_BEATS[TOUR.i], last = TOUR.i === TOUR_BEATS.length - 1;
+  TU.sec.textContent = b.sec;
   TU.cnt.textContent = `Step ${b.step} of ${TOUR_STEPS}`;
   TU.cap.textContent = b.text;
   TU.back.disabled = TOUR.i === 0;
-  TU.next.disabled = gated;
-  TU.next.textContent = last ? 'Done' : gated ? 'Answer it to go on' : 'Next →';
+  TU.next.textContent = last ? 'Done' : 'Next →';
   TU.card.classList.toggle('final', !b.at);
   TOUR.last = '';
   tourFitCap();
 }
+// a phone on its side: the card is one row (label, line, buttons), so the screen keeps its height
+function tourResize() { tourUndock(); tourFitCap(); }
 // one line, always: the caption steps down in size before it would wrap
 function tourFitCap() {
   if (!TOUR.on) return;
+  TU.card.classList.toggle('row', innerHeight < 500 && innerWidth >= 600 && !!TOUR_BEATS[TOUR.i].at);
   let f = 18; TU.cap.style.fontSize = f + 'px';
   while (TU.cap.scrollWidth > TU.cap.clientWidth + 1 && f > 12) { f -= 0.5; TU.cap.style.fontSize = f + 'px'; }
   TOUR.last = '';
 }
-function tourTargets(b) {
-  if (!b.at || !cur) return [];
-  if (typeof b.at === 'function') return [b.at()].filter(Boolean);
-  return [].concat(b.at).map(s => cur.querySelector(s)).filter(Boolean);
+function tourTargets(b, key = 'at') {
+  const at = b[key];
+  if (!at || !cur) return [];
+  if (typeof at === 'function') return [at()].filter(Boolean);
+  return [].concat(at).map(s => cur.querySelector(s)).filter(Boolean);
+}
+function tourPane(el) {
+  for (let p = el.parentElement; p && p !== cur; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p.getBoundingClientRect();
+  }
+  return null;
 }
 // bring the outlined part into view inside its own scrolling panel (the tour itself never scrolls)
 function tourReveal(el) {
@@ -10684,52 +10187,84 @@ function tourReveal(el) {
     }
   }
 }
-// every frame: the outline follows its part (screens slide in, panels scroll), the card sits beside it, clear of it
+/* No room for the card anywhere clear of what it explains: the screen gives the card a strip of its own, and its parts
+   re-flow into the rest (the game: a strip under the top bar, so the answer corner and the pad keep their place at the
+   bottom; any other screen: the bottom edge). The strip stays for the rest of the visit to that screen. */
+function tourDock() {
+  const pill = curName === 'question' && cur.querySelector('.pillrow');
+  if (pill) { // the card goes over the question count, so the question keeps all the height it can
+    TU.spacer.style.height = Math.max(0, TU.card.offsetHeight + 16 - pill.offsetHeight) + 'px';
+    pill.after(TU.spacer);
+  } else { TU.spacer.style.height = TU.card.offsetHeight + 16 + 'px'; cur.append(TU.spacer); }
+  TOUR.dock = cur;
+  if (cur._resize) cur._resize();
+}
+function tourUndock() {
+  if (!TOUR.dock) return;
+  TU.spacer.remove();
+  const d = TOUR.dock; TOUR.dock = null;
+  if (d === cur && d._resize) d._resize();
+}
+const tourBox = els => els.map(el => el.getBoundingClientRect()).filter(q => q.width || q.height)
+  .reduce((r, q) => r ? { l: Math.min(r.l, q.left), t: Math.min(r.t, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom }, null);
+// every frame: the outline follows its part (screens slide in, panels scroll), the card sits clear of it
 function tourFrame() {
   if (!TOUR.on) return;
   TOUR.raf = requestAnimationFrame(tourFrame);
   const b = TOUR_BEATS[TOUR.i], vw = innerWidth, vh = innerHeight, P = 6;
-  let r = null;
-  for (const el of tourTargets(b)) {
-    const q = el.getBoundingClientRect();
-    if (!q.width && !q.height) continue;
-    r = r ? { l: Math.min(r.l, q.left), t: Math.min(r.t, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom };
-  }
-  if (r) r = { l: Math.max(4, r.l - P), t: Math.max(4, r.t - P), r: Math.min(vw - 4, r.r + P), b: Math.min(vh - 4, r.b + P) };
+  if (TOUR.dock && TOUR.dock !== cur) TOUR.dock = null, TU.spacer.remove(); // the screen it was on has gone
+  const rs = tourTargets(b).map(el => {
+    let q = tourBox([el]); if (!q) return null;
+    const pane = tourPane(el); // a part taller than its scrolling panel: the outline is the part you can see
+    if (pane) q = { l: Math.max(q.l, pane.left), t: Math.max(q.t, pane.top), r: Math.min(q.r, pane.right), b: Math.min(q.b, pane.bottom) };
+    return { l: Math.max(4, q.l - P), t: Math.max(4, q.t - P), r: Math.min(vw - 4, q.r + P), b: Math.min(vh - 4, q.b + P) };
+  }).filter(Boolean);
+  const r = rs.length ? rs.reduce((u, q) => ({ l: Math.min(u.l, q.l), t: Math.min(u.t, q.t), r: Math.max(u.r, q.r), b: Math.max(u.b, q.b) })) : null;
+  const keep = b.at && cur ? (TOUR_KEEP[curName] || []).map(s => cur.querySelector(s)).filter(Boolean).map(el => tourBox([el])).filter(Boolean) : [];
+  const actEl = b.act === 'answer' ? null : tourAct(b), act = b.act === 'answer' ? r : actEl && tourBox([actEl]);
   const cw = TU.card.offsetWidth, ch = TU.card.offsetHeight;
-  const key = [TOUR.i, vw, vh, cw, ch, r && [r.l, r.t, r.r, r.b].map(Math.round)].join();
+  const key = [TOUR.i, vw, vh, cw, ch, !!TOUR.dock, ...[r, act, ...rs, ...keep].map(q => q && [q.l, q.t, q.r, q.b].map(Math.round))].join();
   if (key === TOUR.last) return;
   TOUR.last = key;
-  TU.ring.hidden = !r; TU.dim.hidden = !!r;
-  if (r) Object.assign(TU.ring.style, { left: r.l + 'px', top: r.t + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' });
-  // the card: below the part, else above it, else beside it; a part too big for any of those gets the spot that covers least of it
+  TU.rings.forEach((el, i) => { const q = rs[i]; el.hidden = !q; if (q) Object.assign(el.style, { left: q.l + 'px', top: q.t + 'px', width: q.r - q.l + 'px', height: q.b - q.t + 'px' }); });
+  const rect = q => `M${q.l},${q.t}H${q.r}V${q.b}H${q.l}Z`;
+  TU.dim.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  TU.hole.setAttribute('d', rs.map(rect).join('') + keep.map(q => rect({ l: q.l - 4, t: q.t - 4, r: q.r + 4, b: q.b + 4 })).join(''));
+  // the card: beside the part (below, above, right, left), else any clear spot, else a strip of its own
   const G = 10, M = 8;
   let x, y;
   if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+  else if (TOUR.dock) { const top = TU.spacer.previousElementSibling, s = TU.spacer.getBoundingClientRect(); x = (vw - cw) / 2; y = top && top.classList.contains('pillrow') ? top.getBoundingClientRect().top + 8 : s.top + 8; }
   else {
-    const cx = Math.max(M, Math.min(vw - cw - M, (r.l + r.r) / 2 - cw / 2)), cy = Math.max(M, Math.min(vh - ch - M, (r.t + r.b) / 2 - ch / 2));
-    const X = [cx, M, vw - cw - M, (vw - cw) / 2], Y = [vh - ch - M, M, (vh - ch) / 2]; // the bottom edge first: tops of lists matter most
-    const spots = [[cx, r.b + G], [cx, r.t - G - ch], [r.r + G, cy], [r.l - G - cw, cy], ...Y.flatMap(yy => X.map(xx => [xx, yy]))]
-      .filter(([a, c]) => a >= M - .5 && c >= M - .5 && a + cw <= vw - M + .5 && c + ch <= vh - M + .5);
-    const over = ([a, c], t) => Math.max(0, Math.min(a + cw, r.r) - Math.max(a, r.l)) * Math.max(0, Math.min(c + ch, r.b) - Math.max(c, t));
-    const cover = sp => over(sp, r.t) + 10 * (over(sp, r.t) - over(sp, Math.min(r.b, r.t + 64))); // hiding the top of a part (its first item) costs most
-    [x, y] = spots.reduce((best, sp) => cover(sp) < cover(best) ? sp : best, spots[0] || [cx, vh - ch - M]);
-    if (over([x, y], r.t) > cw * ch * 0.15) [x, y] = [cx, vh - ch - M]; // it covers the part anyway: the bottom edge, where lists end
+    // judged where the screen will settle (it may still be sliding in), so the choice does not flicker
+    const dy = cur.getBoundingClientRect().top, off = q => ({ l: q.l, t: q.t - dy, r: q.r, b: q.b - dy });
+    const R = off(r), avoid = [...rs.map(off), ...keep.map(off), ...(TOUR_CLEAR[curName] || []).map(q => tourBox([cur.querySelector(q)].filter(Boolean))).filter(Boolean).map(off)];
+    const cx = Math.max(M, Math.min(vw - cw - M, (R.l + R.r) / 2 - cw / 2)), cy = Math.max(M, Math.min(vh - ch - M, (R.t + R.b) / 2 - ch / 2));
+    const X = [cx, M, vw - cw - M, (vw - cw) / 2], Y = [];
+    for (let yy = M; yy <= vh - ch - M; yy += 16) Y.push(yy);
+    Y.push(vh - ch - M);
+    const clear = ([a, c]) => a >= M - .5 && c >= M - .5 && a + cw <= vw - M + .5 && c + ch <= vh - M + .5 &&
+      avoid.every(q => a + cw + G <= q.l || a >= q.r + G || c + ch + G <= q.t || c >= q.b + G);
+    const near = [[cx, R.b + G], [cx, R.t - G - ch], [R.r + G, cy], [R.l - G - cw, cy]];
+    const far = X.flatMap(xx => Y.map(yy => [xx, yy])).sort((p, q) => Math.abs(p[1] - cy) - Math.abs(q[1] - cy));
+    const spot = near.find(clear) || far.find(clear);
+    if (!spot) { tourDock(); TOUR.last = ''; return; }
+    [x, y] = [spot[0], spot[1] + dy];
   }
   Object.assign(TU.card.style, { left: Math.round(x) + 'px', top: Math.round(y) + 'px' });
-  // taps: blocked everywhere except, on the answer beat, inside the outlined answer (the card stays above all of it)
-  const hole = b.answer && r ? r : { l: 0, t: 0, r: 0, b: 0 };
+  // taps: blocked everywhere except on the beat's own control (on the answer beat: the answer and the pad)
   const box = (el, l, t, w, h) => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
-  if (!b.answer || !r) { box(TU.blk[0], 0, 0, vw, vh); [1, 2, 3].forEach(i => box(TU.blk[i], 0, 0, 0, 0)); }
+  if (!act) { box(TU.blk[0], 0, 0, vw, vh); [1, 2, 3].forEach(i => box(TU.blk[i], 0, 0, 0, 0)); }
   else {
-    box(TU.blk[0], 0, 0, vw, hole.t); box(TU.blk[1], 0, hole.b, vw, vh - hole.b);
-    box(TU.blk[2], 0, hole.t, hole.l, hole.b - hole.t); box(TU.blk[3], hole.r, hole.t, vw - hole.r, hole.b - hole.t);
+    const o = { l: Math.max(0, act.l), t: Math.max(0, act.t), r: Math.min(vw, act.r), b: Math.min(vh, act.b) };
+    box(TU.blk[0], 0, 0, vw, o.t); box(TU.blk[1], 0, o.b, vw, vh - o.b);
+    box(TU.blk[2], 0, o.t, o.l, o.b - o.t); box(TU.blk[3], o.r, o.t, vw - o.r, o.b - o.t);
   }
 }
 function tourKey(e) {
   if (!TOUR.on) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); return; }
-  if (TOUR_BEATS[TOUR.i].answer && !tourEl.contains(e.target)) return; // the parent is typing the answer
+  if (TOUR_BEATS[TOUR.i].act === 'answer' && !tourEl.contains(e.target)) return; // the parent is typing the answer
   e.stopPropagation(); // the screen underneath never gets a key during the tour
   if (e.key === 'ArrowRight') { e.preventDefault(); tourNext(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(TOUR.i - 1); }
