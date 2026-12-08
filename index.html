@@ -678,6 +678,21 @@ textarea.code{width:100%;min-height:110px;font:600 14px/1.4 ui-monospace,Menlo,C
 }
 .flpic{width:2.4em;height:2.4em}
 .flpic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+
+/* ---------- How to Play — for Parents: the Main Menu button and the guided tour ---------- */
+.howrow{flex:none;display:flex;justify-content:flex-end;width:100%;max-width:1040px;margin:12px auto 0}
+.howbtn{font-size:15px;min-height:40px;padding:.35em .9em;border-radius:12px}
+.tour{position:fixed;inset:0;z-index:90;pointer-events:none}
+.tour .tblk{position:fixed;pointer-events:auto}
+.tour .tdim{position:fixed;inset:0;background:rgba(9,16,38,.62)}
+.tour .tring{position:fixed;border:3px dashed #ffd23f;border-radius:14px;box-shadow:0 0 0 200vmax rgba(9,16,38,.62);pointer-events:none}
+.tour .tcard{position:fixed;pointer-events:auto;width:min(440px,calc(100vw - 24px));background:#fff;border:2px solid var(--blue);border-radius:18px;padding:8px 12px 12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.tour .thead{display:flex;align-items:center;justify-content:space-between}
+.tour .tcnt{font-size:14px;font-weight:850;color:var(--blue);font-variant-numeric:tabular-nums}
+.tour .btn.tx{width:36px;height:36px;font-size:22px;line-height:1;border-radius:10px}
+.tour .tcap{margin:4px 0 12px;white-space:nowrap;overflow:hidden;font-weight:800;font-size:18px;line-height:1.3;color:var(--ink)}
+.tour .tacts{display:flex;justify-content:space-between;gap:10px}
+.tour .tacts .btn{min-width:6.5em}
 </style>
 </head>
 <body>
@@ -907,6 +922,7 @@ defTags('buffett', [['buf-understand', 'Buy what you understand'], ['buf-mrmarke
   ['buf-basket', 'Buy the whole basket'], ['buf-bet', 'The $1 million bet']]);
 /* ---------------- storage: localStorage only. Counts for every answer; one small record per first-try miss (Trends) ---------------- */
 const KEY = 'levelUpQuest.v1';
+const TOUR = { on: false };
 // the four subjects in build order (SPEC, final form 2026-12-05): Science is last and holds Coding and Body & Fitness
 const TOPICS = ['math', 'english', 'finlit', 'science'];
 const TOPIC_NAMES = { math: 'Mathematics', english: 'English', finlit: 'Financial Literacy', science: 'Science' };
@@ -987,7 +1003,8 @@ const DB = (() => {
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
   return { name: cleanName(raw && raw.name), settings: cleanSettings(raw && raw.settings), stats: cleanStats(raw && raw.stats), resume: cleanResumes(raw && raw.resume), misses: cleanMisses(raw && raw.misses) };
 })();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
+// the parents' tour (TOUR, near the end) plays on demo data and never writes
+function save() { if (TOUR.on) return; try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage full or blocked: play on */ } }
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function record(topic, grade, right) {
   const t = ((DB.stats[dayKey()] ||= {})[topic] ||= {});
@@ -2289,7 +2306,9 @@ GEN.sightwords = (g, pos) => {
    Every pictured word carries its word class (hand-checked), shown as a quiet cue under "Spell the word.":
    n naming word · v action word · adj describing word · col colour word · num number word.
    Size and quality words (SP_COMPARE) are drawn as a contrast pair; colour words show images/colour-<word>.png once
-   it exists. Words no still picture can pin (actions or abstracts with a same-length rival) use the sentence form. ---------- */
+   it exists. Words no still picture can pin (actions or abstracts with a same-length rival) use the sentence form.
+   RIVAL-PROOF TILES (owner 2026-12-07): "~rival" after the tags names a word the picture could also mean (cup ~mug).
+   The dealt tiles (all the word's letters plus the decoys) never hold the letters to spell a listed rival. ---------- */
 const SPELL_SRC = [
 `@cat:n cvc
 @dog:n cvc
@@ -2298,12 +2317,12 @@ const SPELL_SRC = [
 @sun:n cvc
 @hat:n cvc
 @bed:n cvc
-@cup:n cvc
+@cup:n cvc ~mug
 @hen:n cvc
 @box:n cvc
 @fox:n cvc
 @bug:n cvc
-@jam:n cvc
+@jam:n cvc ~jar
 @mop:n cvc
 @net:n cvc
 @pen:n cvc
@@ -2317,14 +2336,14 @@ const SPELL_SRC = [
 @big:adj cvc
 @hot:adj cvc
 @wet:adj cvc
-@run:v cvc
+@run:v cvc ~jog
 @sit:v cvc
 @hop:v cvc
 @fan:n cvc
-@van:n cvc
+@van:n cvc ~car
 @mud:n cvc
 @leg:n cvc
-@rug:n cvc
+@rug:n cvc ~mat
 @web:n cvc`,
 `@duck:n ck
 @frog:n blend
@@ -2344,21 +2363,21 @@ const SPELL_SRC = [
 @nest:n blend
 @hand:n blend
 @jump:v blend
-@snack:n blend ck
+@snack:n blend ck ~lunch
 @black:col blend ck
 @truck:n blend ck
 @sock:n ck
 @kick:v ck
-@neck:n ck
+@neck:n ck ~head
 @rock:n ck
 @bell:n ll
 @doll:n ll
 @hill:n ll
 @shell:n dig ll
-@smell:v blend ll
+@smell:v blend ll ~sniff
 miss ll|I ___ my grandma when she goes home.
-@puff:n ll
-@ship:n dig
+@puff:n ll ~cloud
+@ship:n dig ~boat
 @chin:n dig
 @chop:v dig
 @lunch:n dig
@@ -2370,7 +2389,7 @@ think dig|I ___ it will rain today.`,
 @train:n team
 @sheep:n team
 @tree:n team
-@boat:n team
+@boat:n team ~ship
 @spoon:n team
 @grapes:n sile
 @bike:n sile
@@ -2379,7 +2398,7 @@ think dig|I ___ it will rain today.`,
 @rope:n sile
 @cube:n sile
 @game:n sile
-@lake:n sile
+@lake:n sile ~pond
 @nine:num sile
 @smile:n sile blend
 @bone:n sile
@@ -2387,22 +2406,22 @@ hope sile|I ___ you feel better soon.
 @flute:n sile blend
 @rain:n team
 @mail:n team
-@paint:n team
+@paint:n team ~brush
 @snail:n team
-@feet:n team
+@feet:n team ~toes
 @green:col team
 @seed:n team
 @sleep:v team
-@team:n team
+@team:n team ~kids
 @beach:n team
 @coat:n team
 @road:n team
 @soap:n team
-@toast:n team
+@toast:n team ~bread
 @snow:n team
 @play:v team
 @moon:n team
-@food:n team
+@food:n team ~meal
 @queen:n team`,
 `@rocket:n syl2
 @candle:n syl2
@@ -2433,12 +2452,12 @@ sight ight|The plane flew out of ___ behind the clouds.
 @summer:n syl2
 @yellow:col syl2
 @monkey:n syl2
-@sister:n syl2
+@sister:n syl2 ~friend
 @hockey:n syl2
 @mitten:n syl2
 @pumpkin:n syl2
 @birthday:n syl2
-@dinner:n syl2
+@dinner:n syl2 ~supper
 @button:n syl2`,
 `@dinosaur:n multi
 @elephant:n multi
@@ -2454,11 +2473,11 @@ sight ight|The plane flew out of ___ behind the clouds.
 centre soft ca|We put the cake in the ___ of the table.
 @pencil:n soft syl2
 @fence:n soft
-@space:n soft
+@space:n soft ~stars
 @juice:n soft
 @giant:adj soft
 page soft|Turn to the next ___ of the book.
-@cage:n soft
+@cage:n soft ~bird
 @large:adj soft
 @orange:n soft
 @giraffe:n soft
@@ -2470,11 +2489,11 @@ danger soft|The sign warned us of ___ on the thin ice.
 @cereal:n soft
 @village:n soft
 @bridge:n soft
-@colour:n ca
+@colour:n ca ~clouds
 @favourite:adj ca multi
 @neighbour:n ca`,
-`@hopping:v dbl suf
-@running:v dbl suf
+`@hopping:v dbl suf ~jumping
+@running:v dbl suf ~jogging
 @swimming:v dbl suf
 stopped dbl suf|The bus ___ at the corner.
 planned dbl suf|We ___ a trip to the mountains.
@@ -2486,7 +2505,7 @@ dropped dbl suf|Oops! I ___ my ice cream on the floor.
 @travelling:v dbl suf ca
 cancelled dbl suf ca|The game was ___ because of rain.
 hoping suf|I am ___ for a snow day.
-@making:v suf
+@making:v suf ~colour
 happiness suf|Her face was full of ___.
 careful suf|Be ___ with the scissors.
 quickly suf|The rabbit ran ___.
@@ -2588,7 +2607,9 @@ independent long|A cat is a very ___ pet.`];
 const SPELL = SPELL_SRC.map(src => src.split('\n').map(line => {
   const [head, sentence] = line.split('|'), [w0, ...tags] = head.trim().split(' ');
   const pic = w0[0] === '@', [word, cls] = (pic ? w0.slice(1) : w0).split(':');
-  return { word, pic, cls: cls || null, sentence: sentence || null, tags: tags.map(t => 'sp-' + t) };
+  // "~rival": a word the picture could also be read as (owner 2026-12-07); the tile pool must never let the child spell it
+  return { word, pic, cls: cls || null, sentence: sentence || null, tags: tags.filter(t => t[0] !== '~').map(t => 'sp-' + t),
+    rivals: tags.filter(t => t[0] === '~').map(t => t.slice(1)) };
 }));
 // the word-class cue, in kid words (owner 2026-12-07); numbers have their own cue, like colours
 const SP_CLASS = { n: 'It is a naming word — a person, place or thing.', v: 'It is an action word.', adj: 'It is a describing word.',
@@ -2626,17 +2647,30 @@ const SP_TIP = [['sp-ca', 'Canadian spelling! Watch for -our (colour), -re (cent
   ['sp-syl2', 'Clap it out: two beats. Spell one beat at a time.'], ['sp-long', 'Break it into chunks and spell one chunk at a time.'],
   ['sp-cvc', 'Say it slowly: three sounds. The middle one is a vowel (a, e, i, o, u).']];
 // decoy tiles: letters a child might reach for instead of one in the word, never one that would spell another real word in the boxes
-function decoys(w, n) {
+// and never, with the word's own letters, a pool that could spell one of the word's rivals (re-drawn, never dealt fewer)
+function decoys(w, n, rivals = []) {
   const c = new Set();
   for (const ch of w) { letterCands(ch).forEach(x => c.add(x)); if (VOWELS.includes(ch)) [...VOWELS].forEach(x => c.add(x)); }
   const ok = [...c].filter(d => !w.includes(d) && /^[a-z]$/.test(d) && ![...w].some((_, i) => isReal(w.slice(0, i) + d + w.slice(i + 1))));
-  return take(ok, n);
+  if (!rivals.length) return take(ok, n);
+  const safe = ds => !rivals.some(r => canSpell(r, w + ds.join('')));
+  for (let i = 0; i < 60; i++) { const ds = take(ok, n); if (safe(ds)) return ds; }
+  const all = combos(ok, Math.min(n, ok.length)).filter(safe); // the random draws kept failing: pick from every safe set
+  return all.length ? pick(all) : take(ok.filter(d => safe([d])), n); // no safe full set: only safe letters (never happens in the bank)
 }
+// can word be spelled from the letters of pool? (each pool letter used once: "mug" needs one m, one u, one g)
+function canSpell(word, pool) {
+  const have = {};
+  for (const ch of pool) have[ch] = (have[ch] || 0) + 1;
+  for (const ch of word) if (!have[ch]--) return false;
+  return true;
+}
+function combos(a, k) { return k === 0 ? [[]] : a.flatMap((x, i) => combos(a.slice(i + 1), k - 1).map(c => [x, ...c])); }
 GEN.spelling = (g, pos) => {
   const bank = SPELL[g], from = g && chance(0.25) ? SPELL[g - 1] : bank; // a quarter of each set reviews the grade below
   const pics = from.filter(e => e.pic), e = pics.length && chance(0.5) ? pick(pics) : pick(from);
   const w = e.word, given = e.pic ? 0 : 1;
-  const extra = decoys(w, g === 0 ? ri(0, 1) : g <= 2 ? 1 : 2);
+  const extra = decoys(w, g === 0 ? ri(0, 1) : g <= 2 ? 1 : 2, e.rivals);
   let tiles;
   do tiles = shuffle([...w.slice(given), ...extra]); while (tiles.join('') === w.slice(given) && w.length - given > 1);
   const tip = SP_TIP.find(([t]) => e.tags.includes(t));
@@ -8273,7 +8307,8 @@ SCREENS.subjects = () => {
     : h('div', { class: 'subjcard soon', 'aria-disabled': 'true' }, h('span', null, TOPIC_NAMES[t]), h('small', null, 'Coming soon'));
   return h('div', { class: 'screen' },
     topBar(null, 'Pick a Subject'),
-    h('main', { class: 'body subjbody' }, h('div', { class: 'subjgrid' }, TOPICS.map(card))),
+    h('main', { class: 'body subjbody' }, h('div', { class: 'subjgrid' }, TOPICS.map(card)),
+      h('div', { class: 'howrow' }, h('button', { class: 'btn white howbtn', onclick: tourStart }, 'How to Play \u2014 for Parents'))),
     toolbar());
 };
 
@@ -8392,7 +8427,7 @@ function cleanSandbox(raw) {
 }
 const SB = {
   load() { let raw = null; try { raw = JSON.parse(localStorage.getItem(SB_KEY) || 'null'); } catch (e) { raw = null; } return cleanSandbox(raw) || sbFresh(0); },
-  save(st) { try { localStorage.setItem(SB_KEY, JSON.stringify(st)); } catch (e) { /* storage full or blocked: play on */ } },
+  save(st) { if (TOUR.on) return; try { localStorage.setItem(SB_KEY, JSON.stringify(st)); } catch (e) { /* storage full or blocked: play on */ } },
 };
 const sbPrice = (st, id, m = st.m) => SB_SEASONS[st.s].cos.find(c => c[0] === id)[3][m];
 const sbWorth = (st, m = st.m) => st.cash + Object.entries(st.hold).reduce((a, [id, n]) => a + n * sbPrice(st, id, m), 0);
@@ -8701,7 +8736,7 @@ SCREENS.question = () => {
 
   /* ---- build one question ---- */
   function render() {
-    q = makeQuestion(S.g, S.types, S.seen, S.n / S.total, S.total - S.n);
+    q = S.demo ? S.demo() : makeQuestion(S.g, S.types, S.seen, S.n / S.total, S.total - S.n);
     attempts = 0; state = 'answer'; active = 0; selSign = selSlot = null;
     boxes = slots = choiceBtns = choicesEl = tboxes = tileBtns = tileWrap = wordBtns = wordEl = spotEl = payWrap = counterEl = wallBtns = jarBtns = jarItem = null;
     jarSelItem = false; jarSelJar = null;
@@ -9409,10 +9444,10 @@ SCREENS.question = () => {
   }
 
   /* ---- checking ---- */
-  const triesAllowed = () => DB.settings.retries === -1 ? Infinity : DB.settings.retries;
+  const triesAllowed = () => S.demo || DB.settings.retries === -1 ? Infinity : DB.settings.retries; // the demo always ends right, as its story says
   // the first attempt is the one that counts; the place is kept so Back can pick the set up again at the next question
   function scoreFirst(ok, what) {
-    if (attempts) return;
+    if (attempts || S.demo) return; // the tour's demo question is never scored
     record(S.s, S.grade, ok); if (ok) S.correct++; else recordMiss(S.s, S.grade, q, what);
     DB.resume[S.s] = S.n + 1 < S.total ? { g: S.g, types: S.types.slice(), n: S.n + 1, correct: S.correct, total: S.total } : null; save();
   }
@@ -9501,6 +9536,7 @@ SCREENS.question = () => {
     return (q.ans.pre || '') + values.map((v, i) => (i ? q.ans.seps[i - 1] : '') + v).join('') + (q.ans.post || '');
   }
   function next() {
+    if (S.demo) { tourAnswered(); return; } // the tour's one question stays on screen: the tour moves on, not the set
     S.n++;
     if (S.n >= S.total) go('results'); else render();
   }
@@ -9887,6 +9923,216 @@ function pasteCode() {
     h('div', { class: 'acts' }, h('button', { class: 'btn white', onclick: () => close() }, 'Cancel'),
       h('button', { class: 'btn', onclick: () => { try { importCode(ta.value); close(); go(curName); } catch (e) { err.textContent = e.message; } } }, 'Import')));
   close = modal(card);
+}
+
+/* ============================================================
+   How to Play — for Parents (owner design 2026-12-07): a guided tour, opened from the Main Menu.
+   The screen dims, the part being explained gets a dashed outline, and a caption card beside it says one short line,
+   with "Step n of 7", Back / Next and ✕ on every step. Show-and-tell: it walks the real screens in a fixed order.
+   DEMO ONLY: while it runs, DB and UI hold a small fixed example (the child's own data is set aside: never shown, never
+   mixed in), save() writes nothing, and the one scripted Kindergarten question is never scored. Leaving the tour, from
+   any step, puts the very same DB and UI objects back, so the saved state is untouched byte for byte.
+   An owner caption is longer than one line on a phone, so each is told in beats, one clause per beat, each beat
+   outlining the part its words name; the beats of a step read together as the owner's sentence.
+   ============================================================ */
+const TOUR_STEPS = 7;
+const tourRow = i => () => cur.querySelectorAll('.set .srow')[i]; // Settings rows: Music, Sound effects, Set size, Wrong answer, Pencil
+const TOUR_BEATS = [
+  { step: 1, screen: 'title', at: '.btn.giant', text: 'Tap Start, then pick a subject —' },
+  { step: 1, screen: 'subjects', at: '.subjgrid', text: 'Math, English, Financial Literacy or Science.' },
+  { step: 2, screen: 'mathMenu', at: '.grades', text: 'Pick a grade on the left,' },
+  { step: 2, screen: 'mathMenu', at: '.types', text: 'tap the question types you want,' },
+  { step: 2, screen: 'mathMenu', at: '.btn.start', text: 'then hit the big Start.' },
+  { step: 3, screen: 'question', at: ['.anscol', '.keypad:not(.off)'], text: 'Your child answers here.', answer: true, pen: false },
+  { step: 3, screen: 'question', at: '.labbtn[aria-label="Draw"]', text: 'Draw lets them work it out on screen,', pen: false },
+  { step: 3, screen: 'question', at: '.labbtn[aria-label^="Clear"]', text: 'Clear wipes the drawing.', pen: true },
+  { step: 3, screen: 'question', at: '.kphead', text: 'The number pad can be dragged,', pad: true },
+  { step: 3, screen: 'question', at: '.kpsize', text: 'resized,', pad: true },
+  { step: 3, screen: 'question', at: '.kpx', text: 'or closed.', pad: true },
+  { step: 3, screen: 'question', at: '.hintpill', text: 'Stuck? The Hint button always helps.' },
+  { step: 4, screen: 'dashboard', at: '.dhero', text: 'See how they’re doing —' },
+  { step: 4, screen: 'dashboard', at: '.stat', text: 'how many they got right and wrong.' },
+  { step: 5, screen: 'trends', at: '.trends', text: 'Every question they got wrong is saved here,' },
+  { step: 5, screen: 'trends', at: '.tgroup', text: 'grouped so you can see the patterns.', open: true },
+  { step: 6, screen: 'calendar', at: '.calscroll', text: 'Each day shows their score.' },
+  { step: 6, screen: 'calendar', at: '.detail', text: 'Tap a day to see that day’s questions.' },
+  { step: 7, screen: 'settings', at: tourRow(0), text: 'Music,' },
+  { step: 7, screen: 'settings', at: tourRow(3), text: 'how many tries before the answer is shown,' },
+  { step: 7, screen: 'settings', at: tourRow(2), text: 'and how many questions per set —' },
+  { step: 7, screen: 'settings', at: '.set .sec', text: 'it’s all in Settings.' },
+  { step: 7, screen: 'settings', at: null, text: 'That’s everything — hand it over and let them play!' }];
+// the one scripted question: identical on every run, quick to get right
+function tourQuestion() {
+  return { type: 'addition', key: 'tour', tags: [], text: '2 + 3', reveal: '5', ans: numAns(5),
+    view: () => h('div', { class: 'vars' }, picGroups('apple', 1, 2, 3), sub('2 + 3 = ?')),
+    hint: 'Count the apples: 2 and 3 more.', hintPic: () => dots(2, 3), teach: () => wk(dots(2, 3), lastBold('2 + 3 = 5')) };
+}
+// the example the tour shows: today's one question (the one just answered), and two earlier days with a few friendly misses
+function tourDemoDB(real) {
+  const today = dayKey(), ago = n => addDays(today, -n);
+  return { name: '', settings: { ...DEFAULT_SETTINGS, music: real.music, sfx: real.sfx, muted: real.muted }, // the sound stays as the family set it
+    stats: { [ago(3)]: { math: { K: [9, 1] } }, [ago(1)]: { math: { K: [8, 2] } }, [today]: { math: { K: [1, 0] } } },
+    resume: { math: null, english: null, finlit: null },
+    misses: [{ d: ago(3), s: 'math', g: 'K', t: 'addition', q: '5 + 2', a: '7', e: '8', k: ['add-nocarry', 'add-d1'] },
+      { d: ago(1), s: 'math', g: 'K', t: 'counting', q: 'How many apples?', a: '6', e: '5', k: ['cnt-pics'] },
+      { d: ago(1), s: 'math', g: 'K', t: 'addition', q: '4 + 3', a: '7', e: '6', k: ['add-nocarry', 'add-d1'] }] };
+}
+const tourDemoUI = () => ({ gi: 0, pick: { math: { types: null, touched: false }, english: { types: null, touched: false }, finlit: { types: null, touched: false } },
+  keypadOn: true, session: null, dash: { topic: 'math', grade: 'All', range: 'week', from: null, to: null } });
+function swapIn(target, obj) { for (const k of Object.keys(target)) delete target[k]; Object.assign(target, obj); }
+// what each screen needs before the tour shows it
+function tourPrep(name) {
+  if (name === 'question') UI.session = { s: 'math', g: 0, grade: 'K', types: ['addition'], n: 0, correct: 0, total: 1, seen: new Set(), demo: tourQuestion };
+  if (name === 'dashboard') Object.assign(UI.dash, { range: 'pick', from: dayKey(), to: dayKey() }); // today: the question just answered
+  if (name === 'trends') Object.assign(UI.dash, { range: 'week', from: null, to: null });
+}
+
+let tourEl = null;
+const TU = {}; // the tour's overlay parts
+function tourStart() {
+  if (TOUR.on) return;
+  glHide(); if (openModal) openModal();
+  Object.assign(TOUR, { on: true, db: { ...DB }, ui: { ...UI }, i: -1, answered: false, last: '' });
+  Object.assign(DB, tourDemoDB(DB.settings));
+  swapIn(UI, tourDemoUI());
+  TU.blk = [0, 1, 2, 3].map(() => h('div', { class: 'tblk' }));
+  TU.ring = h('div', { class: 'tring', 'aria-hidden': 'true' });
+  TU.dim = h('div', { class: 'tdim', 'aria-hidden': 'true' });
+  TU.cnt = h('span', { class: 'tcnt' });
+  TU.cap = h('p', { class: 'tcap', 'aria-live': 'polite' });
+  TU.back = h('button', { class: 'btn white sm', onclick: () => tourGo(TOUR.i - 1) }, '← Back');
+  TU.next = h('button', { class: 'btn sm', onclick: tourNext }, 'Next →');
+  TU.card = h('div', { class: 'tcard', role: 'dialog', 'aria-label': 'How to Play — for Parents' },
+    h('div', { class: 'thead' }, TU.cnt, h('button', { class: 'btn white icon tx', 'aria-label': 'Exit the tour', title: 'Exit the tour', onclick: tourEnd }, '×')),
+    TU.cap, h('div', { class: 'tacts' }, TU.back, TU.next));
+  tourEl = h('div', { class: 'tour' }, ...TU.blk, TU.dim, TU.ring, TU.card);
+  document.body.append(tourEl);
+  addEventListener('keydown', tourKey, true);
+  addEventListener('resize', tourFitCap);
+  tourGo(0);
+  TOUR.raf = requestAnimationFrame(tourFrame);
+}
+function tourEnd() {
+  if (!TOUR.on) return;
+  cancelAnimationFrame(TOUR.raf);
+  removeEventListener('keydown', tourKey, true); removeEventListener('resize', tourFitCap);
+  tourEl.remove(); tourEl = null; app.inert = false;
+  glHide(); if (openModal) openModal();
+  Object.assign(DB, TOUR.db); swapIn(UI, TOUR.ui); // the family's own objects, exactly as they were
+  TOUR.on = false; TOUR.db = TOUR.ui = null;
+  go('subjects');
+}
+function tourNext() {
+  const b = TOUR_BEATS[TOUR.i];
+  if (b.answer && !TOUR.answered) return;
+  if (TOUR.i === TOUR_BEATS.length - 1) tourEnd(); else tourGo(TOUR.i + 1);
+}
+// the demo question was answered (right: the demo allows as many tries as it takes)
+function tourAnswered() {
+  if (!TOUR.on) return;
+  TOUR.answered = true;
+  if (TOUR_BEATS[TOUR.i].answer) { tourCard(); TU.next.focus({ preventScroll: true }); }
+}
+function tourGo(i) {
+  if (i < 0 || i >= TOUR_BEATS.length) return;
+  const b = TOUR_BEATS[i];
+  TOUR.i = i;
+  app.inert = false; // set-up taps below must reach the screen
+  if (curName !== b.screen) { tourPrep(b.screen); go(b.screen); }
+  const btn = sel => cur.querySelector(sel);
+  if (b.pen != null) { const p = btn('.labbtn[aria-label="Draw"]'); if (p && (p.getAttribute('aria-pressed') === 'true') !== b.pen) p.click(); }
+  if (b.pad && !UI.keypadOn) { const k = btn('[aria-label="Show or hide the number pad"]'); if (k) k.click(); }
+  if (b.open) { const r = btn('.trow'); if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }
+  app.inert = !b.answer; // only the demo answer can be touched; everything else is show-and-tell
+  tourCard();
+  requestAnimationFrame(() => { const t = tourTargets(b)[0]; if (t) tourReveal(t); });
+  if (b.answer && !TOUR.answered) { if (document.activeElement && tourEl.contains(document.activeElement)) document.activeElement.blur(); }
+  else TU.next.focus({ preventScroll: true });
+}
+function tourCard() {
+  const b = TOUR_BEATS[TOUR.i], gated = b.answer && !TOUR.answered, last = TOUR.i === TOUR_BEATS.length - 1;
+  TU.cnt.textContent = `Step ${b.step} of ${TOUR_STEPS}`;
+  TU.cap.textContent = b.text;
+  TU.back.disabled = TOUR.i === 0;
+  TU.next.disabled = gated;
+  TU.next.textContent = last ? 'Done' : gated ? 'Answer it to go on' : 'Next →';
+  TU.card.classList.toggle('final', !b.at);
+  TOUR.last = '';
+  tourFitCap();
+}
+// one line, always: the caption steps down in size before it would wrap
+function tourFitCap() {
+  if (!TOUR.on) return;
+  let f = 18; TU.cap.style.fontSize = f + 'px';
+  while (TU.cap.scrollWidth > TU.cap.clientWidth + 1 && f > 12) { f -= 0.5; TU.cap.style.fontSize = f + 'px'; }
+  TOUR.last = '';
+}
+function tourTargets(b) {
+  if (!b.at || !cur) return [];
+  if (typeof b.at === 'function') return [b.at()].filter(Boolean);
+  return [].concat(b.at).map(s => cur.querySelector(s)).filter(Boolean);
+}
+// bring the outlined part into view inside its own scrolling panel (the tour itself never scrolls)
+function tourReveal(el) {
+  for (let p = el.parentElement; p && p !== cur; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) {
+      const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 8) p.scrollTop += Math.min(r.bottom - pr.bottom + 8, r.top - pr.top - 8);
+      else if (r.top < pr.top + 8) p.scrollTop += r.top - pr.top - 8;
+      return;
+    }
+  }
+}
+// every frame: the outline follows its part (screens slide in, panels scroll), the card sits beside it, clear of it
+function tourFrame() {
+  if (!TOUR.on) return;
+  TOUR.raf = requestAnimationFrame(tourFrame);
+  const b = TOUR_BEATS[TOUR.i], vw = innerWidth, vh = innerHeight, P = 6;
+  let r = null;
+  for (const el of tourTargets(b)) {
+    const q = el.getBoundingClientRect();
+    if (!q.width && !q.height) continue;
+    r = r ? { l: Math.min(r.l, q.left), t: Math.min(r.t, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom };
+  }
+  if (r) r = { l: Math.max(4, r.l - P), t: Math.max(4, r.t - P), r: Math.min(vw - 4, r.r + P), b: Math.min(vh - 4, r.b + P) };
+  const cw = TU.card.offsetWidth, ch = TU.card.offsetHeight;
+  const key = [TOUR.i, vw, vh, cw, ch, r && [r.l, r.t, r.r, r.b].map(Math.round)].join();
+  if (key === TOUR.last) return;
+  TOUR.last = key;
+  TU.ring.hidden = !r; TU.dim.hidden = !!r;
+  if (r) Object.assign(TU.ring.style, { left: r.l + 'px', top: r.t + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' });
+  // the card: below the part, else above it, else beside it; a part too big for any of those gets the spot that covers least of it
+  const G = 10, M = 8;
+  let x, y;
+  if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+  else {
+    const cx = Math.max(M, Math.min(vw - cw - M, (r.l + r.r) / 2 - cw / 2)), cy = Math.max(M, Math.min(vh - ch - M, (r.t + r.b) / 2 - ch / 2));
+    const X = [cx, M, vw - cw - M, (vw - cw) / 2], Y = [vh - ch - M, M, (vh - ch) / 2]; // the bottom edge first: tops of lists matter most
+    const spots = [[cx, r.b + G], [cx, r.t - G - ch], [r.r + G, cy], [r.l - G - cw, cy], ...Y.flatMap(yy => X.map(xx => [xx, yy]))]
+      .filter(([a, c]) => a >= M - .5 && c >= M - .5 && a + cw <= vw - M + .5 && c + ch <= vh - M + .5);
+    const over = ([a, c], t) => Math.max(0, Math.min(a + cw, r.r) - Math.max(a, r.l)) * Math.max(0, Math.min(c + ch, r.b) - Math.max(c, t));
+    const cover = sp => over(sp, r.t) + 10 * (over(sp, r.t) - over(sp, Math.min(r.b, r.t + 64))); // hiding the top of a part (its first item) costs most
+    [x, y] = spots.reduce((best, sp) => cover(sp) < cover(best) ? sp : best, spots[0] || [cx, vh - ch - M]);
+    if (over([x, y], r.t) > cw * ch * 0.15) [x, y] = [cx, vh - ch - M]; // it covers the part anyway: the bottom edge, where lists end
+  }
+  Object.assign(TU.card.style, { left: Math.round(x) + 'px', top: Math.round(y) + 'px' });
+  // taps: blocked everywhere except, on the answer beat, inside the outlined answer (the card stays above all of it)
+  const hole = b.answer && r ? r : { l: 0, t: 0, r: 0, b: 0 };
+  const box = (el, l, t, w, h) => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
+  if (!b.answer || !r) { box(TU.blk[0], 0, 0, vw, vh); [1, 2, 3].forEach(i => box(TU.blk[i], 0, 0, 0, 0)); }
+  else {
+    box(TU.blk[0], 0, 0, vw, hole.t); box(TU.blk[1], 0, hole.b, vw, vh - hole.b);
+    box(TU.blk[2], 0, hole.t, hole.l, hole.b - hole.t); box(TU.blk[3], hole.r, hole.t, vw - hole.r, hole.b - hole.t);
+  }
+}
+function tourKey(e) {
+  if (!TOUR.on) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd(); return; }
+  if (TOUR_BEATS[TOUR.i].answer && !tourEl.contains(e.target)) return; // the parent is typing the answer
+  e.stopPropagation(); // the screen underneath never gets a key during the tour
+  if (e.key === 'ArrowRight') { e.preventDefault(); tourNext(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(TOUR.i - 1); }
 }
 
 go('title');
