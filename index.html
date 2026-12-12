@@ -11254,7 +11254,7 @@ GEN.bones = (g, pos, seen, left, opts) => {
 const FLEX_PAIRS = [
   { id: 'curl', muscle: 'Biceps', relaxed: 'flex-curl-relaxed.png', flexed: 'flex-curl-flexed.png', attach: 'shoulder blade and radius', action: 'bends the elbow and lifts the forearm', pair: 'Triceps', ex: 'dumbbell curl' },
   { id: 'pushup', muscle: 'Pectorals', relaxed: 'flex-pushup-down.png', flexed: 'flex-pushup-up.png', attach: 'chest bone (sternum) and upper arm (humerus)', action: 'pushes the body up by pulling the upper arms forward across the chest', pair: 'Upper back muscles', ex: 'push-up' },
-  { id: 'squat', muscle: 'Quadriceps and glutes', relaxed: 'flex-squat-down.png', flexed: 'flex-squat-stand.png', attach: 'pelvis/femur and shin bone', action: 'straightens the knees and hips to stand back up', pair: 'Hamstrings', ex: 'squat' },
+  { id: 'squat', muscle: 'Quadriceps and glutes', relaxed: 'flex-squat-stand.png', flexed: 'flex-squat-down.png', attach: 'pelvis/femur and shin bone', action: 'straightens the knees and hips to stand back up', pair: 'Hamstrings', ex: 'squat' },
   { id: 'calf', muscle: 'Gastrocnemius (calf)', relaxed: 'flex-calf-flat.png', flexed: 'flex-calf-raised.png', attach: 'behind the knee and the heel bone', action: 'pulls the heel up so you rise onto your toes', pair: 'Shin muscle (tibialis anterior)', ex: 'calf raise' },
   { id: 'grip', muscle: 'Forearm flexors', relaxed: 'flex-grip-open.png', flexed: 'flex-grip-squeeze.png', attach: 'near the elbow and the finger bones', action: 'curls the fingers closed to grip tightly', pair: 'Forearm extensors', ex: 'ball squeeze' },
   { id: 'triceps', muscle: 'Triceps', relaxed: 'flex-triceps-bent.png', flexed: 'flex-triceps-extended.png', attach: 'shoulder blade/humerus and the ulna', action: 'straightens the elbow overhead', pair: 'Biceps', ex: 'overhead extension' },
@@ -11269,7 +11269,7 @@ GEN.muscles = (g, pos, seen, left, opts) => {
     return asQ({
       sub: 'Muscles Up Close', subskill: 'muscles:state', tags: ['mu-flex'], key: 'mu-st-' + fp.id + (isFlexed ? 'f' : 'r'),
       pic: file, picAlt: `${fp.ex} showing ${fp.muscle} ${isFlexed ? 'flexed' : 'relaxed'}`,
-      ask: `Look at the *${fp.muscle}* in this ${fp.ex}. Is this muscle relaxed or flexed?`,
+      ask: `Look at the *${fp.muscle}* in this picture. Is this muscle relaxed or flexed?`,
       see: `${fp.ex} picture (${fp.muscle} ${isFlexed ? 'short and bunched up' : 'long and smooth'}).`,
       ans: mc3(isFlexed ? 'Flexed (short and bunched up)' : 'Relaxed (long and smooth)', isFlexed ? 'Relaxed (long and smooth)' : 'Flexed (short and bunched up)', 'Turned into a bone'),
       hint: 'A flexed muscle shortens and bunches up bigger; a relaxed muscle is longer and smoother.',
