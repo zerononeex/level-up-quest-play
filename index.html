@@ -11001,6 +11001,8 @@ const asPic = (file, alt, cls) => asset('images/' + file, AS_SVG_FB[file] || GEN
 
 /* --- Global Rule 1 & 2 helpers: exactly 3 MC options with misconception-specific teach-on-a-miss --- */
 function mc3(right, w1, w2) {
+  const plain = t => typeof t === 'string' ? t.replace(/\{\{([^}|]+)(?:\|[^}]*)?\}\}/g, '$1') : t; // choices never show glossary markup
+  right = plain(right); w1 = plain(w1); w2 = plain(w2);
   const wrongs = [w1, w2].filter(w => w != null && w !== right);
   const choices = shuffle([right, ...wrongs]);
   const a = { kind: 'mc', choices, right: choices.indexOf(right) };
