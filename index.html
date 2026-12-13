@@ -11766,7 +11766,7 @@ function cycleSVG(labels, blankIdx) {
   return `<svg viewBox="0 0 280 192" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 GEN.lifecycles = (g, pos, seen, left, opts) => {
-  const subs = g <= 2 ? ['bf-order', 'bf-pic', 'frog'] : g <= 6 ? ['bf-order', 'frog', 'oak', 'salmon'] : ['oak', 'salmon', 'pollination', 'bf-order'];
+  const subs = g <= 2 ? ['bf-order', 'bf-pic', 'frog', 'stages', 'next'] : g <= 6 ? ['bf-order', 'frog', 'oak', 'salmon', 'stages', 'next', 'bee'] : ['oak', 'salmon', 'bee', 'bf-order', 'meta', 'frog'];
   const sub = subPick(seen, 'lifecycles', subs, opts);
   if (sub === 'bf-pic') {
     const stages = [
@@ -11801,6 +11801,17 @@ GEN.lifecycles = (g, pos, seen, left, opts) => {
     });
   }
   if (sub === 'frog') {
+    if (chance(0.34)) {
+      const adult = g >= 7;
+      return asQ({
+        sub: 'Frog Life Cycle', subskill: 'lc:frog', tags: ['lc-frog'], key: 'lc-fg-' + (adult ? 'skin' : 'eat'),
+        pic: adult ? 'lc-frog.png' : 'lc-tadpole.png',
+        ask: adult ? 'An adult frog breathes with lungs. What else can it breathe through?' : 'What does a tadpole mostly eat while it lives in the pond?',
+        ans: adult ? mc3('Its skin', 'Its tail', 'Its wings') : mc3('Algae and tiny plants in the water', 'Flies and bugs it catches with its tongue', 'Leaves from trees'),
+        hint: adult ? 'A frog’s skin must stay wet and slimy for this to work.' : 'A tadpole has no tongue for catching flies yet — that comes later.',
+        why: adult ? 'Frogs breathe through their lungs and also through their moist skin, which is why their skin must never dry out.' : 'Tadpoles graze on algae and tiny water plants; only the adult frog hunts flies with its sticky tongue.',
+      });
+    }
     const isTad = chance(0.5);
     return asQ({
       sub: 'Frog Life Cycle', subskill: 'lc:frog', tags: ['lc-frog'], key: 'lc-fg-' + (isTad ? 't' : 'f'),
@@ -11833,6 +11844,17 @@ GEN.lifecycles = (g, pos, seen, left, opts) => {
     });
   }
   if (sub === 'salmon') {
+    if (chance(0.5)) {
+      const top = g >= 7;
+      return asQ({
+        sub: 'Salmon Life Cycle', subskill: 'lc:salmon', tags: ['lc-salmon'], key: 'lc-sal-' + (top ? 'die' : 'born'),
+        pic: 'lc-salmon.png',
+        ask: top ? 'After Pacific salmon lay their eggs upstream, what happens to the adult salmon?' : 'Where does a salmon’s life begin?',
+        ans: top ? mc3('They die, and their bodies feed the forest and the baby salmon', 'They swim back to the ocean and return every year', 'They turn into frogs') : mc3('In a freshwater stream, in eggs buried in gravel', 'In the middle of the deep ocean', 'In a nest in a tree'),
+        hint: top ? 'Their journey is one-way — but nothing is wasted in the forest.' : 'The grown-up salmon swim back to the very place it started.',
+        why: top ? 'Pacific salmon die after spawning; bears, eagles, insects and even the trees use the nutrients from their bodies, and the stream feeds the next generation.' : 'Salmon hatch from eggs in cool freshwater streams, then swim to the ocean to grow big before returning home to lay eggs.',
+      });
+    }
     return asQ({
       sub: 'Salmon Life Cycle', subskill: 'lc:salmon', tags: ['lc-salmon'], key: 'lc-sal-' + (g >= 6 ? '2' : '1'),
       pic: 'lc-salmon.png',
@@ -11842,13 +11864,51 @@ GEN.lifecycles = (g, pos, seen, left, opts) => {
       why: 'Salmon hatch in freshwater streams, grow to adulthood in the ocean, and return upstream to spawn (lay eggs) and complete their life cycle.',
     });
   }
+  if (sub === 'stages') {
+    const rows = [
+      ['lc-tadpole.png', 'Tadpole', 'Froglet', 'Adult frog', 'A tadpole swims with a long tail and breathes with gills, like a fish.'],
+      ['lc-frog.png', 'Adult frog', 'Tadpole', 'Egg', 'The adult frog breathes air with lungs and can hop on land.'],
+      ['lc-seed.png', 'Acorn (seed)', 'Tiny sprout', 'Full oak tree', 'An oak tree’s life begins inside a hard acorn.'],
+      ['lc-sprout.png', 'Tiny sprout', 'Acorn (seed)', 'Nurse log', 'The sprout pushes out of the soil with its first two leaves.'],
+      ['lc-tree.png', 'Full oak tree', 'Tiny sprout', 'Acorn (seed)', 'A full oak tree makes thousands of new acorns every year.'],
+    ];
+    const [pic, r, w1, w2, exp] = pick(rows);
+    return asQ({ sub: 'Life Cycle Stages', subskill: 'lc:stages', tags: [pic.includes('frog') || pic.includes('tadpole') ? 'lc-frog' : 'lc-oak'], key: 'lc-st-' + pic, pic, ask: 'Which stage of a life cycle is shown here?', ans: mc3(r, w1, w2), hint: 'Think about what comes before and after this stage.', why: exp });
+  }
+  if (sub === 'next') {
+    const rows = [
+      ['lc-egg.png', 'A butterfly egg hatches. What comes out?', 'A caterpillar', 'A butterfly with wings', 'A chrysalis', 'The egg hatches into a hungry caterpillar, which eats leaves to grow.'],
+      ['lc-caterpillar.png', 'A caterpillar has eaten and grown big. What does it do next?', 'It forms a chrysalis', 'It lays eggs', 'It grows wings right away', 'Inside the chrysalis, the caterpillar’s body rebuilds itself into a butterfly.'],
+      ['lc-chrysalis.png', 'What comes out of a chrysalis when it opens?', 'An adult butterfly', 'A caterpillar', 'A tadpole', 'The adult butterfly pumps up its wings, lets them dry, and flies away.'],
+      ['lc-tadpole.png', 'A tadpole grows back legs. What is it becoming?', 'A froglet', 'A fish', 'A butterfly', 'A froglet has legs and a shrinking tail as it changes into an adult frog.'],
+      ['lc-seed.png', 'An acorn lands in soft soil and gets rain. What happens next?', 'A tiny sprout pushes out', 'A full tree pops up overnight', 'It turns into a nurse log', 'The acorn cracks open and a sprout grows up toward the sunlight.'],
+      ['lc-sprout.png', 'A tiny oak sprout keeps getting sun and rain for years. What does it become?', 'A full oak tree', 'A caterpillar', 'A mushroom', 'Year by year the sprout grows a trunk, branches and leaves into a full oak tree.'],
+      ['lc-frog.png', 'An adult frog lays eggs in a pond. What hatches from the eggs?', 'Tadpoles', 'Froglets with legs', 'Tiny adult frogs', 'The eggs hatch into tadpoles, and the frog life cycle starts all over again.'],
+    ];
+    const [pic, ask, r, w1, w2, exp] = pick(rows);
+    return asQ({ sub: 'What Comes Next?', subskill: 'lc:next', tags: [pic.includes('frog') || pic.includes('tadpole') ? 'lc-frog' : pic.includes('seed') || pic.includes('sprout') ? 'lc-oak' : 'lc-butterfly'], key: 'lc-nx-' + pic, pic, ask, ans: mc3(r, w1, w2), hint: 'Picture the whole life cycle in order, then find the next step.', why: exp });
+  }
+  if (sub === 'meta') {
+    const rows = [
+      ['A butterfly goes egg → caterpillar → chrysalis → adult, looking completely different at each stage. What is this kind of change called?', 'Complete metamorphosis', 'Hibernation', 'Migration', 'Complete metamorphosis means the young animal looks nothing like the adult and rebuilds its body inside a pupa.'],
+      ['A grasshopper hatches looking like a tiny adult and just grows bigger, shedding its skin. How is that different from a butterfly?', 'It has incomplete metamorphosis — no pupa stage', 'It is not alive until it is full grown', 'It lays eggs inside a chrysalis', 'Incomplete metamorphosis skips the pupa: the young (a nymph) looks like a small adult and grows step by step.'],
+      ['Why does a caterpillar need to eat so many leaves before forming its chrysalis?', 'It is storing energy to rebuild its whole body into a butterfly', 'It is hiding from birds inside the leaves', 'It is growing wings under its skin to fly away', 'Metamorphosis takes enormous energy, so the caterpillar’s whole job is to eat and store fuel for the rebuild.'],
+      ['A frog and a butterfly both change shape completely as they grow. What word describes BOTH of their life cycles?', 'Metamorphosis', 'Photosynthesis', 'Hibernation', 'Metamorphosis is a complete change of body form during a life cycle — tadpole to frog, caterpillar to butterfly.'],
+    ];
+    const [ask, r, w1, w2, exp] = pick(rows);
+    return asQ({ sub: 'Metamorphosis', subskill: 'lc:meta', tags: ['lc-butterfly'], key: 'lc-meta-' + ask.slice(2, 10), pic: 'lc-butterfly.png', ask, ans: mc3(r, w1, w2), hint: 'Meta- means change; -morphosis means shape.', why: exp });
+  }
+  const beeRows = [
+    ['Why do flowering plants need pollinators like bees to visit their blossoms?', 'Bees carry pollen from flower to flower so the plant can make seeds and fruit', 'Bees water the flowers with nectar', 'Bees chew the roots so trees grow faster', 'As bees drink nectar, pollen sticks to their legs and transfers to other flowers, fertilizing them so seeds and fruit can form.'],
+    ['What is the yellow dust stuck to a bee’s fuzzy legs as it visits flowers?', 'Pollen', 'Sand', 'Gold dust', 'Pollen is the plant’s powder for making seeds; bees carry it from flower to flower without even trying.'],
+    ['Why are so many flowers bright and colourful?', 'To attract pollinators like bees to visit them', 'To scare away the rain', 'To keep their roots warm', 'Bright colours and sweet nectar are advertisements: they invite bees in, and the bee leaves covered in pollen.'],
+    ['What would happen to apple trees if there were no bees or other pollinators?', 'They would make almost no apples, because their flowers would not be pollinated', 'They would grow apples twice as fast', 'Nothing — apple trees do not need flowers', 'Without pollination, flowers cannot make seeds or fruit, so the tree’s life cycle would stop.'],
+  ];
+  const [bAsk, bR, bW1, bW2, bExp] = pick(beeRows);
   return asQ({
-    sub: 'Pollination & Seed Dispersal', subskill: 'lc:pollinate', tags: ['lc-pollinate'], key: 'lc-pol-' + (chance(0.5) ? 'b' : 's'),
-    pic: 'lc-bee.png',
-    ask: 'Why do flowering plants need pollinators like bees to visit their blossoms?',
-    ans: mc3('Bees carry pollen from flower to flower so the plant can make seeds and fruit', 'Bees water the flowers with nectar', 'Bees chew the roots so trees grow faster'),
-    hint: 'Look at the yellow dust stuck to the bee’s fuzzy legs.',
-    why: 'As bees drink nectar, pollen sticks to their legs and transfers to other flowers, fertilizing them so seeds and fruit can form.',
+    sub: 'Pollination & Seed Dispersal', subskill: 'lc:pollinate', tags: ['lc-pollinate'], key: 'lc-pol-' + bAsk.slice(2, 10),
+    pic: 'lc-bee.png', ask: bAsk, ans: mc3(bR, bW1, bW2),
+    hint: 'Look at the yellow dust stuck to the bee’s fuzzy legs.', why: bExp,
   });
 };
 
