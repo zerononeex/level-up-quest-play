@@ -14451,6 +14451,7 @@ function glossWire(root, type) {
 
 function makeQuestion(g, types, seen, pos = 0, left = 10, opts = null) {
   let q, fallback = null;
+  const counts = (seen._counts ||= {}); // per-key uses this set, so forced repeats spread out instead of clustering
   const forceType = opts && opts.forceType, forceSub = opts && opts.forceSub, avoidSub = opts && opts.avoidSub;
   const reading = !forceType && seen.rd && seen.rd.queue.length; // a Reading Detective passage still has questions: they come next, back to back
   for (let i = 0; i < 25; i++) {
@@ -14460,11 +14461,12 @@ function makeQuestion(g, types, seen, pos = 0, left = 10, opts = null) {
     q.type = type;
     if (forceSub && q.subskill && q.subskill !== forceSub && i < 20) continue;
     if (avoidSub && q.subskill === avoidSub && i < 24) continue;
-    if (!fallback) fallback = q;
+    if (!fallback || (counts[q.key] || 0) < (counts[fallback.key] || 0)) fallback = q;
     if (type === 'reading' || !seen.has(q.key)) { fallback = q; break; } // the passage picker never repeats a question itself
   }
   q = fallback || q;
   seen.add(q.key);
+  counts[q.key] = (counts[q.key] || 0) + 1;
   if (q.reveal == null) q.reveal = (q.ans.pre || '') + fmtN(q.ans.v) + (q.ans.post || '');
   q.tags = (q.tags || []).filter(id => own(TAGS, id) && TAGS[id].type === q.type); // only registry ids of this type ever leave a generator
   q.text = stripGl(q.text); q.hint = stripGl(q.hint); q.reveal = stripGl(q.reveal); // glossary marks live only on screen
