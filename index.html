@@ -1105,7 +1105,7 @@ defTags('musclegrowth', [['mg-order', 'Steps of muscle growth'], ['mg-tears', 'R
 defTags('traingoal', [['tg-jump', 'Training to jump higher'], ['tg-run', 'Training to run faster'], ['tg-throw', 'Training to throw farther'], ['tg-climb', 'Training to climb'], ['tg-swim', 'Training to swim']]);
 defTags('brain', [['br-lobes', 'The four lobes of the brain'], ['br-parts', 'Cerebellum and brain stem'], ['br-matter', 'Grey matter vs white matter'], ['br-bbb', 'The blood-brain barrier'], ['br-fitness', 'Brain fitness (sleep, exercise, helmets)']]);
 /* Part 2: Living Things (3 types) */
-defTags('lifecycles', [['lc-butterfly', 'Butterfly life cycle'], ['lc-frog', 'Frog life cycle'], ['lc-oak', 'Oak tree and nurse-log decay'], ['lc-salmon', 'Salmon life cycle'], ['lc-pollinate', 'Pollination and seed dispersal']]);
+defTags('lifecycles', [['lc-butterfly', 'Butterfly life cycle'], ['lc-frog', 'Frog life cycle'], ['lc-oak', 'Oak tree and nurse-log decay'], ['lc-salmon', 'Salmon life cycle'], ['lc-pollinate', 'Pollination and seed dispersal'], ['lc-human', 'Human life cycle'], ['lc-water', 'Water cycle'], ['lc-chicken', 'Chicken life cycle'], ['lc-star', 'Star and planet life cycle'], ['lc-ladybug', 'Ladybug life cycle'], ['lc-soil', 'Earthworms and soil'], ['lc-fire', 'Wildfire regrowth'], ['lc-carbon', 'Breathing loop: CO2 and oxygen']]);
 defTags('foodchains', [['fc-roles', 'Producers, consumers and decomposers'], ['fc-order', 'Order of a food chain'], ['fc-remove', 'When one link disappears'], ['fc-web', 'Two-path food webs']]);
 defTags('habitats', [['hb-match', 'Matching animals to habitats'], ['hb-adapt', 'Camouflage, migration and hibernation'], ['hb-beaver', 'Beavers and habitat engineers'], ['hb-select', 'Natural selection']]);
 /* Part 3: Matter & Chemistry (3 types) */
@@ -10965,6 +10965,39 @@ const AS_SVG_FB = {
   'lc-nurselog.png': AS_FB_WRAP('<rect x="20" y="92" width="120" height="30" rx="12" fill="#7d532d" stroke="#1b2747" stroke-width="4"/><path d="M30 92Q60 80 94 92" fill="#4db35c" stroke="#1b2747" stroke-width="3"/><path d="M52 92V76" stroke="#fff" stroke-width="6"/><path d="M40 78Q52 62 64 78Z" fill="#e5413b" stroke="#1b2747" stroke-width="3"/><path d="M106 92V68" stroke="#39a853" stroke-width="5"/><ellipse cx="98" cy="66" rx="9" ry="5" fill="#63c94b" stroke="#1b2747" stroke-width="2.5"/><ellipse cx="114" cy="66" rx="9" ry="5" fill="#63c94b" stroke="#1b2747" stroke-width="2.5"/>'),
   'lc-salmon.png': AS_FB_WRAP('<path d="M22 134Q60 92 92 92H140V134Z" fill="#7ec8f2" stroke="#1b2747" stroke-width="3.5"/><path d="M44 76Q76 42 114 68Q86 92 44 76Z" fill="#e34d42" stroke="#1b2747" stroke-width="4"/><polygon points="44,76 26,64 30,88" fill="#e34d42" stroke="#1b2747" stroke-width="3.5"/><circle cx="98" cy="66" r="3" fill="#1b2747"/>'),
   'lc-bee.png': AS_FB_WRAP('<circle cx="80" cy="108" r="26" fill="#9b67d8" stroke="#1b2747" stroke-width="3.5"/><circle cx="80" cy="108" r="10" fill="#ffd23f" stroke="#1b2747" stroke-width="3"/><ellipse cx="80" cy="62" rx="22" ry="14" fill="#ffd23f" stroke="#1b2747" stroke-width="3.5"/><path d="M72 49V75M86 49V75" stroke="#1b2747" stroke-width="5"/><ellipse cx="76" cy="42" rx="12" ry="8" fill="#d9f2ff" stroke="#1b2747" stroke-width="2.5"/>'),
+  'lc-human-baby.png': AS_FB_WRAP('<circle cx="80" cy="70" r="30" fill="#f2c79b" stroke="#1b2747" stroke-width="4"/><path d="M68 44Q80 30 92 44" fill="none" stroke="#1b2747" stroke-width="4" stroke-linecap="round"/><circle cx="68" cy="68" r="4" fill="#1b2747"/><circle cx="92" cy="68" r="4" fill="#1b2747"/><path d="M70 84Q80 92 90 84" fill="none" stroke="#1b2747" stroke-width="3.5" stroke-linecap="round"/><path d="M44 140Q80 104 116 140Z" fill="#7ec8f2" stroke="#1b2747" stroke-width="4"/>'),
+  'lc-human-child.png': AS_FB_WRAP('<circle cx="80" cy="48" r="20" fill="#c68652" stroke="#1b2747" stroke-width="4"/><path d="M60 44Q80 22 100 44Z" fill="#1e2330"/><rect x="62" y="68" width="36" height="34" rx="8" fill="#1ea3a8" stroke="#1b2747" stroke-width="4"/><path d="M66 102V134M94 102V134" stroke="#23427a" stroke-width="11" stroke-linecap="round"/>'),
+  'lc-human-teen.png': AS_FB_WRAP('<circle cx="80" cy="40" r="18" fill="#8a5a3b" stroke="#1b2747" stroke-width="4"/><path d="M62 38Q80 16 98 38Z" fill="#1e2330"/><rect x="60" y="58" width="40" height="42" rx="8" fill="#f5821f" stroke="#1b2747" stroke-width="4"/><path d="M66 100V140M94 100V140" stroke="#23427a" stroke-width="11" stroke-linecap="round"/>'),
+  'lc-human-adult.png': AS_FB_WRAP('<circle cx="80" cy="36" r="17" fill="#f2c79b" stroke="#1b2747" stroke-width="4"/><path d="M63 34Q80 14 97 34Z" fill="#5e4028"/><rect x="58" y="53" width="44" height="46" rx="8" fill="#2c6bdc" stroke="#1b2747" stroke-width="4"/><path d="M66 99V142M94 99V142" stroke="#3a4a6b" stroke-width="11" stroke-linecap="round"/>'),
+  'lc-human-elder.png': AS_FB_WRAP('<circle cx="80" cy="42" r="18" fill="#e8b878" stroke="#1b2747" stroke-width="4"/><path d="M62 40Q80 18 98 40Z" fill="#e8e8e8" stroke="#1b2747" stroke-width="3"/><rect x="60" y="60" width="40" height="40" rx="10" fill="#9b67d8" stroke="#1b2747" stroke-width="4"/><path d="M112 78V140" stroke="#7d4a21" stroke-width="6" stroke-linecap="round"/><path d="M66 100V138M94 100V138" stroke="#3a4a6b" stroke-width="11" stroke-linecap="round"/>'),
+  'lc-water-evaporation.png': AS_FB_WRAP('<circle cx="118" cy="40" r="18" fill="#ffd23f" stroke="#1b2747" stroke-width="3.5"/><path d="M16 122Q48 108 80 122Q112 136 144 122V142H16Z" fill="#4da3d9" stroke="#1b2747" stroke-width="3.5"/><path d="M44 104Q36 88 44 74M76 104Q68 88 76 74M108 104Q100 88 108 74" fill="none" stroke="#7ec8f2" stroke-width="6" stroke-linecap="round"/>'),
+  'lc-water-cloud.png': AS_FB_WRAP('<ellipse cx="64" cy="84" rx="34" ry="24" fill="#eef5ff" stroke="#1b2747" stroke-width="4"/><ellipse cx="102" cy="74" rx="28" ry="22" fill="#eef5ff" stroke="#1b2747" stroke-width="4"/><rect x="34" y="82" width="94" height="24" rx="12" fill="#eef5ff"/>'),
+  'lc-water-rain.png': AS_FB_WRAP('<ellipse cx="70" cy="58" rx="34" ry="24" fill="#c9d8ee" stroke="#1b2747" stroke-width="4"/><ellipse cx="106" cy="50" rx="26" ry="20" fill="#c9d8ee" stroke="#1b2747" stroke-width="4"/><path d="M48 96L42 116M76 96L70 116M104 96L98 116M62 118L56 138M90 118L84 138" stroke="#4da3d9" stroke-width="6" stroke-linecap="round"/>'),
+  'lc-water-river.png': AS_FB_WRAP('<path d="M60 18Q100 60 66 96Q40 124 84 146L116 146Q74 118 104 88Q134 52 96 18Z" fill="#4da3d9" stroke="#1b2747" stroke-width="3.5"/><path d="M16 146Q30 96 58 76M104 40Q132 66 140 110" fill="none" stroke="#46b35a" stroke-width="10" stroke-linecap="round"/>'),
+  'lc-chicken-egg.png': AS_FB_WRAP('<path d="M28 112Q80 84 132 112Q118 138 80 138Q42 138 28 112Z" fill="#c79b6b" stroke="#1b2747" stroke-width="4"/><ellipse cx="62" cy="96" rx="17" ry="21" fill="#fff6e8" stroke="#1b2747" stroke-width="3.5"/><ellipse cx="96" cy="96" rx="17" ry="21" fill="#f7e3c3" stroke="#1b2747" stroke-width="3.5"/>'),
+  'lc-chicken-chick.png': AS_FB_WRAP('<circle cx="80" cy="88" r="34" fill="#ffd23f" stroke="#1b2747" stroke-width="4"/><polygon points="108,84 128,92 108,100" fill="#f5821f" stroke="#1b2747" stroke-width="3"/><circle cx="92" cy="80" r="4.5" fill="#1b2747"/><path d="M70 120V138M92 120V138" stroke="#f5821f" stroke-width="5" stroke-linecap="round"/>'),
+  'lc-chicken-young.png': AS_FB_WRAP('<ellipse cx="78" cy="92" rx="36" ry="28" fill="#f7e3c3" stroke="#1b2747" stroke-width="4"/><circle cx="110" cy="66" r="15" fill="#f7e3c3" stroke="#1b2747" stroke-width="4"/><polygon points="122,64 138,70 122,76" fill="#f5821f" stroke="#1b2747" stroke-width="3"/><circle cx="112" cy="63" r="3.5" fill="#1b2747"/><path d="M66 118V138M90 118V138" stroke="#f5821f" stroke-width="5" stroke-linecap="round"/>'),
+  'lc-chicken-hen.png': AS_FB_WRAP('<ellipse cx="76" cy="94" rx="38" ry="30" fill="#ffffff" stroke="#1b2747" stroke-width="4"/><circle cx="112" cy="62" r="16" fill="#ffffff" stroke="#1b2747" stroke-width="4"/><circle cx="104" cy="44" r="7" fill="#e53935" stroke="#1b2747" stroke-width="3"/><circle cx="116" cy="42" r="7" fill="#e53935" stroke="#1b2747" stroke-width="3"/><polygon points="126,60 142,66 126,72" fill="#f5821f" stroke="#1b2747" stroke-width="3"/><circle cx="114" cy="60" r="3.5" fill="#1b2747"/><path d="M64 122V140M90 122V140" stroke="#f5821f" stroke-width="5" stroke-linecap="round"/>'),
+  'lc-star-nebula.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><ellipse cx="66" cy="76" rx="38" ry="24" fill="#9b67d8" opacity="0.85"/><ellipse cx="100" cy="92" rx="30" ry="20" fill="#e56ba8" opacity="0.8"/><circle cx="44" cy="44" r="3" fill="#fff"/><circle cx="122" cy="38" r="3" fill="#fff"/><circle cx="132" cy="118" r="3" fill="#fff"/><circle cx="36" cy="122" r="2.5" fill="#fff"/>'),
+  'lc-star-young.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><circle cx="80" cy="80" r="24" fill="#ffd23f" stroke="#f5821f" stroke-width="4"/><path d="M80 30V44M80 116V130M30 80H44M116 80H130M45 45L55 55M105 105L115 115M115 45L105 55M55 105L45 115" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>'),
+  'lc-star-shining.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><circle cx="80" cy="80" r="30" fill="#ffad33" stroke="#f5821f" stroke-width="4"/><circle cx="80" cy="80" r="18" fill="#ffd23f"/><circle cx="36" cy="40" r="2.5" fill="#fff"/><circle cx="126" cy="46" r="2.5" fill="#fff"/><circle cx="120" cy="122" r="2.5" fill="#fff"/>'),
+  'lc-star-supernova.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><path d="M80 22L92 62L134 52L100 78L128 108L90 96L84 140L70 98L32 114L58 80L24 58L66 64Z" fill="#f5821f" stroke="#ffd23f" stroke-width="3.5"/><circle cx="80" cy="80" r="14" fill="#fff3c4"/>'),
+  'lc-planet-forming.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><circle cx="80" cy="82" r="30" fill="#c96f4a" stroke="#1b2747" stroke-width="3.5"/><circle cx="66" cy="72" r="8" fill="#a85538"/><circle cx="94" cy="94" r="6" fill="#a85538"/><polygon points="34,44 46,52 36,62" fill="#9c8a7a"/><polygon points="122,36 134,46 122,54" fill="#9c8a7a"/><polygon points="126,116 138,124 126,134" fill="#9c8a7a"/>'),
+  'lc-planet-earth.png': AS_FB_WRAP('<rect x="12" y="12" width="136" height="136" rx="16" fill="#1b2747"/><circle cx="80" cy="80" r="40" fill="#4da3d9" stroke="#7ec8f2" stroke-width="4"/><path d="M52 62Q70 48 88 60Q76 76 58 76Z" fill="#46b35a"/><path d="M84 96Q104 88 112 104Q96 118 82 108Z" fill="#46b35a"/><path d="M46 96Q58 90 64 100Q54 110 46 104Z" fill="#5ec23d"/>'),
+  'lc-ladybug-eggs.png': AS_FB_WRAP('<path d="M24 100Q80 30 140 70Q104 132 24 100Z" fill="#46b35a" stroke="#1b2747" stroke-width="4"/><ellipse cx="66" cy="84" rx="7" ry="11" fill="#ffd23f" stroke="#1b2747" stroke-width="2.5"/><ellipse cx="84" cy="78" rx="7" ry="11" fill="#ffd23f" stroke="#1b2747" stroke-width="2.5"/><ellipse cx="100" cy="84" rx="7" ry="11" fill="#ffd23f" stroke="#1b2747" stroke-width="2.5"/>'),
+  'lc-ladybug-larva.png': AS_FB_WRAP('<path d="M20 118Q80 96 140 118Q80 138 20 118Z" fill="#46b35a" stroke="#1b2747" stroke-width="3.5"/><path d="M36 96Q66 74 104 82Q124 88 120 100Q84 112 48 108Q32 106 36 96Z" fill="#3a3a4a" stroke="#1b2747" stroke-width="3.5"/><circle cx="66" cy="90" r="5" fill="#f5821f"/><circle cx="90" cy="88" r="5" fill="#f5821f"/><circle cx="112" cy="94" r="4" fill="#1b2747"/>'),
+  'lc-ladybug-pupa.png': AS_FB_WRAP('<path d="M24 116Q80 40 140 76Q104 134 24 116Z" fill="#46b35a" stroke="#1b2747" stroke-width="4"/><ellipse cx="82" cy="88" rx="24" ry="17" fill="#f5821f" stroke="#1b2747" stroke-width="3.5"/><circle cx="72" cy="84" r="4" fill="#1b2747"/><circle cx="90" cy="92" r="4" fill="#1b2747"/><circle cx="94" cy="80" r="3" fill="#1b2747"/>'),
+  'lc-ladybug-adult.png': AS_FB_WRAP('<path d="M20 124Q80 104 140 124Q80 142 20 124Z" fill="#46b35a" stroke="#1b2747" stroke-width="3.5"/><circle cx="80" cy="84" r="36" fill="#e53935" stroke="#1b2747" stroke-width="4"/><path d="M80 48V120" stroke="#1b2747" stroke-width="4"/><circle cx="80" cy="50" r="12" fill="#1b2747"/><circle cx="62" cy="78" r="6" fill="#1b2747"/><circle cx="98" cy="78" r="6" fill="#1b2747"/><circle cx="66" cy="100" r="5" fill="#1b2747"/><circle cx="94" cy="100" r="5" fill="#1b2747"/>'),
+  'lc-soil-leaves.png': AS_FB_WRAP('<path d="M16 130Q80 112 144 130V144H16Z" fill="#8b5a2b" stroke="#1b2747" stroke-width="3.5"/><path d="M40 108Q60 78 88 96Q66 122 40 108Z" fill="#f5821f" stroke="#1b2747" stroke-width="3.5"/><path d="M84 104Q108 78 132 98Q110 124 84 104Z" fill="#e5a83b" stroke="#1b2747" stroke-width="3.5"/><path d="M30 92Q48 66 72 80Q54 104 30 92Z" fill="#c96f4a" stroke="#1b2747" stroke-width="3.5"/>'),
+  'lc-soil-worm.png': AS_FB_WRAP('<rect x="18" y="30" width="124" height="26" fill="#a8743c"/><rect x="18" y="56" width="124" height="30" fill="#8b5a2b"/><rect x="18" y="86" width="124" height="30" fill="#6e4520"/><rect x="18" y="116" width="124" height="24" fill="#54361d"/><rect x="18" y="30" width="124" height="110" fill="none" stroke="#1b2747" stroke-width="4"/><path d="M36 96Q58 76 80 92Q102 108 124 88" fill="none" stroke="#e58aa5" stroke-width="11" stroke-linecap="round"/><path d="M36 96Q58 76 80 92Q102 108 124 88" fill="none" stroke="#1b2747" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 9" opacity="0.35"/>'),
+  'lc-soil-rich.png': AS_FB_WRAP('<path d="M30 96Q80 66 130 96Q122 132 80 134Q38 132 30 96Z" fill="#54361d" stroke="#1b2747" stroke-width="4"/><circle cx="58" cy="100" r="5" fill="#7d532d"/><circle cx="86" cy="92" r="6" fill="#7d532d"/><circle cx="104" cy="108" r="5" fill="#7d532d"/><circle cx="70" cy="116" r="4" fill="#9c8a7a"/>'),
+  'lc-soil-plant.png': AS_FB_WRAP('<path d="M24 126Q80 104 136 126V142H24Z" fill="#54361d" stroke="#1b2747" stroke-width="3.5"/><path d="M80 116V64" stroke="#39a853" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="62" rx="19" ry="11" transform="rotate(-25 60 62)" fill="#5ec23d" stroke="#1b2747" stroke-width="3.5"/><ellipse cx="100" cy="62" rx="19" ry="11" transform="rotate(25 100 62)" fill="#46b35a" stroke="#1b2747" stroke-width="3.5"/>'),
+  'lc-fire-forest.png': AS_FB_WRAP('<path d="M14 138Q80 124 146 138V146H14Z" fill="#46b35a"/><polygon points="44,34 24,96 64,96" fill="#2ea44f" stroke="#1b2747" stroke-width="3.5"/><polygon points="84,22 60,100 108,100" fill="#39a853" stroke="#1b2747" stroke-width="3.5"/><polygon points="120,42 102,100 138,100" fill="#2ea44f" stroke="#1b2747" stroke-width="3.5"/><path d="M44 96V124M84 100V128M120 100V124" stroke="#7d4a21" stroke-width="7"/>'),
+  'lc-fire-burning.png': AS_FB_WRAP('<polygon points="40,52 22,110 58,110" fill="#3a3a4a" stroke="#1b2747" stroke-width="3.5"/><polygon points="118,52 100,110 136,110" fill="#3a3a4a" stroke="#1b2747" stroke-width="3.5"/><path d="M80 30Q98 66 90 92Q84 108 72 104Q56 98 62 74Q66 56 80 30Z" fill="#f5821f" stroke="#1b2747" stroke-width="3.5"/><path d="M80 62Q90 82 84 96Q74 98 72 84Q72 72 80 62Z" fill="#ffd23f"/><path d="M14 132H146" stroke="#54361d" stroke-width="10" stroke-linecap="round"/>'),
+  'lc-fire-ash.png': AS_FB_WRAP('<path d="M14 128Q80 112 146 128V144H14Z" fill="#9c8a7a" stroke="#1b2747" stroke-width="3.5"/><path d="M52 124V84M80 126V72M108 124V88" stroke="#39a853" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="78" r="9" fill="#e56ba8" stroke="#1b2747" stroke-width="3"/><circle cx="80" cy="64" r="10" fill="#e56ba8" stroke="#1b2747" stroke-width="3"/><circle cx="108" cy="82" r="8" fill="#e56ba8" stroke="#1b2747" stroke-width="3"/>'),
+  'lc-fire-young.png': AS_FB_WRAP('<path d="M14 138Q80 124 146 138V146H14Z" fill="#5ec23d"/><polygon points="48,62 32,112 64,112" fill="#46b35a" stroke="#1b2747" stroke-width="3.5"/><polygon points="88,48 68,114 108,114" fill="#5ec23d" stroke="#1b2747" stroke-width="3.5"/><polygon points="122,70 108,112 136,112" fill="#46b35a" stroke="#1b2747" stroke-width="3.5"/><circle cx="30" cy="40" r="14" fill="#ffd23f" stroke="#1b2747" stroke-width="3"/>'),
+  'lc-carbon-breath.png': AS_FB_WRAP('<circle cx="58" cy="62" r="24" fill="#c68652" stroke="#1b2747" stroke-width="4"/><path d="M34 58Q58 30 82 58Z" fill="#1e2330"/><rect x="38" y="86" width="40" height="42" rx="9" fill="#1ea3a8" stroke="#1b2747" stroke-width="4"/><circle cx="104" cy="58" r="11" fill="#dff3ff" stroke="#7ec8f2" stroke-width="3"/><circle cx="124" cy="48" r="8" fill="#dff3ff" stroke="#7ec8f2" stroke-width="3"/><circle cx="118" cy="74" r="6" fill="#dff3ff" stroke="#7ec8f2" stroke-width="2.5"/>'),
+  'lc-carbon-leaf.png': AS_FB_WRAP('<circle cx="124" cy="36" r="16" fill="#ffd23f" stroke="#1b2747" stroke-width="3"/><path d="M36 128Q30 52 118 30Q132 110 58 132Q44 134 36 128Z" fill="#39a853" stroke="#1b2747" stroke-width="4"/><path d="M44 122Q76 78 110 40" fill="none" stroke="#1b7a3d" stroke-width="4" stroke-linecap="round"/>'),
   'hab-desert.png': AS_FB_WRAP('<path d="M14 124Q80 108 146 124V142H14Z" fill="#f3c96b" stroke="#1b2747" stroke-width="3.5"/><rect x="96" y="44" width="18" height="74" rx="9" fill="#3ca652" stroke="#1b2747" stroke-width="3.5"/><path d="M96 76H82V58" fill="none" stroke="#3ca652" stroke-width="11" stroke-linecap="round"/><circle cx="54" cy="106" r="14" fill="#e8b878" stroke="#1b2747" stroke-width="3.5"/><polygon points="42,96 34,72 52,88" fill="#e8b878" stroke="#1b2747" stroke-width="3"/><polygon points="66,96 74,72 56,88" fill="#e8b878" stroke="#1b2747" stroke-width="3"/>'),
   'hab-arctic.png': AS_FB_WRAP('<path d="M14 118Q80 104 146 118V142H14Z" fill="#dff3ff" stroke="#1b2747" stroke-width="3.5"/><ellipse cx="80" cy="88" rx="34" ry="22" fill="#ffffff" stroke="#1b2747" stroke-width="4"/><circle cx="110" cy="76" r="14" fill="#ffffff" stroke="#1b2747" stroke-width="4"/><rect x="56" y="102" width="12" height="20" rx="5" fill="#fff" stroke="#1b2747" stroke-width="3.5"/><rect x="90" y="102" width="12" height="20" rx="5" fill="#fff" stroke="#1b2747" stroke-width="3.5"/>'),
   'hab-rainforest.png': AS_FB_WRAP('<path d="M20 110Q78 44 142 84Q110 132 20 110Z" fill="#2ea44f" stroke="#1b2747" stroke-width="4"/><ellipse cx="82" cy="84" rx="22" ry="16" fill="#5ce04b" stroke="#1b2747" stroke-width="3.5"/><circle cx="72" cy="70" r="7" fill="#e53935" stroke="#1b2747" stroke-width="2.5"/><circle cx="92" cy="70" r="7" fill="#e53935" stroke="#1b2747" stroke-width="2.5"/>'),
@@ -11765,9 +11798,104 @@ function cycleSVG(labels, blankIdx) {
   }
   return `<svg viewBox="0 0 280 192" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
+/* ---------- 9b. More life cycles (human, water, chicken, star, ladybug, soil, fire, breathing loop) ---------- */
+const LC_CYCLES = {
+  human: { title: 'Human Life Cycle', tag: 'lc-human', stages: [
+    ['lc-human-baby.png', 'Baby'], ['lc-human-child.png', 'Child'], ['lc-human-teen.png', 'Teenager'], ['lc-human-adult.png', 'Adult'], ['lc-human-elder.png', 'Elder']],
+    why: [
+      ['What helps a baby grow into a healthy child?', 'Food, sleep, love and playing', 'Staying awake all night', 'Never eating vegetables', 'Babies grow by eating well, sleeping lots, being loved, and playing to learn about the world.'],
+      ['What is special about elders in a family?', 'They share stories and wisdom from their long lives', 'They are the fastest runners', 'They never need sleep', 'Elders have lived the longest, so they carry the family’s stories and lessons to pass down.'],
+      ['A teenager’s body changes and grows quickly. What stage is it growing toward?', 'Adult', 'Baby', 'Child', 'The teenage years are the bridge between child and adult, when the body grows to its full size.'],
+    ] },
+  water: { title: 'The Water Cycle', tag: 'lc-water', stages: [
+    ['lc-water-evaporation.png', 'Evaporation'], ['lc-water-cloud.png', 'Condensation'], ['lc-water-rain.png', 'Precipitation'], ['lc-water-river.png', 'Collection']],
+    young: ['Water rises into the air', 'Clouds form', 'Rain falls', 'Rivers flow to the ocean'],
+    why: [
+      ['What powers the whole water cycle, lifting water into the sky?', 'The Sun’s heat', 'The Moon’s light', 'The wind blowing in circles', 'The Sun heats oceans, lakes and puddles, turning liquid water into invisible vapour that rises.'],
+      ['The water in your glass today — where might it have been long ago?', 'It could be the same water dinosaurs drank', 'It was made fresh yesterday in a factory', 'It fell from the Moon', 'Earth’s water is recycled forever. The same water has been rain, rivers, clouds and oceans for billions of years.'],
+      ['When water vapour cools high in the sky, what does it turn into?', 'Tiny droplets that form clouds', 'Ice cubes that fall straight down', 'Sand', 'Cooling vapour condenses into tiny droplets — billions of them together make a cloud.'],
+    ] },
+  chicken: { title: 'Chicken Life Cycle', tag: 'lc-chicken', stages: [
+    ['lc-chicken-egg.png', 'Egg'], ['lc-chicken-chick.png', 'Chick'], ['lc-chicken-young.png', 'Young hen'], ['lc-chicken-hen.png', 'Adult hen']],
+    why: [
+      ['Which came first, the chicken or the egg?', 'The egg — dinosaurs were laying eggs long before chickens existed', 'The chicken, obviously', 'They appeared on the same day', 'Egg-laying animals like dinosaurs came first. Over a very long time, their descendants slowly became chickens.'],
+      ['How does a chick get out of its egg?', 'It pecks a hole with a tiny egg tooth on its beak', 'Its mother cracks it open for it', 'It waits for the egg to melt', 'A chick has a special egg tooth to peck through the shell, then the tooth falls off.'],
+      ['Why does a hen sit on her eggs for weeks?', 'To keep them warm so the chicks can grow inside', 'To hide them from the farmer', 'To make them heavier', 'Eggs need steady warmth to develop; the hen’s body is the perfect incubator.'],
+    ] },
+  star: { title: 'Star & Planet Life Cycle', tag: 'lc-star', stages: [
+    ['lc-star-nebula.png', 'Dust and gas cloud'], ['lc-star-young.png', 'Young star'], ['lc-star-shining.png', 'Shining star'], ['lc-star-supernova.png', 'Supernova'], ['lc-planet-earth.png', 'New stars and planets']],
+    why: [
+      ['What is a supernova?', 'A giant star exploding at the end of its life', 'A planet crashing into the Moon', 'A very bright comet', 'When a giant star runs out of fuel, it explodes as a supernova and spreads its material across space.'],
+      ['The iron in your blood and the calcium in your bones were made…', 'Inside ancient stars that exploded long ago', 'In the ocean', 'By the Moon', 'Heavy elements are forged inside stars. When those stars exploded, their dust became planets — and eventually us. We are made of star dust.'],
+      ['How did our planet Earth begin?', 'Dust and rocks around the young Sun stuck together and grew', 'It broke off the Moon', 'It was always here, exactly as it is now', 'After the Sun formed, leftover dust and rocks collided and stuck together over millions of years, building the planets.', 'lc-planet-forming.png'],
+    ] },
+  ladybug: { title: 'Ladybug Life Cycle', tag: 'lc-ladybug', stages: [
+    ['lc-ladybug-eggs.png', 'Eggs'], ['lc-ladybug-larva.png', 'Larva'], ['lc-ladybug-pupa.png', 'Pupa'], ['lc-ladybug-adult.png', 'Adult ladybug']],
+    why: [
+      ['Why do gardeners love ladybugs?', 'Ladybugs and their larvae eat aphids that hurt plants', 'Ladybugs water the plants', 'Ladybugs scare away the rain', 'A ladybug can eat thousands of aphids in its life — free, natural pest control for the garden.'],
+      ['Do a ladybug’s spots tell you how old it is?', 'No — that is a myth; spots are just its pattern', 'Yes — one spot for every year', 'Yes — spots appear on its birthday', 'Spot patterns are decided by the ladybug’s species, not its age. A seven-spot ladybug is born with seven spots.'],
+      ['A ladybug larva looks nothing like the round red adult. What kind of change is that?', 'Complete metamorphosis, like a butterfly', 'Hibernation', 'Migration', 'Ladybugs change completely: egg, larva, pupa, adult — the same kind of metamorphosis as butterflies.'],
+    ] },
+  soil: { title: 'Earthworms & Soil', tag: 'lc-soil', stages: [
+    ['lc-soil-leaves.png', 'Fallen leaves'], ['lc-soil-worm.png', 'Worms break them down'], ['lc-soil-rich.png', 'Rich dark soil'], ['lc-soil-plant.png', 'Plants grow']],
+    why: [
+      ['Why are earthworms called the farmers of the soil?', 'They eat dead leaves and their castings make soil rich for plants', 'They plant seeds in rows', 'They chase away birds', 'Worms pull leaves underground, eat them, and leave castings full of nutrients — perfect plant food.'],
+      ['Is soil just dirt, or is it alive?', 'Soil is alive — full of worms, insects and tiny microbes', 'Soil is only crushed rock, nothing lives there', 'Soil is alive only in spring', 'A single handful of healthy soil can hold more living things than there are people on Earth.'],
+      ['What happens to a leaf after it falls to the ground in autumn?', 'Worms and microbes slowly break it down into soil', 'It turns into plastic', 'It disappears into the air overnight', 'Decomposers recycle fallen leaves into rich soil, feeding the next generation of plants.'],
+    ] },
+  fire: { title: 'Wildfire & Regrowth', tag: 'lc-fire', stages: [
+    ['lc-fire-forest.png', 'Green forest'], ['lc-fire-burning.png', 'Wildfire'], ['lc-fire-ash.png', 'Ash and fireweed'], ['lc-fire-young.png', 'Young forest grows']],
+    why: [
+      ['Some pine cones only open and drop their seeds when…', 'Fire heats them', 'It rains', 'A bird knocks them down', 'Lodgepole pines seal their cones with resin that melts in fire, releasing seeds onto fresh ash — perfect for sprouting.'],
+      ['After a wildfire, what does the ash left on the ground do?', 'It feeds the soil so new plants can grow', 'It poisons the ground forever', 'It turns into snow', 'Ash is full of minerals. Fireweed and seedlings grow quickly in it, starting the forest over again.'],
+      ['Why is fireweed often the first flower after a forest fire in BC?', 'Its seeds travel on the wind and it loves open, sunny, ashy ground', 'It is planted by firefighters', 'It only grows in winter', 'Fireweed seeds blow in from far away and sprout fast where the forest opened up — a pink sign that regrowth has begun.'],
+    ] },
+  carbon: { title: 'The Breathing Loop', tag: 'lc-carbon', stages: [
+    ['lc-carbon-breath.png', 'We breathe out CO₂'], ['lc-tree.png', 'Trees breathe it in'], ['lc-carbon-leaf.png', 'Leaves make food and oxygen'], ['lc-carbon-breath.png', 'We breathe in oxygen']],
+    why: [
+      ['What gas do trees take in from the air to make their food?', 'Carbon dioxide (CO₂)', 'Oxygen', 'Helium', 'Leaves pull carbon dioxide from the air and use sunlight to turn it into food — photosynthesis.'],
+      ['What do trees give back to the air that we need to breathe?', 'Oxygen', 'Carbon dioxide', 'Smoke', 'As trees make food, they release oxygen. Every breath you take is partly a gift from plants.'],
+      ['Where does most of Earth’s oxygen actually come from?', 'Tiny ocean plants called phytoplankton, plus forests', 'Rocks', 'Clouds', 'Phytoplankton in the ocean make about half our oxygen; forests make much of the rest.'],
+    ] },
+};
 GEN.lifecycles = (g, pos, seen, left, opts) => {
-  const subs = g <= 2 ? ['bf-order', 'bf-pic', 'frog', 'stages', 'next'] : g <= 6 ? ['bf-order', 'frog', 'oak', 'salmon', 'stages', 'next', 'bee'] : ['oak', 'salmon', 'bee', 'bf-order', 'meta', 'frog'];
+  const subs = g <= 2 ? ['bf-order', 'bf-pic', 'frog', 'stages', 'next', 'cy-human', 'cy-chicken', 'cy-water', 'cy-ladybug'] : g <= 6 ? ['bf-order', 'frog', 'oak', 'salmon', 'stages', 'next', 'bee', 'cy-human', 'cy-chicken', 'cy-water', 'cy-ladybug', 'cy-soil', 'cy-fire', 'cy-carbon', 'cy-star'] : ['oak', 'salmon', 'bee', 'bf-order', 'meta', 'frog', 'cy-star', 'cy-carbon', 'cy-water', 'cy-fire', 'cy-soil'];
   const sub = subPick(seen, 'lifecycles', subs, opts);
+  if (sub.startsWith('cy-')) {
+    const id = sub.slice(3), cy = LC_CYCLES[id];
+    const labels = cy.stages.map(([, l], i) => (g <= 3 && cy.young) ? cy.young[i] : l);
+    const kind = pick(g <= 2 ? ['stage', 'next', 'miss', 'why'] : ['order', 'stage', 'next', 'why', 'why']);
+    if (kind === 'order') {
+      return asQ({ sub: cy.title, subskill: 'lc:' + id, tags: [cy.tag], key: 'cy-' + id + '-ord',
+        pics: [[cy.stages[0][0], labels[0]], [cy.stages[cy.stages.length - 1][0], labels[labels.length - 1]]],
+        ask: `Put the ${cy.title.toLowerCase()} in order.`, ans: stepsAns(labels),
+        hint: 'Start at the very beginning of the cycle and follow it around.',
+        why: labels.join(' → ') + ' — and then the cycle begins again.' });
+    }
+    if (kind === 'stage') {
+      const i = ri(0, cy.stages.length - 1);
+      const others = shuffle(cy.stages.map((_, j) => j).filter(j => j !== i)).slice(0, 2);
+      return asQ({ sub: cy.title, subskill: 'lc:' + id, tags: [cy.tag], key: 'cy-' + id + '-st-' + i, pic: cy.stages[i][0],
+        ask: `Which stage of the ${cy.title.toLowerCase()} is shown here?`,
+        ans: mc3(labels[i], labels[others[0]], labels[others[1]]),
+        hint: 'Think about what comes before and after this stage.',
+        why: `This is the ${labels[i].toLowerCase()} stage: ` + labels.join(' → ') + '.' });
+    }
+    if (kind === 'next' || kind === 'miss') {
+      const i = ri(0, cy.stages.length - 2);
+      const others = shuffle(cy.stages.map((_, j) => j).filter(j => j !== i + 1)).slice(0, 2);
+      return asQ({ sub: cy.title, subskill: 'lc:' + id, tags: [cy.tag], key: 'cy-' + id + '-nx-' + i, pic: cy.stages[i][0],
+        ask: `In the ${cy.title.toLowerCase()}, what comes right after ${labels[i].toLowerCase()}?`,
+        ans: mc3(labels[i + 1], labels[others[0]], labels[others[1]]),
+        hint: 'Picture the whole cycle in order, then find the next step.',
+        why: labels.join(' → ') + ' — and then the cycle begins again.' });
+    }
+    const wi = ri(0, cy.why.length - 1);
+    const [ask, r, w1, w2, exp, wPic] = cy.why[wi];
+    return asQ({ sub: cy.title, subskill: 'lc:' + id, tags: [cy.tag], key: 'cy-' + id + '-why-' + wi,
+      pic: wPic || cy.stages[ri(0, cy.stages.length - 1)][0], ask, ans: mc3(r, w1, w2),
+      hint: 'Think about how this cycle keeps going around.', why: exp });
+  }
   if (sub === 'bf-pic') {
     const stages = [
       ['lc-egg.png', 'Eggs on a leaf', 'Chrysalis', 'Adult butterfly', 'A butterfly starts life as tiny eggs laid on a host leaf.'],
